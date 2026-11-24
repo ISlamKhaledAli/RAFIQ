@@ -42,7 +42,8 @@ audit_results.json
 ~$*
 
 # Databases & Runtime Data
-data/
+/data/
+/desktop/data/
 *.db
 *.db-wal
 *.db-shm
@@ -78,13 +79,22 @@ stitch_rafeeq_pos_system_ui_design/
 # IDE & Local Agent Tools
 .vscode/
 .agents/
+agent/
+.claude/skills/figma-designer/
+.claude/skills/landing-page-design/
+.claude/skills/redesign-existing-projects/
 skills-lock.json
 
-# Video Generator Renders & Temporary Audio Cache
+# Video Generator Renders, Outputs & Temporary Audio Cache
 video_generator/renders/
 video_generator/voiceovers/
 video_generator/temp_recording/
 video_generator/**/temp_recording/
+video_generator/**/renders/
+video_generator/**/out/
+video_generator/**/*.mp4
+video_generator/**/voiceovers/
+test*.mp3
 
 # Python Cache & Temp Files
 __pycache__/
