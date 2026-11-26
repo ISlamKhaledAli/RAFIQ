@@ -1,0 +1,202 @@
+{
+  "sm1_hook": {
+    "durationSec": 3.41,
+    "frames": 113,
+    "file": "vo_scenes/sm1_hook.mp3"
+  },
+  "sm1_s1": {
+    "durationSec": 6.43,
+    "frames": 203,
+    "file": "vo_scenes/sm1_s1.mp3"
+  },
+  "sm1_s2": {
+    "durationSec": 5.78,
+    "frames": 184,
+    "file": "vo_scenes/sm1_s2.mp3"
+  },
+  "sm1_outro": {
+    "durationSec": 6.29,
+    "frames": 199,
+    "file": "vo_scenes/sm1_outro.mp3"
+  },
+  "sm2_hook": {
+    "durationSec": 3.48,
+    "frames": 115,
+    "file": "vo_scenes/sm2_hook.mp3"
+  },
+  "sm2_s1": {
+    "durationSec": 5.52,
+    "frames": 176,
+    "file": "vo_scenes/sm2_s1.mp3"
+  },
+  "sm2_s2": {
+    "durationSec": 5.23,
+    "frames": 167,
+    "file": "vo_scenes/sm2_s2.mp3"
+  },
+  "sm2_outro": {
+    "durationSec": 5.09,
+    "frames": 163,
+    "file": "vo_scenes/sm2_outro.mp3"
+  },
+  "rs1_hook": {
+    "durationSec": 4.39,
+    "frames": 142,
+    "file": "vo_scenes/rs1_hook.mp3"
+  },
+  "rs1_s1": {
+    "durationSec": 5.95,
+    "frames": 189,
+    "file": "vo_scenes/rs1_s1.mp3"
+  },
+  "rs1_s2": {
+    "durationSec": 5.62,
+    "frames": 179,
+    "file": "vo_scenes/rs1_s2.mp3"
+  },
+  "rs1_outro": {
+    "durationSec": 6.07,
+    "frames": 193,
+    "file": "vo_scenes/rs1_outro.mp3"
+  },
+  "rs2_hook": {
+    "durationSec": 3.94,
+    "frames": 129,
+    "file": "vo_scenes/rs2_hook.mp3"
+  },
+  "rs2_s1": {
+    "durationSec": 7.99,
+    "frames": 250,
+    "file": "vo_scenes/rs2_s1.mp3"
+  },
+  "rs2_s2": {
+    "durationSec": 4.97,
+    "frames": 160,
+    "file": "vo_scenes/rs2_s2.mp3"
+  },
+  "rs2_outro": {
+    "durationSec": 5.42,
+    "frames": 173,
+    "file": "vo_scenes/rs2_outro.mp3"
+  },
+  "ph1_hook": {
+    "durationSec": 3.72,
+    "frames": 122,
+    "file": "vo_scenes/ph1_hook.mp3"
+  },
+  "ph1_s1": {
+    "durationSec": 5.98,
+    "frames": 190,
+    "file": "vo_scenes/ph1_s1.mp3"
+  },
+  "ph1_s2": {
+    "durationSec": 4.1,
+    "frames": 133,
+    "file": "vo_scenes/ph1_s2.mp3"
+  },
+  "ph1_outro": {
+    "durationSec": 5.47,
+    "frames": 175,
+    "file": "vo_scenes/ph1_outro.mp3"
+  },
+  "ph2_hook": {
+    "durationSec": 3.94,
+    "frames": 129,
+    "file": "vo_scenes/ph2_hook.mp3"
+  },
+  "ph2_s1": {
+    "durationSec": 5.06,
+    "frames": 162,
+    "file": "vo_scenes/ph2_s1.mp3"
+  },
+  "ph2_s2": {
+    "durationSec": 4.82,
+    "frames": 155,
+    "file": "vo_scenes/ph2_s2.mp3"
+  },
+  "ph2_outro": {
+    "durationSec": 6.26,
+    "frames": 198,
+    "file": "vo_scenes/ph2_outro.mp3"
+  },
+  "ph3_hook": {
+    "durationSec": 4.54,
+    "frames": 147,
+    "file": "vo_scenes/ph3_hook.mp3"
+  },
+  "ph3_s1": {
+    "durationSec": 5.78,
+    "frames": 184,
+    "file": "vo_scenes/ph3_s1.mp3"
+  },
+  "ph3_s2": {
+    "durationSec": 4.7,
+    "frames": 152,
+    "file": "vo_scenes/ph3_s2.mp3"
+  },
+  "ph3_outro": {
+    "durationSec": 5.26,
+    "frames": 168,
+    "file": "vo_scenes/ph3_outro.mp3"
+  },
+  "cl1_hook": {
+    "durationSec": 4.15,
+    "frames": 135,
+    "file": "vo_scenes/cl1_hook.mp3"
+  },
+  "cl1_s1": {
+    "durationSec": 6.53,
+    "frames": 206,
+    "file": "vo_scenes/cl1_s1.mp3"
+  },
+  "cl1_s2": {
+    "durationSec": 5.38,
+    "frames": 172,
+    "file": "vo_scenes/cl1_s2.mp3"
+  },
+  "cl1_outro": {
+    "durationSec": 5.74,
+    "frames": 183,
+    "file": "vo_scenes/cl1_outro.mp3"
+  },
+  "cl2_hook": {
+    "durationSec": 4.39,
+    "frames": 142,
+    "file": "vo_scenes/cl2_hook.mp3"
+  },
+  "cl2_s1": {
+    "durationSec": 4.73,
+    "frames": 152,
+    "file": "vo_scenes/cl2_s1.mp3"
+  },
+  "cl2_s2": {
+    "durationSec": 4.39,
+    "frames": 142,
+    "file": "vo_scenes/cl2_s2.mp3"
+  },
+  "cl2_outro": {
+    "durationSec": 4.34,
+    "frames": 141,
+    "file": "vo_scenes/cl2_outro.mp3"
+  },
+  "mg1_hook": {
+    "durationSec": 3.72,
+    "frames": 122,
+    "file": "vo_scenes/mg1_hook.mp3"
+  },
+  "mg1_s1": {
+    "durationSec": 5.06,
+    "frames": 162,
+    "file": "vo_scenes/mg1_s1.mp3"
+  },
+  "mg1_s2": {
+    "durationSec": 5.23,
+    "frames": 167,
+    "file": "vo_scenes/mg1_s2.mp3"
+  },
+  "mg1_outro": {
+    "durationSec": 6.29,
+    "frames": 199,
+    "file": "vo_scenes/mg1_outro.mp3"
+  }
+}

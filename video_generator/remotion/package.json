@@ -1,0 +1,36 @@
+{
+  "name": "rafiq-video-remotion",
+  "version": "1.0.0",
+  "description": "Programmatic video ad generator for Rafiq POS using Remotion",
+  "private": true,
+  "scripts": {
+    "start": "remotion preview src/index.ts",
+    "preview": "remotion preview src/index.ts",
+    "build": "remotion render src/index.ts",
+    "render": "remotion render src/index.ts",
+    "render:promo": "npx remotion render src/index.ts rafiq-promo-72s out/rafiq-promo-72s.mp4 --gl=angle",
+    "render:all": "node render_all.mjs vertical",
+    "render:both": "node render_all.mjs both",
+    "render:supermarket": "node render_all.mjs vertical sm-",
+    "render:restaurant": "node render_all.mjs vertical rs-",
+    "render:pharmacy": "node render_all.mjs vertical ph-",
+    "render:clothing": "node render_all.mjs vertical cl-",
+    "render:management": "node render_all.mjs vertical mg-"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/lottie": "^4.0.547",
+    "@remotion/rive": "^4.0.547",
+    "@remotion/sfx": "4.0.547",
+    "@remotion/transitions": "4.0.547",
+    "lucide-react": "^0.453.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "@types/react": "^18.3.11",
+    "typescript": "^5.6.3"
+  }
+}

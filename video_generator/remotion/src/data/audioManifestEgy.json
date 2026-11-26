@@ -1,0 +1,177 @@
+{
+  "sm1_hook": {
+    "durationSec": 5.59,
+    "frames": 190,
+    "file": "vo_mako/sm1_hook.mp3"
+  },
+  "sm1_s1": {
+    "durationSec": 6.38,
+    "frames": 214,
+    "file": "vo_mako/sm1_s1.mp3"
+  },
+  "sm1_s2": {
+    "durationSec": 6.94,
+    "frames": 231,
+    "file": "vo_mako/sm1_s2.mp3"
+  },
+  "sm2_hook": {
+    "durationSec": 4.66,
+    "frames": 162,
+    "file": "vo_mako/sm2_hook.mp3"
+  },
+  "sm2_s1": {
+    "durationSec": 6.34,
+    "frames": 213,
+    "file": "vo_mako/sm2_s1.mp3"
+  },
+  "sm2_s2": {
+    "durationSec": 8.59,
+    "frames": 280,
+    "file": "vo_mako/sm2_s2.mp3"
+  },
+  "rs1_hook": {
+    "durationSec": 5.04,
+    "frames": 174,
+    "file": "vo_mako/rs1_hook.mp3"
+  },
+  "rs1_s1": {
+    "durationSec": 7.2,
+    "frames": 238,
+    "file": "vo_mako/rs1_s1.mp3"
+  },
+  "rs1_s2": {
+    "durationSec": 8.4,
+    "frames": 274,
+    "file": "vo_mako/rs1_s2.mp3"
+  },
+  "rs2_hook": {
+    "durationSec": 5.69,
+    "frames": 193,
+    "file": "vo_mako/rs2_hook.mp3"
+  },
+  "rs2_s1": {
+    "durationSec": 7.44,
+    "frames": 246,
+    "file": "vo_mako/rs2_s1.mp3"
+  },
+  "rs2_s2": {
+    "durationSec": 7.54,
+    "frames": 249,
+    "file": "vo_mako/rs2_s2.mp3"
+  },
+  "ph1_hook": {
+    "durationSec": 4.9,
+    "frames": 169,
+    "file": "vo_mako/ph1_hook.mp3"
+  },
+  "ph1_s1": {
+    "durationSec": 8.3,
+    "frames": 272,
+    "file": "vo_mako/ph1_s1.mp3"
+  },
+  "ph1_s2": {
+    "durationSec": 6.65,
+    "frames": 222,
+    "file": "vo_mako/ph1_s2.mp3"
+  },
+  "ph2_hook": {
+    "durationSec": 5.14,
+    "frames": 177,
+    "file": "vo_mako/ph2_hook.mp3"
+  },
+  "ph2_s1": {
+    "durationSec": 6.55,
+    "frames": 219,
+    "file": "vo_mako/ph2_s1.mp3"
+  },
+  "ph2_s2": {
+    "durationSec": 6.84,
+    "frames": 228,
+    "file": "vo_mako/ph2_s2.mp3"
+  },
+  "ph3_hook": {
+    "durationSec": 4.94,
+    "frames": 171,
+    "file": "vo_mako/ph3_hook.mp3"
+  },
+  "ph3_s1": {
+    "durationSec": 8.14,
+    "frames": 267,
+    "file": "vo_mako/ph3_s1.mp3"
+  },
+  "ph3_s2": {
+    "durationSec": 6.38,
+    "frames": 214,
+    "file": "vo_mako/ph3_s2.mp3"
+  },
+  "cl1_hook": {
+    "durationSec": 5.14,
+    "frames": 177,
+    "file": "vo_mako/cl1_hook.mp3"
+  },
+  "cl1_s1": {
+    "durationSec": 7.2,
+    "frames": 238,
+    "file": "vo_mako/cl1_s1.mp3"
+  },
+  "cl1_s2": {
+    "durationSec": 7.54,
+    "frames": 249,
+    "file": "vo_mako/cl1_s2.mp3"
+  },
+  "cl2_hook": {
+    "durationSec": 5.09,
+    "frames": 175,
+    "file": "vo_mako/cl2_hook.mp3"
+  },
+  "cl2_s1": {
+    "durationSec": 6.24,
+    "frames": 210,
+    "file": "vo_mako/cl2_s1.mp3"
+  },
+  "cl2_s2": {
+    "durationSec": 6.55,
+    "frames": 219,
+    "file": "vo_mako/cl2_s2.mp3"
+  },
+  "mg1_hook": {
+    "durationSec": 4.9,
+    "frames": 169,
+    "file": "vo_mako/mg1_hook.mp3"
+  },
+  "mg1_s1": {
+    "durationSec": 7.15,
+    "frames": 237,
+    "file": "vo_mako/mg1_s1.mp3"
+  },
+  "mg1_s2": {
+    "durationSec": 7.34,
+    "frames": 243,
+    "file": "vo_mako/mg1_s2.mp3"
+  },
+  "outro_sm": {
+    "durationSec": 6.55,
+    "frames": 219,
+    "file": "vo_mako/outro_sm.mp3"
+  },
+  "outro_rs": {
+    "durationSec": 5.74,
+    "frames": 195,
+    "file": "vo_mako/outro_rs.mp3"
+  },
+  "outro_ph": {
+    "durationSec": 5.59,
+    "frames": 190,
+    "file": "vo_mako/outro_ph.mp3"
+  },
+  "outro_cl": {
+    "durationSec": 6.24,
+    "frames": 210,
+    "file": "vo_mako/outro_cl.mp3"
+  },
+  "outro_mg": {
+    "durationSec": 5.5,
+    "frames": 187,
+    "file": "vo_mako/outro_mg.mp3"
+  }
+}
