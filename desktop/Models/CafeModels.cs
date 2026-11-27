@@ -8,6 +8,14 @@ namespace RafiqPOS.Models
 
     public class RestaurantTable
     {
+        public RestaurantTable()
+        {
+            Status = "available";
+            Capacity = 4;
+            DisplayOrder = 1;
+            IsActive = true;
+        }
+
         [JsonProperty("id")]
         public string Id { get; set; }
 

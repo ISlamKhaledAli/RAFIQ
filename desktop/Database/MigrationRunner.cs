@@ -15,7 +15,7 @@ namespace RafiqPOS.Database
 
     public static partial class MigrationRunner
     {
-        public const int LATEST_SUPPORTED_VERSION = 69;
+        public const int LATEST_SUPPORTED_VERSION = 70;
 
         private static void ThrowIfSchemaTooNew(int currentVersion)
         {
@@ -503,6 +503,7 @@ namespace RafiqPOS.Database
                 ApplyIdempotencyMigrations(conn, dbPath, currentVersion);
                 ApplyUserHierarchyMigrations(conn, dbPath, currentVersion);
                 ApplyOnlineStoreMigrations(conn, dbPath, currentVersion);
+                ApplyMigration70(conn, dbPath, currentVersion);
                 EnsureSchemaHealth(conn);
                 HandleLegacySaleItemsQuantity(conn, dbPath);
                 EnsureIdempotencySchemaHealth(conn);
@@ -8513,6 +8514,46 @@ private static void ApplyMigration55(SQLiteConnection conn)
                     using (var migCmd = new SQLiteCommand(@"
                         INSERT OR REPLACE INTO schema_migrations (version, name, applied_at)
                         VALUES (55, 'Comprehensive Clinical DDI Expansion (108+ Rules across all 26k Egyptian Drug Reference Classes)', datetime('now'));
+                    ", conn, trans))
+                    {
+                        migCmd.ExecuteNonQuery();
+                    }
+
+                    trans.Commit();
+                }
+                catch
+                {
+                    trans.Rollback();
+                    throw;
+                }
+            }
+        }
+
+        private static void ApplyMigration70(SQLiteConnection conn, string dbPath, int currentVersion)
+        {
+            if (currentVersion >= 70) return;
+
+            BackupDatabaseBeforeMigration(dbPath);
+            using (var trans = conn.BeginTransaction())
+            {
+                try
+                {
+                    using (var chk = new SQLiteCommand("SELECT name FROM sqlite_master WHERE type='table' AND name='restaurant_tables';", conn, trans))
+                    {
+                        if (chk.ExecuteScalar() != null)
+                        {
+                            // Tables saved while RestaurantTable.IsActive defaulted to false were stored with is_active = 0
+                            // even though soft-delete does not exist for tables (deletes are physical SQL DELETE).
+                            using (var repair = new SQLiteCommand("UPDATE restaurant_tables SET is_active = 1, updated_at = datetime('now') WHERE is_active = 0;", conn, trans))
+                            {
+                                repair.ExecuteNonQuery();
+                            }
+                        }
+                    }
+
+                    using (var migCmd = new SQLiteCommand(@"
+                        INSERT OR REPLACE INTO schema_migrations (version, name, applied_at)
+                        VALUES (70, 'Repair restaurant_tables is_active=0 rows created before default IsActive=true fix', datetime('now'));
                     ", conn, trans))
                     {
                         migCmd.ExecuteNonQuery();

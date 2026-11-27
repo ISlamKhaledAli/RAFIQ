@@ -117,8 +117,8 @@ export const RecipeManagerModal: React.FC<RecipeManagerModalProps> = ({
   const calculatedUnitCostPiasters = useMemo(() => {
     let totalBatchCost = 0;
     ingredients.forEach((ing) => {
-      const prod = products.find((p) => p.id === ing.rawProductId);
-      const rawUnitCost = prod ? prod.costPiasters : (ing.rawProductCostPiasters || 0);
+      const prod = products.find((p) => p.id === ing.ingredientProductId);
+      const rawUnitCost = prod ? prod.costPiasters : (ing.ingredientCostPiasters || 0);
       const effQtyMilli = Math.round((ing.quantityMilli * (100 + (ing.wastagePercent || 0))) / 100);
       totalBatchCost += Math.round((rawUnitCost * effQtyMilli) / 1000);
     });
@@ -144,14 +144,14 @@ export const RecipeManagerModal: React.FC<RecipeManagerModalProps> = ({
     const qtyMilli = Math.max(1, Math.round((parseFloat(rawQtyUnits || '0') || 0) * 1000));
 
     setIngredients((prev) => {
-      const filtered = prev.filter((item) => item.rawProductId !== rawProductId);
+      const filtered = prev.filter((item) => item.ingredientProductId !== rawProductId);
       return [
         ...filtered,
         {
-          rawProductId: rawProd.id,
-          rawProductName: rawProd.name,
-          rawProductUnit: rawProd.unit,
-          rawProductCostPiasters: rawProd.costPiasters,
+          ingredientProductId: rawProd.id,
+          ingredientProductName: rawProd.name,
+          ingredientUnit: rawProd.unit,
+          ingredientCostPiasters: rawProd.costPiasters,
           quantityMilli: qtyMilli,
           wastagePercent: Math.max(0, Math.min(95, rawWastagePct)),
         },
@@ -164,7 +164,7 @@ export const RecipeManagerModal: React.FC<RecipeManagerModalProps> = ({
   };
 
   const handleRemoveIngredient = (rawId: string) => {
-    setIngredients((prev) => prev.filter((i) => i.rawProductId !== rawId));
+    setIngredients((prev) => prev.filter((i) => i.ingredientProductId !== rawId));
   };
 
   const handleSaveRecipe = async (e: React.FormEvent) => {
@@ -457,11 +457,11 @@ export const RecipeManagerModal: React.FC<RecipeManagerModalProps> = ({
                   ) : (
                     ingredients.map((ing) => (
                       <div
-                        key={ing.rawProductId}
+                        key={ing.ingredientProductId}
                         className="p-3 rounded-xl bg-surface dark:bg-surface-dark border border-line dark:border-line-dark flex items-center justify-between text-xs"
                       >
                         <div>
-                          <span className="font-black text-ink dark:text-ink-dark">{ing.rawProductName}</span>
+                          <span className="font-black text-ink dark:text-ink-dark">{ing.ingredientProductName}</span>
                           <span className="text-ink-muted dark:text-ink-dark-muted font-bold mr-2">
                             • الكمية: {(ing.quantityMilli / 1000).toFixed(3)} ({ing.quantityMilli} مللي/جم)
                           </span>
@@ -470,7 +470,7 @@ export const RecipeManagerModal: React.FC<RecipeManagerModalProps> = ({
                           variant="dangerSubtle"
                           size="xs"
                           icon={Trash2}
-                          onClick={() => handleRemoveIngredient(ing.rawProductId)}
+                          onClick={() => handleRemoveIngredient(ing.ingredientProductId)}
                           aria-label="حذف المكوّن"
                         />
                       </div>
@@ -519,7 +519,7 @@ export const RecipeManagerModal: React.FC<RecipeManagerModalProps> = ({
                       { value: '', label: '-- اختر وصفة من القائمة --' },
                       ...recipes.map((r) => ({
                         value: r.id,
-                        label: `${r.productName} (تكلفة الوحدة: ${formatArabicCurrency(r.unitCostPiasters)})`,
+                        label: `${r.productName} (تكلفة الوحدة: ${formatArabicCurrency(Math.round(((r.estimatedCostPiasters || 0) * 1000) / Math.max(1, r.yieldQtyMilli || 1000)))})`,
                       })),
                     ]}
                   />

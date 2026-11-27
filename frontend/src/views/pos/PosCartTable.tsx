@@ -50,6 +50,7 @@ interface PosCartTableProps {
   onPrintDosageLabel?: (index: number) => void;
   onOpenItemModifiers?: (index: number) => void;
   onOpenPriceOverride?: (index: number) => void;
+  hideBarcodeHint?: boolean;
 }
 
 const unitLabel = (item: CartItem & { unitName: string }): string =>
@@ -87,6 +88,7 @@ export const PosCartTable: React.FC<PosCartTableProps> = ({
   onPrintDosageLabel,
   onOpenItemModifiers,
   onOpenPriceOverride,
+  hideBarcodeHint = false,
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
   const prevSignaturesRef = useRef<string[]>(cart.map(lineSignature));
@@ -183,7 +185,9 @@ export const PosCartTable: React.FC<PosCartTableProps> = ({
               <div className="text-center">
                 <p className="text-sm sm:text-base font-extrabold text-ink dark:text-ink-dark m-0">السلة فاضية</p>
                 <p className="text-xs text-ink-muted dark:text-ink-dark-muted m-0 mt-0.5 font-medium">
-                  اضرب الباركود بالاسكانر أو اختار الصنف من الشاشة لبدء الفاتورة
+                  {hideBarcodeHint
+                    ? 'اختر الأصناف من القائمة لبدء الطلب'
+                    : 'اضرب الباركود بالاسكانر أو اختار الصنف من الشاشة لبدء الفاتورة'}
                 </p>
               </div>
               {lastInvoiceNumber && (

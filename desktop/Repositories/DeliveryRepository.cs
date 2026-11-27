@@ -124,7 +124,7 @@ namespace RafiqPOS.Repositories
                            COUNT(o.id) AS unsettled_orders_count,
                            COALESCE(SUM(o.total_to_collect_piasters), 0) AS unsettled_cash_piasters
                     FROM delivery_riders r
-                    LEFT JOIN delivery_orders o ON r.id = o.rider_id AND o.is_settled = 0 AND o.status != 'returned'
+                    LEFT JOIN delivery_orders o ON r.id = o.rider_id AND o.is_settled = 0 AND o.status NOT IN ('returned', 'cancelled')
                     WHERE (@inc = 1 OR r.is_active = 1)
                     GROUP BY r.id
                     ORDER BY r.name ASC;
@@ -204,7 +204,7 @@ namespace RafiqPOS.Repositories
             using (var conn = new SQLiteConnection(_connectionString))
             {
                 conn.Open();
-                using (var chk = new SQLiteCommand("SELECT COUNT(*) FROM delivery_orders WHERE rider_id = @id AND is_settled = 0 AND status != 'returned';", conn))
+                using (var chk = new SQLiteCommand("SELECT COUNT(*) FROM delivery_orders WHERE rider_id = @id AND is_settled = 0 AND status NOT IN ('returned', 'cancelled');", conn))
                 {
                     chk.Parameters.AddWithValue("@id", riderId);
                     if (Convert.ToInt64(chk.ExecuteScalar()) > 0)
@@ -303,6 +303,18 @@ namespace RafiqPOS.Repositories
 
         public List<DeliveryOrder> GetOrders(string statusFilter = null, string riderId = null, bool? unsettledOnly = null, int limit = 100)
         {
+            string normalizedStatus = string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter.Trim().ToLowerInvariant();
+            if (normalizedStatus == "all" || normalizedStatus == "الكل")
+            {
+                normalizedStatus = null;
+            }
+            string normalizedRiderId = string.IsNullOrWhiteSpace(riderId) ? null : riderId.Trim();
+            if (string.Equals(normalizedRiderId, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                normalizedRiderId = null;
+            }
+            int safeLimit = Math.Max(1, Math.Min(500, limit));
+
             var list = new List<DeliveryOrder>();
             using (var conn = new SQLiteConnection(_connectionString))
             {
@@ -317,16 +329,16 @@ namespace RafiqPOS.Repositories
                 ";
                 using (var cmd = new SQLiteCommand(sql, conn))
                 {
-                    cmd.Parameters.AddWithValue("@status", (object)statusFilter ?? DBNull.Value);
-                    cmd.Parameters.AddWithValue("@riderId", (object)riderId ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@status", (object)normalizedStatus ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@riderId", (object)normalizedRiderId ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@unsettled", unsettledOnly.HasValue ? (object)1 : DBNull.Value);
                     cmd.Parameters.AddWithValue("@unsettledVal", unsettledOnly.HasValue && unsettledOnly.Value ? 0 : 1);
-                    cmd.Parameters.AddWithValue("@lim", limit > 0 ? limit : 100);
-                    using (var reader = cmd.ExecuteReader())
+                    cmd.Parameters.AddWithValue("@lim", safeLimit);
+                    using (var r = cmd.ExecuteReader())
                     {
-                        while (reader.Read())
+                        while (r.Read())
                         {
-                            list.Add(MapOrder(reader));
+                            list.Add(MapOrder(r));
                         }
                     }
                 }
@@ -423,7 +435,7 @@ namespace RafiqPOS.Repositories
                             cmd.ExecuteNonQuery();
                         }
 
-                        if (!string.IsNullOrWhiteSpace(existing.RiderId) && (status == "delivered" || status == "returned"))
+                        if (!string.IsNullOrWhiteSpace(existing.RiderId) && (status == "delivered" || status == "returned" || status == "cancelled"))
                         {
                             using (var activeCmd = new SQLiteCommand("SELECT COUNT(*) FROM delivery_orders WHERE rider_id = @rid AND status = 'out_for_delivery';", conn, trans))
                             {
@@ -490,7 +502,7 @@ namespace RafiqPOS.Repositories
                 SELECT o.*, COALESCE(z.rider_commission_piasters, 0) AS zone_rider_commission
                 FROM delivery_orders o
                 LEFT JOIN delivery_zones z ON o.zone_id = z.id
-                WHERE o.rider_id = @rid AND o.is_settled = 0 AND o.status != 'returned'
+                WHERE o.rider_id = @rid AND o.is_settled = 0 AND o.status NOT IN ('returned', 'cancelled')
                 ORDER BY o.created_at ASC;
             ";
             using (var cmd = new SQLiteCommand(sql, conn, trans))
@@ -543,7 +555,7 @@ namespace RafiqPOS.Repositories
                                 settled_at = @now,
                                 settled_by_user_id = @uid,
                                 updated_at = @now
-                            WHERE rider_id = @rid AND is_settled = 0 AND status != 'returned';", conn, trans))
+                            WHERE rider_id = @rid AND is_settled = 0 AND status NOT IN ('returned', 'cancelled');", conn, trans))
                         {
                             uCmd.Parameters.AddWithValue("@now", nowIso);
                             uCmd.Parameters.AddWithValue("@uid", string.IsNullOrEmpty(userId) ? "usr_admin_default" : userId);

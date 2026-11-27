@@ -120,7 +120,10 @@ export interface DeliveryZone {
   id: string;
   name: string;
   feePiasters: number;
+  minOrderPiasters?: number;
+  riderCommissionPiasters?: number;
   estimatedMinutes: number;
+  displayOrder?: number;
   isActive: boolean;
   createdAt?: string;
 }
@@ -129,13 +132,15 @@ export interface DeliveryRider {
   id: string;
   name: string;
   phone?: string | null;
-  vehicleInfo?: string | null;
-  commissionPercent: number;
-  fixedFeePerOrderPiasters: number;
+  vehicleType?: string | null;
+  commissionPerOrderPiasters: number;
+  status?: 'available' | 'on_delivery' | 'off_duty' | string;
   isActive: boolean;
-  activeOrdersCount?: number;
+  notes?: string | null;
+  unsettledOrdersCount?: number;
   unsettledCashPiasters?: number;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface DeliveryOrderCreateInfo {
@@ -166,58 +171,56 @@ export interface DeliveryOrder {
   zoneName?: string | null;
   riderId?: string | null;
   riderName?: string | null;
-  status: 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled' | string;
+  status: 'preparing' | 'out_for_delivery' | 'delivered' | 'returned' | string;
+  paymentMethod?: string | null;
   deliveryFeePiasters: number;
-  orderTotalPiasters: number;
-  cashToCollectPiasters: number;
-  riderCommissionPiasters: number;
+  totalToCollectPiasters: number;
   isSettled: boolean;
   settledAt?: string | null;
-  settledBy?: string | null;
+  settledByUserId?: string | null;
   dispatchedAt?: string | null;
   deliveredAt?: string | null;
   notes?: string | null;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface RiderSettlementSummary {
   riderId: string;
   riderName: string;
-  riderPhone?: string | null;
   unsettledOrdersCount: number;
   totalCashToCollectPiasters: number;
   totalDeliveryFeesPiasters: number;
-  totalRiderCommissionPiasters: number;
-  netDrawerAmountPiasters: number;
+  riderCommissionPiasters: number;
+  netDrawerDepositPiasters: number;
   orders: DeliveryOrder[];
 }
 
 export interface RecipeIngredient {
   id?: string;
   recipeId?: string;
-  rawProductId: string;
-  rawProductName: string;
-  rawProductUnit?: string;
-  rawProductCostPiasters?: number;
-  rawProductStockMilli?: number;
+  ingredientProductId: string;
+  ingredientProductName: string;
+  ingredientUnit?: string;
+  ingredientCostPiasters?: number;
+  ingredientStockMilli?: number;
   quantityMilli: number;
   wastagePercent: number;
-  effectiveQuantityMilli?: number;
+  sortOrder?: number;
   lineCostPiasters?: number;
-  notes?: string | null;
+  createdAt?: string;
 }
 
 export interface Recipe {
   id: string;
   productId: string;
   productName: string;
-  productBarcode?: string | null;
-  productSellPricePiasters?: number;
+  productPricePiasters?: number;
+  name?: string;
   yieldQtyMilli: number;
   depletionMode: 'on_sale' | 'batch_production' | string;
-  wastagePercent: number;
-  calculatedCostPiasters: number;
-  unitCostPiasters: number;
+  wastagePercent?: number;
+  estimatedCostPiasters: number;
   notes?: string | null;
   isActive: boolean;
   ingredients: RecipeIngredient[];

@@ -387,10 +387,35 @@ namespace RafiqPOS.Bridge
                         }
                         case "delivery:getOrders":
                         {
-                            string statusFilter = pObj != null && pObj["statusFilter"] != null ? pObj["statusFilter"].ToString() : "all";
-                            string riderId = pObj != null && pObj["riderId"] != null ? pObj["riderId"].ToString() : null;
-                            bool unsettledOnly = pObj != null && pObj["onlyUnsettled"] != null && pObj["onlyUnsettled"].Value<bool>();
-                            var orders = DatabaseService.Delivery.GetOrders(statusFilter, riderId, unsettledOnly);
+                            string statusFilter = "all";
+                            if (pObj != null)
+                            {
+                                var statusTok = pObj["statusFilter"] ?? pObj["status"];
+                                if (statusTok != null && statusTok.Type != Newtonsoft.Json.Linq.JTokenType.Null)
+                                {
+                                    statusFilter = statusTok.ToString();
+                                }
+                            }
+                            string riderId = null;
+                            if (pObj != null && pObj["riderId"] != null && pObj["riderId"].Type != Newtonsoft.Json.Linq.JTokenType.Null)
+                            {
+                                riderId = pObj["riderId"].ToString();
+                            }
+                            bool? unsettledOnly = null;
+                            if (pObj != null)
+                            {
+                                var unsettledTok = pObj["onlyUnsettled"] ?? pObj["unsettledOnly"];
+                                if (unsettledTok != null && unsettledTok.Type != Newtonsoft.Json.Linq.JTokenType.Null)
+                                {
+                                    unsettledOnly = unsettledTok.Value<bool>();
+                                }
+                            }
+                            int limit = 100;
+                            if (pObj != null && pObj["limit"] != null && pObj["limit"].Type != Newtonsoft.Json.Linq.JTokenType.Null)
+                            {
+                                limit = Math.Max(1, Math.Min(500, pObj["limit"].Value<int>()));
+                            }
+                            var orders = DatabaseService.Delivery.GetOrders(statusFilter, riderId, unsettledOnly, limit);
                             response = BridgeResponse.Ok(request.Id, orders);
                             return true;
                         }

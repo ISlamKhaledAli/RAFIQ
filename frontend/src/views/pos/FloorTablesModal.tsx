@@ -23,6 +23,7 @@ import { invoke } from '../../bridge/ipc';
 import { CustomSelect } from '../../components/CustomSelect';
 import { formatArabicCurrency } from '../../utils/money';
 import { RequiredMark } from '../../components/RequiredMark';
+import { rafiqConfirm } from '../../utils/dialogService';
 import type { RestaurantTable, TableSplitItemRequest, TableSplitResult } from '../../types/cafe';
 import type { CartItem } from './types';
 
@@ -311,13 +312,17 @@ export const FloorTablesModal: React.FC<FloorTablesModalProps> = ({
       await invoke('tables:save', {
         id: editTableId || undefined,
         name: editTableName.trim(),
-        zoneName: editZoneName.trim() || 'الصالة الرئيسية',
+        zoneName: editZoneName.trim() || 'الصالة الداخلية',
         capacity: editCapacity > 0 ? editCapacity : 4,
         displayOrder: editDisplayOrder > 0 ? editDisplayOrder : 1,
+        isActive: true,
       });
       setSuccessMsg(editTableId ? 'تم تعديل الطاولة' : 'تمت إضافة الطاولة');
       setEditTableId('');
       setEditTableName('');
+      setEditZoneName('الصالة الداخلية');
+      setEditCapacity(4);
+      setEditDisplayOrder(1);
       await fetchTables();
       onTablesChanged?.();
     } catch (err: unknown) {
@@ -328,11 +333,25 @@ export const FloorTablesModal: React.FC<FloorTablesModalProps> = ({
   };
 
   const handleDeleteFloorTable = async (id: string) => {
-    if (!window.confirm('هل أنت متأكد من حذف هذه الطاولة من الصالة؟')) return;
+    const confirmed = await rafiqConfirm({
+      title: 'حذف الطاولة',
+      message: 'هل أنت متأكد من حذف هذه الطاولة من الصالة؟',
+      confirmText: 'حذف الطاولة',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     setLoading(true);
     setErrorMsg(null);
     try {
       await invoke('tables:delete', { tableId: id });
+      if (selectedTable && selectedTable.id === id) {
+        setSelectedTable(null);
+        setActionMode('none');
+      }
+      if (editTableId === id) {
+        setEditTableId('');
+        setEditTableName('');
+      }
       setSuccessMsg('تم حذف الطاولة من الصالة.');
       await fetchTables();
       onTablesChanged?.();

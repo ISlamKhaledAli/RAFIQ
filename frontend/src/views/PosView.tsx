@@ -90,6 +90,7 @@ import type {
   RestaurantTable,
   ModifierGroup,
   SaleItemModifier,
+  DeliveryOrder,
   DeliveryOrderCreateInfo,
 } from '../types/cafe';
 import { enforcesOwnStock } from './pos/stockGuard';
@@ -920,11 +921,11 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
         }
       }
       if (showDeliveryManagement) {
-        const delivOrders = await invoke<unknown[]>('delivery:getOrders', { status: 'all' }).catch(() => []);
+        const delivOrders = await invoke<DeliveryOrder[]>('delivery:getOrders', { statusFilter: 'all' }).catch(() => []);
         if (Array.isArray(delivOrders)) {
           const activeCount = delivOrders.filter((o) => {
-            const st = (o as { deliveryStatus?: string }).deliveryStatus;
-            return st && st !== 'settled' && st !== 'cancelled';
+            const st = o.status;
+            return !o.isSettled && st !== 'returned' && st !== 'cancelled';
           }).length;
           setActiveDeliveryOrdersCount(activeCount);
         }
@@ -991,8 +992,10 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
   const handleSelectTableFromModal = useCallback((table: RestaurantTable, parsedCart: CartItem[]) => {
     setOrderType('dine_in');
     setActiveTable(table);
-    setCart(Array.isArray(parsedCart) ? parsedCart : []);
+    setCart(stripHeldCartMarker(Array.isArray(parsedCart) ? (parsedCart as Array<CartItem & { heldFormatVersion?: number }>) : []));
+    setSelectedCartIndex(null);
     setDiscountPiasters(0);
+    setServiceChargePercent(0);
     resetCartSession();
     void loadCafeStats();
     showStatus(`تم تحديد طاولة: ${table.name} (${table.guestsCount || 1} ضيوف)`, 'success');
@@ -1001,25 +1004,27 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
   const handleLoadSplitCartForCheckout = useCallback((sourceTable: RestaurantTable, splitItems: CartItem[]) => {
     setOrderType('dine_in');
     setActiveTable(null);
-    setCart(Array.isArray(splitItems) ? splitItems : []);
+    setCart(stripHeldCartMarker(Array.isArray(splitItems) ? (splitItems as Array<CartItem & { heldFormatVersion?: number }>) : []));
+    setSelectedCartIndex(null);
     setDiscountPiasters(0);
+    setServiceChargePercent(0);
     resetCartSession();
     void loadCafeStats();
     showStatus(`تم تحميل أصناف طاولة ${sourceTable.name}`, 'success');
   }, [resetCartSession, loadCafeStats, showStatus]);
 
-  const handleSaveTableOrder = useCallback(async () => {
+  const persistActiveTableOrder = useCallback(async (): Promise<RestaurantTable | null> => {
     if (!activeTable) {
       setIsFloorModalOpen(true);
-      return;
+      return null;
     }
     if (cart.length === 0) {
       showStatus('سلة الطلب فارغة! أضف أصنافاً أولاً لحفظ طلب الطاولة.', 'warning');
-      return;
+      return null;
     }
     setTableSaving(true);
     try {
-      const updatedSale = await invoke<HeldSale>('tables:updateOrder', {
+      const updatedTable = await invoke<RestaurantTable>('tables:updateOrder', {
         tableId: activeTable.id,
         cartJson: serializeHeldCart(cart),
         subtotalPiasters,
@@ -1030,28 +1035,47 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
         guestsCount: activeTable.guestsCount || 1,
         waiterName: activeTable.waiterName || null,
       });
-      if (updatedSale && updatedSale.id) {
-        setActiveTable((prev) => (prev ? { ...prev, activeHeldSaleId: updatedSale.id, currentTotalPiasters: netTotalPiasters } : null));
+      if (updatedTable && updatedTable.id) {
+        setActiveTable(updatedTable);
+        return updatedTable;
       }
-      void loadCafeStats();
-      showStatus(`تم حفظ طلب طاولة ${activeTable.name}`, 'success');
+      return null;
     } catch (err) {
       showStatus(err instanceof Error ? err.message : 'تعذر حفظ طلب الطاولة', 'error');
+      return null;
     } finally {
       setTableSaving(false);
     }
-  }, [activeTable, cart, subtotalPiasters, discountPiasters, serviceChargePiasters, netTotalPiasters, loadCafeStats, showStatus]);
+  }, [activeTable, cart, subtotalPiasters, discountPiasters, serviceChargePiasters, netTotalPiasters, showStatus]);
+
+  const handleSaveTableOrder = useCallback(async () => {
+    const tableName = activeTable?.name || '';
+    const updatedTable = await persistActiveTableOrder();
+    if (!updatedTable) return;
+    setCart([]);
+    setSelectedCartIndex(null);
+    setDiscountPiasters(0);
+    setServiceChargePercent(0);
+    setSelectedCustomerId('');
+    setActiveTable(null);
+    resetCartSession();
+    clearPosCartDraft();
+    void loadCafeStats();
+    showStatus(`تم تعليق وحفظ طلب طاولة (${tableName}) بنجاح — الشاشة جاهزة لطلب جديد`, 'success');
+  }, [activeTable, persistActiveTableOrder, resetCartSession, loadCafeStats, showStatus]);
 
   const handlePrintTablePreBill = useCallback(async () => {
     if (!activeTable) return;
     try {
-      await handleSaveTableOrder();
-      await invoke('tables:printPreBill', { tableId: activeTable.id });
-      showStatus(`تمت طباعة الشيك المبدئي لطاولة (${activeTable.name})`, 'success');
+      const saved = await persistActiveTableOrder();
+      if (!saved) return;
+      await invoke('tables:printPreBill', { tableId: saved.id });
+      void loadCafeStats();
+      showStatus(`تمت طباعة الشيك المبدئي لطاولة (${saved.name})`, 'success');
     } catch (err) {
       showStatus(err instanceof Error ? err.message : 'تعذر طباعة الشيك المبدئي', 'error');
     }
-  }, [activeTable, handleSaveTableOrder, showStatus]);
+  }, [activeTable, persistActiveTableOrder, loadCafeStats, showStatus]);
 
   const handlePrintKitchenKOT = useCallback(async () => {
     if (cart.length === 0) {
@@ -1062,7 +1086,7 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
     try {
       let currentHeldId = activeTable?.activeHeldSaleId || null;
       if (orderType === 'dine_in' && activeTable && !currentHeldId) {
-        const saved = await invoke<HeldSale>('tables:updateOrder', {
+        const savedTable = await invoke<RestaurantTable>('tables:updateOrder', {
           tableId: activeTable.id,
           cartJson: serializeHeldCart(cart),
           subtotalPiasters,
@@ -1073,18 +1097,19 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
           guestsCount: activeTable.guestsCount || 1,
           waiterName: activeTable.waiterName || null,
         });
-        currentHeldId = saved?.id || null;
-        if (currentHeldId) {
-          setActiveTable((prev) => (prev ? { ...prev, activeHeldSaleId: currentHeldId } : null));
+        currentHeldId = savedTable?.activeHeldSaleId || null;
+        if (savedTable && savedTable.id) {
+          setActiveTable(savedTable);
         }
       }
 
       const res = await invoke<{ printedCount: number; message: string }>('printer:printKOT', {
+        tableId: activeTable?.id || null,
         heldSaleId: currentHeldId,
         orderType,
         tableName: activeTable?.name || '',
         waiterName: activeTable?.waiterName || '',
-        callNumber: nextExpectedInvoiceNumber ? (nextExpectedInvoiceNumber % 100 || 100) : 1,
+        orderCallNumber: nextExpectedInvoiceNumber ? (nextExpectedInvoiceNumber % 100 || 100) : 1,
         items: cart,
       });
 
@@ -1115,6 +1140,10 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
   const handleHoldCurrentSale = useCallback(async () => {
     if (cart.length === 0) {
       showStatus('لا توجد أصناف في السلة لتعليقها', 'warning');
+      return;
+    }
+    if (showCafeMode && orderType === 'dine_in' && activeTable) {
+      await handleSaveTableOrder();
       return;
     }
     // Story 131: Disallow holding sales with controlled drugs
@@ -1150,7 +1179,7 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
       setLoading(false);
       barcodeInputRef.current?.focus();
     }
-  }, [cart, subtotalPiasters, discountPiasters, selectedCustomerId, customers, netTotalPiasters, loadHeldSalesCount, resetCartSession, showStatus]);
+  }, [cart, subtotalPiasters, discountPiasters, selectedCustomerId, customers, netTotalPiasters, loadHeldSalesCount, resetCartSession, showStatus, showCafeMode, orderType, activeTable, handleSaveTableOrder]);
 
   // Supervisor approvals belong to the original cart session, so a recalled invoice discount is re-approved here
   const applyRecalledInvoiceDiscount = useCallback((items: CartItem[], heldInvoiceDiscount: number) => {
@@ -3072,33 +3101,35 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
               cartNotEmpty={cart.length > 0}
             />
           )}
-          <PosBarcodeBar
-            searchContainerRef={searchContainerRef}
-            barcodeInputRef={barcodeInputRef}
-            barcodeQuery={barcodeQuery}
-            setBarcodeQuery={setBarcodeQuery}
-            loading={loading}
-            isSearching={isSearching}
-            handleBarcodeSubmit={handleBarcodeSubmit}
-            handleSearchKeyDown={handleSearchKeyDown}
-            onOpenScannerModal={() => setIsScannerModalOpen(true)}
-            isSearchDropdownOpen={isSearchDropdownOpen}
-            setIsSearchDropdownOpen={setIsSearchDropdownOpen}
-            liveSearchResults={liveSearchResults}
-            setLiveSearchResults={setLiveSearchResults}
-            selectedDropdownIndex={selectedDropdownIndex}
-            setSelectedDropdownIndex={setSelectedDropdownIndex}
-            onSelectProduct={(prod) => {
-              const added = addProductToCart(prod);
-              setBarcodeQuery('');
-              dismissLiveSearch();
-              if (added) {
-                showStatus(`تمت إضافة: ${prod.name}`, 'success');
-              }
-              barcodeInputRef.current?.focus();
-            }}
-            onNavigateToEpay={onNavigateToEpay}
-          />
+          {(!showCafeMode || !showFastItems) && (
+            <PosBarcodeBar
+              searchContainerRef={searchContainerRef}
+              barcodeInputRef={barcodeInputRef}
+              barcodeQuery={barcodeQuery}
+              setBarcodeQuery={setBarcodeQuery}
+              loading={loading}
+              isSearching={isSearching}
+              handleBarcodeSubmit={handleBarcodeSubmit}
+              handleSearchKeyDown={handleSearchKeyDown}
+              onOpenScannerModal={() => setIsScannerModalOpen(true)}
+              isSearchDropdownOpen={isSearchDropdownOpen}
+              setIsSearchDropdownOpen={setIsSearchDropdownOpen}
+              liveSearchResults={liveSearchResults}
+              setLiveSearchResults={setLiveSearchResults}
+              selectedDropdownIndex={selectedDropdownIndex}
+              setSelectedDropdownIndex={setSelectedDropdownIndex}
+              onSelectProduct={(prod) => {
+                const added = addProductToCart(prod);
+                setBarcodeQuery('');
+                dismissLiveSearch();
+                if (added) {
+                  showStatus(`تمت إضافة: ${prod.name}`, 'success');
+                }
+                barcodeInputRef.current?.focus();
+              }}
+              onNavigateToEpay={onNavigateToEpay}
+            />
+          )}
 
           {/* Story 133: Clinical Allergy Conflict Warning Banner */}
           {allergyCheckResult && allergyCheckResult.hasConflict && allergyCheckResult.conflicts.length > 0 && (
@@ -3171,6 +3202,7 @@ export const PosView: React.FC<PosViewProps> = ({ isActive = true, onNavigateToE
 
           <PosCartTable
             cart={cart}
+            hideBarcodeHint={showCafeMode && showFastItems}
             selectedCartIndex={selectedCartIndex}
             onSelectCartItem={handleSelectCartItem}
             lastInvoiceNumber={lastInvoiceNumber}

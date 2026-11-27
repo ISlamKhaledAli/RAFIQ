@@ -20,6 +20,7 @@ import { invoke } from '../../bridge/ipc';
 import { CustomSelect } from '../../components/CustomSelect';
 import { formatArabicCurrency } from '../../utils/money';
 import { RequiredMark } from '../../components/RequiredMark';
+import { rafiqConfirm } from '../../utils/dialogService';
 import type {
   DeliveryZone,
   DeliveryRider,
@@ -208,9 +209,10 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
   };
 
   const handleAssignRiderToOrder = async (orderId: string, riderId: string) => {
+    if (!riderId) return;
     setLoading(true);
     try {
-      await invoke('delivery:assignRider', { orderId, riderId: riderId || null });
+      await invoke('delivery:assignOrder', { orderId, riderId });
       await fetchAllDeliveryData();
       onOrdersUpdated?.();
     } catch (err: unknown) {
@@ -235,7 +237,13 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
 
   const handleExecuteRiderSettlement = async () => {
     if (!settleRiderId) return;
-    if (!window.confirm('هل أنت متأكد من استلام النقدية وتصفية عهدة الطيار للطلبات المسلمة بالكامل؟')) return;
+    const confirmed = await rafiqConfirm({
+      title: 'تصفية عهدة الطيار',
+      message: 'هل أنت متأكد من استلام النقدية وتصفية عهدة الطيار للطلبات المسلمة بالكامل؟',
+      confirmText: 'تأكيد التصفية',
+      variant: 'warning',
+    });
+    if (!confirmed) return;
     setLoading(true);
     try {
       await invoke('delivery:settleRider', { riderId: settleRiderId });
@@ -276,9 +284,9 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
   const handleDeleteZone = async (id: string) => {
     try {
       await invoke('delivery:deleteZone', { id });
-      fetchAllDeliveryData();
-    } catch {
-      // ignore
+      await fetchAllDeliveryData();
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'تعذر حذف المنطقة');
     }
   };
 
@@ -291,9 +299,9 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
       await invoke('delivery:saveRider', {
         name: newRiderName.trim(),
         phone: newRiderPhone.trim(),
-        vehicleInfo: '',
-        commissionPercent: 0,
-        fixedFeePerOrderPiasters: fixedFeePiasters,
+        vehicleType: 'motorcycle',
+        commissionPerOrderPiasters: fixedFeePiasters,
+        status: 'available',
         isActive: true,
       });
       setNewRiderName('');
@@ -310,9 +318,9 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
   const handleDeleteRider = async (id: string) => {
     try {
       await invoke('delivery:deleteRider', { id });
-      fetchAllDeliveryData();
-    } catch {
-      // ignore
+      await fetchAllDeliveryData();
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'تعذر حذف الطيار');
     }
   };
 
@@ -418,7 +426,7 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
         <div {...motionPanel}>
           {activeTab === 'order_setup' && (
             <form onSubmit={handleConfirmOrderDeliveryInfo} className="max-w-3xl mx-auto space-y-4">
-              <p className="text-micro text-ink-muted dark:text-ink-muted-dark">الحقول المميزة بعلامة * مطلوبة</p>
+              <p className="text-micro text-ink-muted dark:text-ink-dark-muted">الحقول المميزة بعلامة * مطلوبة</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-black text-ink dark:text-ink-dark mb-1">
@@ -591,7 +599,7 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
                           {ord.zoneName ? ` • المنطقة: ${ord.zoneName}` : ''}
                         </div>
                         <div className="text-xs text-ink-muted dark:text-ink-dark-muted font-bold">
-                          المطلوب تحصيله: <span className="text-brand dark:text-brand-bright font-black">{formatArabicCurrency(ord.cashToCollectPiasters)}</span>
+                          المطلوب تحصيله: <span className="text-brand dark:text-brand-bright font-black">{formatArabicCurrency(ord.totalToCollectPiasters)}</span>
                           {' • '}رسوم التوصيل: {formatArabicCurrency(ord.deliveryFeePiasters)}
                         </div>
                       </div>
@@ -617,7 +625,7 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
                                 { value: 'preparing', label: 'قيد التحضير بالمطبخ' },
                                 { value: 'out_for_delivery', label: 'خرج للتوصيل مع الطيار' },
                                 { value: 'delivered', label: 'تم التسليم للعميل' },
-                                { value: 'cancelled', label: 'ملغى' },
+                                { value: 'returned', label: 'مرتجع / ملغى' },
                               ]}
                             />
                           </div>
@@ -663,13 +671,13 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
                     <div className="p-3 rounded-xl bg-surface dark:bg-surface-dark border border-line dark:border-line-dark">
                       <div className="text-micro text-ink-muted dark:text-ink-dark-muted font-bold">عمولة الطيار المستحقة</div>
                       <div className="text-base font-black text-warn dark:text-warn-bright">
-                        {formatArabicCurrency(settlementSummary.totalRiderCommissionPiasters)}
+                        {formatArabicCurrency(settlementSummary.riderCommissionPiasters)}
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-surface dark:bg-surface-dark border border-line dark:border-line-dark">
                       <div className="text-micro text-ink-muted dark:text-ink-dark-muted font-bold">الصافي المورّد لدرج الكاشير</div>
                       <div className="text-base font-black text-paid dark:text-paid-bright">
-                        {formatArabicCurrency(settlementSummary.netDrawerAmountPiasters)}
+                        {formatArabicCurrency(settlementSummary.netDrawerDepositPiasters)}
                       </div>
                     </div>
                   </div>
@@ -683,7 +691,7 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
                       disabled={loading}
                       onClick={handleExecuteRiderSettlement}
                     >
-                      استلام النقدية وتصفية عهدة الطيار ({formatArabicCurrency(settlementSummary.netDrawerAmountPiasters)})
+                      استلام النقدية وتصفية عهدة الطيار ({formatArabicCurrency(settlementSummary.netDrawerDepositPiasters)})
                     </AppButton>
                   )}
                 </div>
@@ -769,9 +777,9 @@ export const DeliveryCommandModal: React.FC<DeliveryCommandModalProps> = ({
                       <div>
                         <span className="font-black text-ink dark:text-ink-dark">{r.name}</span>
                         {r.phone && <span className="text-ink-muted dark:text-ink-dark-muted font-bold mr-2">({formatPhoneDisplay(r.phone)})</span>}
-                        {r.fixedFeePerOrderPiasters > 0 && (
+                        {r.commissionPerOrderPiasters > 0 && (
                           <span className="text-brand dark:text-brand-bright font-bold mr-2">
-                            • عمولة: {formatArabicCurrency(r.fixedFeePerOrderPiasters)}/طلب
+                            • عمولة: {formatArabicCurrency(r.commissionPerOrderPiasters)}/طلب
                           </span>
                         )}
                       </div>
