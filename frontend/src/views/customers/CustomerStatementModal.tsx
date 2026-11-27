@@ -240,7 +240,7 @@ export const CustomerStatementModal: React.FC<CustomerStatementModalProps> = ({
               <div className="flex-1 min-w-0">
                 <span className="text-xs font-bold text-ink dark:text-ink-dark">
                   {statementPeriodSummary.closingBalancePiasters > 0
-                    ? 'حساب الزبون: عليه فلوس للمحل (شكك)'
+                    ? 'حساب الزبون: عليه فلوس للمحل (آجل)'
                     : statementPeriodSummary.closingBalancePiasters < 0
                     ? 'حساب الزبون: سايب فلوس في المحل (له رصيد)'
                     : 'حساب الزبون: حسابه خالص بالمليم'}
@@ -373,7 +373,7 @@ export const CustomerStatementModal: React.FC<CustomerStatementModalProps> = ({
                             ) : isSale ? (
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-danger-soft dark:bg-danger-dark-soft text-danger dark:text-danger-bright text-micro font-bold border border-danger-border dark:border-danger-bright/30">
                                 <Receipt className="w-3 h-3" />
-                                فاتورة شكك (على النوتة)
+                                فاتورة آجل (على النوتة)
                               </span>
                             ) : isRefund ? (
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-paid-soft dark:bg-paid-dark-soft text-paid dark:text-paid-bright text-micro font-bold border border-paid-border dark:border-emerald-800/40">

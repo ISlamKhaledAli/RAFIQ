@@ -72,7 +72,7 @@ const NAV_ITEMS: { id: HelpArticleSectionId; label: string; icon: LucideIcon }[]
   { id: 'pos', label: 'الكاشير والبيع', icon: ShoppingCart },
   { id: 'payment', label: 'الدفع والوصل', icon: Banknote },
   { id: 'sales', label: 'الفواتير والمرتجعات', icon: FileText },
-  { id: 'customers', label: 'العملاء والشكك', icon: Users },
+  { id: 'customers', label: 'العملاء والآجل', icon: Users },
   { id: 'products', label: 'الأصناف والمخزن', icon: Package },
   { id: 'purchases', label: 'المشتريات والموردين', icon: Truck },
   { id: 'wallets', label: 'المحافظ وإنستاباي', icon: Wallet },

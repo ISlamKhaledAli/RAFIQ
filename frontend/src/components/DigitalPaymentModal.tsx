@@ -308,7 +308,7 @@ export const DigitalPaymentModal: React.FC<DigitalPaymentModalProps> = ({
                       <span className="text-xs font-bold text-paid dark:text-paid-bright flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>
-                          مسددة بالكامل • لا تضاف للشكك
+                          مسددة بالكامل • لا تضاف للآجل
                           {balance > 0 ? ' • ديونه القديمة كما هي' : ''}
                         </span>
                       </span>

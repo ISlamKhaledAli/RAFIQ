@@ -555,7 +555,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
     setSubmitError(null);
     try {
       if (cashRefundPiasters > 0 && drawerBalance !== null && cashRefundPiasters > drawerBalance) {
-        setSubmitError(`رصيد نقدية الدرج المتاح حالياً (${formatArabicCurrency(drawerBalance)}) غير كافٍ لصرف قيمة المرتجع نقداً (${formatArabicCurrency(cashRefundPiasters)}). يرجى اختيار 'خصم من حسابه الشكك' أو توريد نقدية للدرج أولاً.`);
+        setSubmitError(`رصيد نقدية الدرج المتاح حالياً (${formatArabicCurrency(drawerBalance)}) غير كافٍ لصرف قيمة المرتجع نقداً (${formatArabicCurrency(cashRefundPiasters)}). يرجى اختيار '${REFUND_METHOD_LABELS.credit}' أو توريد نقدية للدرج أولاً.`);
         setLoading(false);
         return;
       }

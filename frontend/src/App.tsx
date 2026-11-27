@@ -1044,7 +1044,7 @@ export default function App() {
       case 'customers':
         return {
           label: 'جاري تحديث سجل العملاء والمديونيات...',
-          sublabel: 'استرجاع الحسابات، الدفعات، وأرصدة الشكك الحالية',
+          sublabel: 'استرجاع الحسابات، الدفعات، وأرصدة الآجل الحالية',
           icon: <Users className="w-6 h-6 text-brand" />,
         };
       case 'purchases':
@@ -1270,7 +1270,7 @@ export default function App() {
   const allNavItems = [
     { id: 'pos' as TabType, label: 'الكاشير وشاشة البيع', icon: ShoppingCart, shortcut: 'F1 / Alt+1' },
     { id: 'sales' as TabType, label: 'سجل وفواتير البيع', icon: FileText, shortcut: 'Alt+2' },
-    { id: 'customers' as TabType, label: 'العملاء وحسابات الشكك', icon: Users, shortcut: 'Alt+3' },
+    { id: 'customers' as TabType, label: 'العملاء وحسابات الآجل', icon: Users, shortcut: 'Alt+3' },
     { id: 'products' as TabType, label: 'الأصناف والمخزن', icon: Package, shortcut: 'Alt+4' },
     { id: 'purchases' as TabType, label: 'فواتير الشراء والموردين', icon: Truck, shortcut: 'Alt+5' },
     { id: 'wallets' as TabType, label: 'المحافظ وإنستاباي', icon: Wallet, shortcut: 'Alt+6' },

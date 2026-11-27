@@ -293,13 +293,13 @@ export const CustomerAnalyticsView: FC<CustomerAnalyticsViewProps> = ({
         </div>
       </div>
 
-        {/* TIER 2: Period Flow & Reconciliation (حركة الشكك والتحصيل خلال الفترة) */}
+        {/* TIER 2: Period Flow & Reconciliation (حركة الآجل والتحصيل خلال الفترة) */}
         <div className="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark rounded-xl p-5 shadow-2xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line dark:border-line-dark pb-4 mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-paid dark:text-paid-bright" />
               <span className="text-base font-black text-ink dark:text-ink-dark">
-                حركة الشكك والتحصيل
+                حركة الآجل والتحصيل
               </span>
             </div>
             <span className="text-xs bg-paid-soft dark:bg-paid-dark-soft text-paid dark:text-paid-bright font-bold px-3 py-1 rounded-full border border-paid/20 dark:border-paid-bright/20">
@@ -320,7 +320,7 @@ export const CustomerAnalyticsView: FC<CustomerAnalyticsViewProps> = ({
             {/* Flow 2: New Credit Sales */}
             <div className="bg-surface dark:bg-surface-dark border border-line/80 dark:border-line-dark/80 rounded-xl p-4 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between text-ink-muted dark:text-ink-muted-dark mb-2">
-                <span className="text-sm font-bold text-ink dark:text-ink-dark">شكك جديد</span>
+                <span className="text-sm font-bold text-ink dark:text-ink-dark">آجل جديد</span>
                 <TrendingDown className="w-3.5 h-3.5 text-warn dark:text-warn-bright" />
               </div>
               <div className="t-kpi text-warn dark:text-warn-bright">
@@ -338,7 +338,7 @@ export const CustomerAnalyticsView: FC<CustomerAnalyticsViewProps> = ({
               <div className="t-kpi text-paid dark:text-paid-bright">
                 {formatArabicCurrency(creditOverview?.periodRepaymentsPiasters || 0)}
               </div>
-              <div className="text-xs text-paid dark:text-paid-bright mt-3 pt-3 border-t border-line/50 dark:border-line-dark/50">فلوس شكك دخلت الدرج</div>
+              <div className="text-xs text-paid dark:text-paid-bright mt-3 pt-3 border-t border-line/50 dark:border-line-dark/50">فلوس آجل دخلت الدرج</div>
             </div>
 
             {/* Flow 4: Net Flow Delta */}
@@ -359,17 +359,17 @@ export const CustomerAnalyticsView: FC<CustomerAnalyticsViewProps> = ({
                 )}
               </div>
               <div className="text-xs text-ink-muted dark:text-ink-muted-dark mt-3 pt-3 border-t border-line/50 dark:border-line-dark/50">
-                {(creditOverview?.netCreditFlowPiasters || 0) <= 0 ? 'حصّلت أكتر ما طلعت شكك (ممتاز)' : 'طلعت شكك أكتر ما حصّلت'}
+                {(creditOverview?.netCreditFlowPiasters || 0) <= 0 ? 'حصّلت أكتر ما طلعت آجل (ممتاز)' : 'طلعت آجل أكتر ما حصّلت'}
               </div>
             </div>
 
             {/* Flow 5: Closing Debt */}
             <div className="bg-surface dark:bg-surface-dark border border-line/80 dark:border-line-dark/80 rounded-xl p-4 shadow-2xs flex flex-col justify-between">
-              <div className="text-sm font-bold text-ink-muted dark:text-ink-muted-dark mb-2">شكك آخر الفترة</div>
+              <div className="text-sm font-bold text-ink-muted dark:text-ink-muted-dark mb-2">آجل آخر الفترة</div>
               <div className="t-kpi text-brand-dark dark:text-brand-bright">
                 {formatArabicCurrency(creditOverview?.periodClosingDebtsPiasters ?? (creditOverview?.totalOutstandingDebtsPiasters || 0))}
               </div>
-              <div className="text-xs text-brand-dark dark:text-brand-bright mt-3 pt-3 border-t border-line/50 dark:border-line-dark/50">إجمالي الشكك اللي برة دلوقتي</div>
+              <div className="text-xs text-brand-dark dark:text-brand-bright mt-3 pt-3 border-t border-line/50 dark:border-line-dark/50">إجمالي الآجل اللي برة دلوقتي</div>
             </div>
 
             {/* Flow 6: Actual Payback Duration */}

@@ -191,12 +191,12 @@ export function DashboardView({
       cls: 'text-paid dark:text-paid-bright',
     });
 
-    // 3. سداد شكك
+    // 3. سداد آجل
     if (todayDebtPaymentsPiasters > 0 || rows.length <= 2) {
       rows.push({
         key: 'debt-payments',
-        label: 'سداد شكك',
-        hint: 'تحصيل وسداد فواتير شكك سابقة',
+        label: 'سداد آجل',
+        hint: 'تحصيل وسداد فواتير آجلة سابقة',
         text: `${todayDebtPaymentsPiasters > 0 ? '+' : ''}${(todayDebtPaymentsPiasters / 100).toLocaleString('en-US', MONEY_2DP)}`,
         cls: 'text-paid dark:text-paid-bright',
       });
@@ -310,15 +310,15 @@ export function DashboardView({
       },
     ];
 
-    // شكك يظهر إذا كان هناك بيع آجل على الحساب لتطابق الحسابات
+    // آجل يظهر إذا كان هناك بيع آجل على الحساب لتطابق الحسابات
     if (todayCreditAmount > 0) {
       list.push({
         key: 'credit',
-        label: 'شكك',
+        label: 'آجل',
         amount: todayCreditAmount,
         tone: 'warn',
         icon: Users,
-        title: 'مبيعات آجلة على الحساب (شكك ذمم عملاء)',
+        title: 'مبيعات آجلة على الحساب (ذمم عملاء)',
       });
     }
 
@@ -759,11 +759,11 @@ export function DashboardView({
           tone="warn"
           onClick={openDebtsReport}
           className="bg-surface dark:bg-surface-dark rounded-xl border border-line dark:border-line-dark p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-4 min-h-[8.25rem]"
-          title="مبيعات الشكك والآجل المسجلة النهاردة، مع بيان إجمالي مديونية الزبائن في دفتر الشكك"
+          title="مبيعات الآجل المسجلة النهاردة، مع بيان إجمالي مديونية الزبائن في دفتر الآجل"
         >
           <div>
             <div className="flex items-center justify-between text-xs text-ink-muted dark:text-ink-dark-muted mb-1.5">
-              <span className="font-bold text-ink dark:text-ink-dark text-xs">شكك النهاردة</span>
+              <span className="font-bold text-ink dark:text-ink-dark text-xs">آجل النهاردة</span>
               <div className="w-7 h-7 rounded-lg bg-warn-soft dark:bg-warn-dark-soft text-warn dark:text-warn-bright border border-warn/20 dark:border-warn-bright/30 flex items-center justify-center shadow-2xs">
                 <Users className="w-3.5 h-3.5" />
               </div>
@@ -778,10 +778,10 @@ export function DashboardView({
             </div>
           </div>
           <div className="pt-2 mt-2 border-t border-line/60 dark:border-line-dark/60 flex items-center justify-between text-micro text-ink-muted dark:text-ink-dark-muted gap-1">
-            <span className="truncate min-w-0" title={`إجمالي كل الشكك لعدد ${summary?.debtorsCount || 0} عميل`}>
+            <span className="truncate min-w-0" title={`إجمالي كل الآجل لعدد ${summary?.debtorsCount || 0} عميل`}>
               إجمالي برة: <strong className="text-danger dark:text-danger-bright font-mono font-bold tabular-nums">{summary ? ((summary.totalCustomerDebtsPiasters || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 0 }) : '0'}</strong> ج.م
             </span>
-            {openDebtsReport && <ClickableHint label="دفتر الشكك" />}
+            {openDebtsReport && <ClickableHint label="دفتر الآجل" />}
           </div>
         </ClickableCard>
       </div>
@@ -1074,7 +1074,7 @@ export function DashboardView({
             <div className="h-10 bg-surface-2 dark:bg-surface-dark-2 border-b border-line dark:border-line-dark px-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-1.5 text-ink dark:text-ink-dark font-bold text-xs">
                 <Users className="w-4 h-4 text-paid dark:text-paid-bright shrink-0" />
-                <span>أكتر زباين عليهم حساب (شكك)</span>
+                <span>أكتر زباين عليهم حساب (آجل)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <AppButton
@@ -1106,7 +1106,7 @@ export function DashboardView({
               ) : (
                 <div className="py-4 text-center text-ink-muted dark:text-ink-dark-muted text-xs">
                   <CheckCircle2 className="w-4 h-4 text-paid dark:text-paid-bright mx-auto mb-1" />
-                  مفيش أي زباين عليهم حسابات شكك حالياً
+                  مفيش أي زباين عليهم حسابات آجل حالياً
                 </div>
               )}
             </div>

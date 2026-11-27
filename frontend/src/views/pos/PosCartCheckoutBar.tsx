@@ -359,7 +359,7 @@ export const PosCartCheckoutBar: React.FC<PosCartCheckoutBarProps> = ({
           </div>
         </div>
 
-        {/* Primary Checkout Triggers (كاش / انستاباي / محفظة / شكك) */}
+        {/* Primary Checkout Triggers (كاش / انستاباي / محفظة / آجل) */}
         <div className="flex items-stretch gap-3">
           {paymentMethod === 'credit' ? (
             /* آجل */

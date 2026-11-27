@@ -632,7 +632,7 @@ export function CustomersView({ isActive = true }: CustomersViewProps = {}) {
         {/* Card 3: Total Credit Limit */}
         <div className="bg-surface dark:bg-surface-dark rounded-xl border border-line dark:border-line-dark p-3 flex items-center justify-between shadow-2xs hover:border-line-hover dark:hover:border-line-dark transition-colors">
           <div className="min-w-0">
-            <span className="text-micro text-ink-muted dark:text-ink-dark-muted font-bold block mb-0.5 truncate">إجمالي حدود الشكك</span>
+            <span className="text-micro text-ink-muted dark:text-ink-dark-muted font-bold block mb-0.5 truncate">إجمالي حدود الآجل</span>
             <div className="flex items-baseline gap-1">
               <span className="t-kpi-lg font-mono text-ink dark:text-ink-dark tracking-tight">
                 {formatArabicCurrency(totalCreditLimitPiasters, false)}

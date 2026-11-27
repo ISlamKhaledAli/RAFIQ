@@ -154,7 +154,7 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-ink dark:text-ink-dark font-semibold">سقف الشكك المسموح</label>
+                  <label className="block text-ink dark:text-ink-dark font-semibold">سقف الآجل المسموح</label>
                   {!canSetCreditLimit && (
                     <span className="text-micro text-ink-muted dark:text-ink-muted-dark flex items-center gap-1">
                       <Lock className="w-3 h-3" /> يتطلب صلاحية المشرف

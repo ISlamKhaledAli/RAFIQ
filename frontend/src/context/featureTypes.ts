@@ -32,7 +32,7 @@ export const DEFAULT_REGISTRY: FeatureDefinitionDto[] = [
   },
   {
     key: 'feature_credit_debts',
-    nameAr: 'حساب الشكك ودفتر ديون العملاء',
+    nameAr: 'حساب الآجل ودفتر ديون العملاء',
     descriptionAr: 'البيع بالآجل على الحساب ومتابعة كشف الحساب والحد الائتماني لكل عميل وسندات القبض.',
     category: 'المالية والحسابات',
     defaultValue: true,

@@ -175,7 +175,7 @@ export const FullStoreExportModal = ({ isOpen, onClose }: FullStoreExportModalPr
               <strong className="block text-sm font-bold text-paid dark:text-paid-bright mb-1">
                 بياناتك ملكك بالكامل (حرية تامة 100%):
               </strong>
-              تقدر في أي وقت تستخرج كل بيانات وسجلات محلك (البضاعة، الزبائن، الشكك والديون، الموردين، فواتير البيع، وحركات المخزن) في ملفات إكسل جاهزة ومنظمة، بدون أي تشفير أو رسوم خروج.
+              تقدر في أي وقت تستخرج كل بيانات وسجلات محلك (البضاعة، الزبائن، الآجل والديون، الموردين، فواتير البيع، وحركات المخزن) في ملفات إكسل جاهزة ومنظمة، بدون أي تشفير أو رسوم خروج.
             </div>
           </div>
 
@@ -191,7 +191,7 @@ export const FullStoreExportModal = ({ isOpen, onClose }: FullStoreExportModalPr
               </div>
               <div className="flex items-center gap-2 p-2 bg-surface dark:bg-surface-dark rounded-lg border border-line dark:border-line-dark">
                 <Users className="w-4 h-4 text-paid dark:text-paid-bright shrink-0" />
-                <span>02. الزبائن وحسابات الشكك</span>
+                <span>02. الزبائن وحسابات الآجل</span>
               </div>
               <div className="flex items-center gap-2 p-2 bg-surface dark:bg-surface-dark rounded-lg border border-line dark:border-line-dark">
                 <Truck className="w-4 h-4 text-warn dark:text-warn-bright shrink-0" />

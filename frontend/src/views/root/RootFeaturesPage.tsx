@@ -65,7 +65,7 @@ const CATEGORIES: FeatureCategoryMeta[] = [
   { id: 'epay_wallets', label: 'المدفوعات والمحافظ', icon: Wallet, description: 'إنستاباي، المحافظ، وخدمات الدفع وماكينات الكشك' },
   { id: 'cafe_restaurant', label: 'الكافيهات والمطاعم', icon: Coffee, description: 'إدارة الطاولات، المطبخ، الإضافات، الدليفري، والرسبي' },
   { id: 'pharmacy', label: 'الصيدلية والطبية', icon: Pill, description: 'الأدوية، الروشتات، التأمين الطبي، والدليل الدوائي' },
-  { id: 'finance', label: 'المالية والمشتريات', icon: FileText, description: 'حسابات الشكك، النواقص، وتسعير الباتشات' },
+  { id: 'finance', label: 'المالية والمشتريات', icon: FileText, description: 'حسابات الآجل، النواقص، وتسعير الباتشات' },
 ];
 
 // Map features to categories

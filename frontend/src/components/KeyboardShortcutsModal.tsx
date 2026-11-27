@@ -293,7 +293,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
       { key: 'F1', label: 'الرجوع لشاشة البيع', desc: 'من أي شاشة أخرى يرجعك للكاشير. وفي شاشة البيع يفتح هذا الدليل.', category: 'navigation' },
       { key: 'Alt + 1', label: 'الكاشير وشاشة البيع', desc: 'الرجوع الفوري لشاشة البيع من أي مكان.', category: 'navigation' },
       { key: 'Alt + 2', label: 'سجل وفواتير البيع', desc: 'استعراض الفواتير السابقة وإعادة طباعتها وعمل مرتجع.', category: 'navigation' },
-      { key: 'Alt + 3', label: 'العملاء وحسابات الشكك', desc: 'كشوف حسابات العملاء وسندات سداد الآجل.', category: 'navigation' },
+      { key: 'Alt + 3', label: 'العملاء وحسابات الآجل', desc: 'كشوف حسابات العملاء وسندات سداد الآجل.', category: 'navigation' },
       { key: 'Alt + 4', label: 'الأصناف والمخزن', desc: 'الأصناف والأسعار وحركات وجرد المخزن.', category: 'navigation' },
       { key: 'Alt + 5', label: 'فواتير الشراء والموردين', desc: 'فواتير الاستلام والموردين والنواقص.', category: 'navigation' },
     ];

@@ -517,7 +517,7 @@ export const MigrationWizardModal: React.FC<MigrationWizardModalProps> = ({
                       <span className="font-bold text-ink dark:text-ink-dark">{currentMetrics.invoicesCount} فاتورة</span>
                     </div>
                     <div className="p-2 rounded bg-surface dark:bg-surface-dark border border-line/50 dark:border-line-dark">
-                      <span className="text-ink-muted dark:text-ink-dark-muted block text-micro">إجمالي حسابات الشكك والديون</span>
+                      <span className="text-ink-muted dark:text-ink-dark-muted block text-micro">إجمالي حسابات الآجل والديون</span>
                       <span className="font-bold text-paid">{formatPiasters(currentMetrics.totalCustomerDebtPiasters)}</span>
                     </div>
                   </div>
@@ -861,7 +861,7 @@ export const MigrationWizardModal: React.FC<MigrationWizardModalProps> = ({
                       <span className="font-bold text-ink dark:text-ink-dark">{inspectResult.manifest.metrics.invoicesCount} فاتورة</span>
                     </div>
                     <div className="p-2.5 rounded bg-surface dark:bg-surface-dark border border-line/60 dark:border-line-dark">
-                      <span className="text-ink-muted dark:text-ink-dark-muted text-micro block">حسابات الشكك والديون</span>
+                      <span className="text-ink-muted dark:text-ink-dark-muted text-micro block">حسابات الآجل والديون</span>
                       <span className="font-bold text-paid">{formatPiasters(inspectResult.manifest.metrics.totalCustomerDebtPiasters)}</span>
                     </div>
                   </div>

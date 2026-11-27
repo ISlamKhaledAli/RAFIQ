@@ -8,7 +8,7 @@ export const REFUND_METHOD_LABELS: Record<RefundMethodKey, string> = {
   card: 'على البطاقة',
   instapay: 'إنستاباي',
   wallet: 'محفظة إلكترونية',
-  credit: 'خصم من حسابه الشكك'
+  credit: 'خصم من حسابه الآجل'
 };
 
 export const REFUND_METHOD_DONE_LABELS: Record<RefundMethodKey, string> = {
@@ -16,7 +16,7 @@ export const REFUND_METHOD_DONE_LABELS: Record<RefundMethodKey, string> = {
   card: 'اترجعت على البطاقة',
   instapay: 'اتحولت على إنستاباي',
   wallet: 'اتحولت على المحفظة',
-  credit: 'اتخصمت من حسابه الشكك'
+  credit: 'اتخصمت من حسابه الآجل'
 };
 
 export function toRefundMethodKey(method: string | undefined | null): RefundMethodKey | null {

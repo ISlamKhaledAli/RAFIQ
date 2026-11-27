@@ -134,9 +134,9 @@ export const TOUR_STEP_DEFINITIONS: readonly TourStepDefinition[] = [
   },
   {
     id: 'customers',
-    title: 'العملاء وحسابات الشكك',
+    title: 'العملاء وحسابات الآجل',
     icon: 'Users',
-    where: 'العملاء وحسابات الشكك',
+    where: 'العملاء وحسابات الآجل',
     when: canCustomers,
     sentences: [
       { text: 'سجّل عملاءك بأرقام هواتفهم وحدد لكل عميل حداً ائتمانياً للبيع الآجل.' },

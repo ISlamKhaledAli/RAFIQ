@@ -73,7 +73,7 @@ namespace RafiqPOS.Common
             Register(new FeatureDefinition
             {
                 Key = "feature_credit_debts",
-                NameAr = "حساب الشكك ودفتر ديون العملاء",
+                NameAr = "حساب الآجل ودفتر ديون العملاء",
                 DescriptionAr = "البيع بالآجل على الحساب ومتابعة كشف الحساب والحد الائتماني لكل عميل وسندات القبض.",
                 Category = "المالية والحسابات",
                 DefaultValue = true,
