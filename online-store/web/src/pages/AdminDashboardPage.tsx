@@ -52,6 +52,8 @@ interface Props {
   categories: Category[];
   products: Product[];
   currentThemePreset?: string;
+  adminDarkMode?: boolean;
+  onToggleAdminDarkMode?: () => void;
   onThemeChange: (presetKey: string) => void;
   onThemeCustomChange?: (themeCustom: StoreThemeCustom) => void;
   onUpdateStore: (updated: Store) => void;
@@ -307,6 +309,8 @@ export const AdminDashboardPage: React.FC<Props> = ({
   categories,
   products,
   currentThemePreset,
+  adminDarkMode = false,
+  onToggleAdminDarkMode,
   onThemeChange,
   onThemeCustomChange,
   onUpdateStore,
@@ -1627,6 +1631,8 @@ export const AdminDashboardPage: React.FC<Props> = ({
         pin={pin}
         isLoggingIn={isLoggingIn}
         loginError={loginError}
+        adminDarkMode={adminDarkMode}
+        onToggleAdminDarkMode={onToggleAdminDarkMode}
         onLicenseKeyChange={setLicenseKeyInput}
         onPinChange={setPin}
         onSubmit={handleLogin}
@@ -1676,7 +1682,7 @@ export const AdminDashboardPage: React.FC<Props> = ({
     { id: 'orders', label: 'الأوردرات', icon: ShoppingBag, badge: pendingOrdersCount },
     { id: 'overview', label: 'التقارير', icon: TrendingUp },
     { id: 'products', label: 'الأصناف', icon: Package },
-    { id: 'theme', label: 'التخصيص والعروض', icon: Sparkles },
+    { id: 'theme', label: 'التخصيص', icon: Sparkles },
     { id: 'settings', label: 'الإعدادات', icon: Settings },
   ];
 
@@ -1704,7 +1710,7 @@ export const AdminDashboardPage: React.FC<Props> = ({
   return (
     <div
       dir="rtl"
-      className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#F4F6F8] text-slate-900 flex font-sans pb-24 lg:pb-0"
+      className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#F4F6F8] dark:bg-[#0E1312] text-slate-900 dark:text-[#E6ECEA] flex font-sans pb-20 lg:pb-0 transition-colors duration-200"
     >
       {/* Printable Thermal Receipt (Hidden on Screen, Active on Print) */}
       {(orderToPrint || selectedOrder) && (
@@ -1715,14 +1721,14 @@ export const AdminDashboardPage: React.FC<Props> = ({
       {/* DESKTOP RTL SIDEBAR RAIL (Full-Viewport Pinned — Zero Empty Gap on Scroll) */}
       {/* ========================================================================= */}
       <aside
-        className={`motion-sidebar hidden lg:flex flex-col h-full bg-[#00372D] text-white border-l border-white/10 flex-shrink-0 z-30 overflow-hidden ${
+        className={`motion-sidebar hidden lg:flex flex-col h-full bg-[#00372D] dark:bg-[#0A1412] text-white border-l border-white/10 dark:border-[#2A3532] flex-shrink-0 z-30 overflow-hidden ${
           sidebarCollapsed ? 'w-[76px]' : 'w-[260px]'
         }`}
       >
         {/* Sidebar Brand Header */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between gap-2">
           <div className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'justify-center w-full' : ''}`}>
-            <div className="w-10 h-10 rounded-2xl bg-white border border-white/25 p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
+            <div className="store-logo-frame w-10 h-10 rounded-xl bg-white border border-white/25 p-1 flex items-center justify-center flex-shrink-0 overflow-hidden">
               <img
                 src={store.logo_url || '/rafiq_logo.png'}
                 alt={storeName}
@@ -1734,14 +1740,14 @@ export const AdminDashboardPage: React.FC<Props> = ({
             </div>
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="text-sm font-black text-white truncate">{storeName}</div>
+                <div className="title-4 font-semibold text-white truncate">{storeName}</div>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      store.is_paused === 1 ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
+                    className={`w-2 h-2 rounded-full ${
+                      store.is_paused === 1 ? 'bg-amber-400' : 'bg-emerald-400'
                     }`}
                   />
-                  <span className="text-[10px] text-emerald-100/80 font-bold truncate">
+                  <span className="caption-5 text-emerald-100/85 truncate">
                     {store.is_paused === 1 ? 'مغلق مؤقتاً' : 'مفتوح للطلب'}
                   </span>
                 </div>
@@ -1753,10 +1759,11 @@ export const AdminDashboardPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(true)}
-              className="p-1.5 rounded-xl text-emerald-100/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl text-emerald-100/75 hover:text-white hover:bg-white/10 transition-colors duration-300 ease-rafiq cursor-pointer"
               title="طي القائمة الجانبية"
+              aria-label="طي القائمة الجانبية"
             >
-              <PanelRightClose className="w-4 h-4" />
+              <PanelRightClose className="w-4 h-4" strokeWidth={1.75} />
             </button>
           )}
         </div>
@@ -1767,17 +1774,18 @@ export const AdminDashboardPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(false)}
-              className="w-full p-2.5 rounded-xl text-emerald-100/70 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-full p-2.5 rounded-xl text-emerald-100/75 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors duration-300 ease-rafiq cursor-pointer"
               title="توسيع القائمة الجانبية"
+              aria-label="توسيع القائمة الجانبية"
             >
-              <PanelRightOpen className="w-4 h-4" />
+              <PanelRightOpen className="w-4 h-4" strokeWidth={1.75} />
             </button>
           )}
 
           {navGroups.map(group => (
             <div key={group.title} className="space-y-1.5">
               {!sidebarCollapsed && (
-                <div className="px-3 text-[10px] font-bold text-emerald-200/60 tracking-wide">
+                <div className="px-3 caption-4 text-emerald-200/70">
                   {group.title}
                 </div>
               )}
@@ -1790,9 +1798,9 @@ export const AdminDashboardPage: React.FC<Props> = ({
                     type="button"
                     onClick={() => setActiveTab(item.id)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl caption-3 btn-spring cursor-pointer ${
                       isActive
-                        ? 'bg-white text-[#00372D] font-black shadow-md'
+                        ? 'bg-white text-[#00372D] font-semibold shadow-sm'
                         : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
                     } ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
                   >
@@ -1806,11 +1814,9 @@ export const AdminDashboardPage: React.FC<Props> = ({
                     </div>
                     {!sidebarCollapsed && item.badge !== undefined && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-black font-mono ${
+                        className={`px-2 py-0.5 rounded-full caption-4 tabular-nums ${
                           item.badgeAlert
-                            ? isActive
-                              ? 'bg-amber-400 text-slate-950'
-                              : 'bg-amber-400 text-slate-950'
+                            ? 'bg-amber-400 text-slate-950 font-semibold'
                             : isActive
                             ? 'bg-[#E6F2ED] text-[#004D3F]'
                             : 'bg-white/15 text-white'
@@ -1829,9 +1835,9 @@ export const AdminDashboardPage: React.FC<Props> = ({
         {/* Sidebar Bottom Utility Card */}
         <div className="p-3 border-t border-white/10 space-y-2">
           {!sidebarCollapsed && (
-            <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/10 flex items-center justify-between text-[11px] text-emerald-100/85 font-bold">
+            <div className="px-3 py-2 rounded-xl bg-white/10 border border-white/10 flex items-center justify-between caption-4 text-emerald-100/90">
               <span className="flex items-center gap-1.5">
-                <Cloud className="w-3.5 h-3.5 text-[#CED46A]" />
+                <Cloud className="w-3.5 h-3.5 text-[#CED46A]" strokeWidth={1.75} />
                 <span>{isDemoStore ? 'وضع التجربة التفاعلي' : 'متصل بسحابة رفيق'}</span>
               </span>
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -1841,12 +1847,12 @@ export const AdminDashboardPage: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => clearOwnerSession()}
-            className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-200 hover:text-white hover:bg-rose-500/20 transition-colors cursor-pointer ${
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl caption-3 text-rose-200 hover:text-white hover:bg-rose-500/20 transition-colors duration-300 ease-rafiq cursor-pointer ${
               sidebarCollapsed ? 'justify-center' : ''
             }`}
             title="قفل وتسجيل الخروج"
           >
-            <LogOut className="w-4 h-4 flex-shrink-0" />
+            <LogOut className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} />
             {!sidebarCollapsed && <span>تسجيل الخروج</span>}
           </button>
         </div>
@@ -1868,6 +1874,8 @@ export const AdminDashboardPage: React.FC<Props> = ({
           isLoadingOrders={isLoadingOrders}
           soundEnabled={soundEnabled}
           copiedHeaderLink={copiedHeaderLink}
+          adminDarkMode={adminDarkMode}
+          onToggleAdminDarkMode={onToggleAdminDarkMode}
           onRefresh={() => void loadLiveCloudDashboard(false)}
           onToggleSound={() => {
             const next = !soundEnabled;
@@ -1898,23 +1906,23 @@ export const AdminDashboardPage: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Mobile Phone Notification Permission & Activation Banner */}
+        {/* Mobile Phone Notification Permission & Activation Banner (Flat Architectural Surface) */}
         {showMobileNotificationBanner && (
-          <div className="max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-3">
-            <div className="rounded-2xl p-3.5 bg-gradient-to-r from-[#00372D] to-[#004D3F] text-white border border-[#CED46A]/30 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
+          <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3">
+            <div className="rounded-2xl p-4 bg-[#004D3F] text-white border border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0 text-[#CED46A]">
-                  <Bell className="w-5 h-5 text-[#CED46A]" />
+                  <Bell className="w-5 h-5 text-[#CED46A]" strokeWidth={1.75} />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-black text-white flex items-center gap-2 flex-wrap">
+                  <h4 className="title-4 font-semibold text-white flex items-center gap-2 flex-wrap">
                     <span>تفعيل تنبيهات الطلبات على الهاتف</span>
-                    <span className="text-[10px] bg-[#CED46A] text-[#00372D] px-2 py-0.5 rounded-full font-black">
-                      رنة + اهتزاز + إشعار
+                    <span className="caption-4 bg-[#CED46A] text-[#00372D] px-2.5 py-0.5 rounded-full font-semibold">
+                      رنة · اهتزاز · إشعار
                     </span>
                   </h4>
-                  <p className="text-[11px] text-white/80 mt-0.5 font-medium leading-relaxed">
-                    فعّل إشعارات الهاتف لتصلك رنة واهتزاز وتنبيه على شاشة القفل فور وصول أي أوردر جديد لمتجرك حتى لو كانت الشاشة مغلقة.
+                  <p className="caption-4 text-white/85 mt-1 leading-relaxed">
+                    فعّل إشعارات الهاتف لتصلك رنة واهتزاز فور وصول أي طلب جديد لمتجرك.
                   </p>
                 </div>
               </div>
@@ -1923,10 +1931,10 @@ export const AdminDashboardPage: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={handleEnableMobileNotifications}
-                  className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#CED46A] hover:bg-[#dce17d] text-[#00372D] text-xs font-black shadow-md btn-spring cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-[#CED46A] hover:bg-[#dce17d] text-[#00372D] button-xsm btn-spring cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <Volume2 className="w-3.5 h-3.5 text-[#00372D]" />
-                  <span>تفعيل وتجربة التنبيه الصوتي</span>
+                  <Volume2 className="w-4 h-4 text-[#00372D]" strokeWidth={1.75} />
+                  <span>تفعيل وتجربة التنبيه</span>
                 </button>
                 <button
                   type="button"
@@ -1934,7 +1942,7 @@ export const AdminDashboardPage: React.FC<Props> = ({
                     setShowMobileNotificationBanner(false);
                     sessionStorage.setItem('rafiq_mobile_notif_dismissed', '1');
                   }}
-                  className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold btn-spring cursor-pointer flex-shrink-0"
+                  className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white button-xsm btn-spring cursor-pointer flex-shrink-0"
                 >
                   لاحقاً
                 </button>
@@ -1943,109 +1951,110 @@ export const AdminDashboardPage: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Workspace Content Container (Desktop Twin-Phase Tab Motion) */}
+        {/* Workspace Content Container */}
         <main
           data-motion-phase={tabMotionPhase}
-          className="max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 flex-1"
+          className="max-w-7xl w-full mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 flex-1"
         >
-          {/* ========================================================= */}
-          {/* TAB 1: ORDERS COMMAND CENTER                              */}
-          {/* ========================================================= */}
+          {/* TAB 1: ORDERS COMMAND CENTER */}
           {activeTab === 'orders' && (
-            <div className="space-y-4">
-              {/* Compact Executive KPI Ribbon */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="space-y-3 sm:space-y-4">
+              {/* Mobile-First Bento KPI Ribbon: horizontal scroll on mobile, 4-col on lg */}
+              <div className="flex lg:grid lg:grid-cols-4 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
                 <button
                   type="button"
                   onClick={() => setOrdersFilter('new')}
-                  className={`text-right p-4 rounded-2xl border transition-all cursor-pointer ${
+                  className={`text-right p-3.5 sm:p-4 rounded-2xl border transition-colors duration-300 ease-rafiq btn-spring cursor-pointer flex-shrink-0 w-[46vw] sm:w-auto lg:w-auto ${
                     pendingOrdersCount > 0
-                      ? 'bg-amber-50/90 border-amber-300 shadow-2xs'
-                      : 'bg-white border-slate-200/90 shadow-2xs hover:border-store-primary/40'
+                      ? 'bg-amber-50 border-amber-300'
+                      : 'bg-white border-slate-200 hover:border-[#004D3F]/40'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[11px] font-bold text-amber-800">
+                  <div className="flex items-center justify-between caption-4 text-amber-800">
                     <span>أوردرات جديدة</span>
-                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                    <AlertCircle className="w-4 h-4 text-amber-600" strokeWidth={1.75} />
                   </div>
-                  <div className="mt-1.5 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black text-amber-950 font-mono">
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="text-2xl font-semibold text-amber-950 tabular-nums">
                       {pendingOrdersCount}
                     </span>
-                    <span className="text-[10px] text-amber-700 font-bold">بانتظار التأكيد</span>
+                    <span className="caption-5 text-amber-700">بانتظار التأكيد</span>
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setOrdersFilter('all')}
-                  className="text-right bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs hover:border-store-primary/40 transition-all cursor-pointer"
+                  className="text-right bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 hover:border-[#004D3F]/40 transition-colors duration-300 ease-rafiq btn-spring cursor-pointer flex-shrink-0 w-[46vw] sm:w-auto lg:w-auto"
                 >
-                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                    <span>إجمالي الأوردرات</span>
-                    <ShoppingBag className="w-4 h-4 text-slate-400" />
+                  <div className="flex items-center justify-between caption-4 text-slate-500">
+                    <span>إجمالي الطلبات</span>
+                    <ShoppingBag className="w-4 h-4 text-slate-400" strokeWidth={1.75} />
                   </div>
-                  <div className="mt-1.5 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black text-slate-900 font-mono">
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="text-2xl font-semibold text-slate-900 tabular-nums">
                       {totalOrdersCount}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-bold">
-                      ({deliveredOrdersCount} تم تسليمه)
+                    <span className="caption-5 text-slate-500 tabular-nums">
+                      ({deliveredOrdersCount} مكتمل)
                     </span>
                   </div>
                 </button>
 
-                <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 flex-shrink-0 w-[46vw] sm:w-auto lg:w-auto">
+                  <div className="flex items-center justify-between caption-4 text-slate-500">
                     <span>مبيعات الأونلاين</span>
-                    <TrendingUp className="w-4 h-4 text-[#004D3F]" />
+                    <TrendingUp className="w-4 h-4 text-[#004D3F]" strokeWidth={1.75} />
                   </div>
-                  <div className="mt-1.5 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black text-[#004D3F] font-mono">
+                  <div className="mt-2 flex items-baseline gap-1.5">
+                    <span className="text-xl sm:text-2xl font-semibold text-[#004D3F] tabular-nums">
                       {totalSalesPounds}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-bold">ج.م</span>
+                    <span className="caption-4 text-slate-500">ج.م</span>
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                    <span>متوسط الأوردر</span>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 flex-shrink-0 w-[46vw] sm:w-auto lg:w-auto">
+                  <div className="flex items-center justify-between caption-4 text-slate-500">
+                    <span>متوسط الطلب</span>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" strokeWidth={1.75} />
                   </div>
-                  <div className="mt-1.5 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-black text-slate-900 font-mono">
+                  <div className="mt-2 flex items-baseline gap-1.5">
+                    <span className="text-xl sm:text-2xl font-semibold text-slate-900 tabular-nums">
                       {avgOrderPounds}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-bold">ج.م</span>
+                    <span className="caption-4 text-slate-500">ج.م</span>
                   </div>
                 </div>
               </div>
 
               {/* Search, Status Filter Chips & View Mode Bar */}
-              <div className="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5">
+              <div className="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
                 <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
                   <input
+                    id="admin-orders-search"
+                    name="admin_orders_search"
                     type="text"
                     value={orderSearchQuery}
                     onChange={e => setOrderSearchQuery(e.target.value)}
-                    placeholder="ابحث برقم الأوردر، اسم الزبون، الموبايل، أو المنطقة..."
-                    className="w-full pl-9 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004D3F] transition-all font-medium"
+                    placeholder="ابحث برقم الطلب، اسم العميل، الموبايل، أو المنطقة..."
+                    className="w-full pl-9 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs sm:text-sm focus:bg-white transition-colors duration-300 ease-rafiq"
                   />
                   {orderSearchQuery && (
                     <button
                       type="button"
                       onClick={() => setOrderSearchQuery('')}
-                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                      aria-label="مسح البحث"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" strokeWidth={1.75} />
                     </button>
                   )}
                 </div>
 
                 {/* Status Filter Chips */}
-                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                   {(
                     [
                       { key: 'all', label: 'الكل', count: orders.length },
@@ -2060,21 +2069,21 @@ export const AdminDashboardPage: React.FC<Props> = ({
                       key={f.key}
                       type="button"
                       onClick={() => setOrdersFilter(f.key)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap cursor-pointer ${
+                      className={`px-3 py-2 rounded-xl caption-3 btn-spring flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap cursor-pointer ${
                         ordersFilter === f.key
-                          ? 'bg-[#004D3F] !text-white font-black shadow-2xs'
+                          ? 'bg-[#004D3F] text-white'
                           : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700'
                       }`}
                     >
-                      <span className={ordersFilter === f.key ? '!text-white' : ''}>{f.label}</span>
+                      <span>{f.label}</span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
+                        className={`caption-4 px-1.5 py-0.5 rounded-full tabular-nums ${
                           ordersFilter === f.key
                             ? f.alert
-                              ? 'bg-amber-400 text-slate-950 font-black'
-                              : 'bg-white/20 !text-white'
+                              ? 'bg-amber-400 text-slate-950 font-semibold'
+                              : 'bg-white/20 text-white'
                             : f.alert
-                            ? 'bg-amber-200 text-amber-950 font-black'
+                            ? 'bg-amber-200 text-amber-950 font-semibold'
                             : 'bg-white text-slate-600'
                         }`}
                       >
@@ -2089,25 +2098,25 @@ export const AdminDashboardPage: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setViewMode('split')}
-                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg caption-3 transition-colors duration-300 ease-rafiq cursor-pointer ${
                       viewMode === 'split'
-                        ? 'bg-white text-[#004D3F] shadow-2xs'
+                        ? 'bg-white text-[#004D3F] shadow-sm'
                         : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
-                    <ListFilter className="w-3.5 h-3.5" />
-                    <span>لوحة الأوردرات</span>
+                    <ListFilter className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>لوحة الطلبات</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setViewMode('kanban')}
-                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg caption-3 transition-colors duration-300 ease-rafiq cursor-pointer ${
                       viewMode === 'kanban'
-                        ? 'bg-white text-[#004D3F] shadow-2xs'
+                        ? 'bg-white text-[#004D3F] shadow-sm'
                         : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
-                    <Columns3 className="w-3.5 h-3.5" />
+                    <Columns3 className="w-3.5 h-3.5" strokeWidth={1.75} />
                     <span>كانبان</span>
                   </button>
                 </div>
@@ -2327,11 +2336,12 @@ export const AdminDashboardPage: React.FC<Props> = ({
         </main>
       </div>
 
-      {/* ========================================================================= */}
-      {/* MOBILE THUMB-FRIENDLY BOTTOM NAVIGATION BAR (48px+ touch targets)         */}
-      {/* ========================================================================= */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1.5 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[max(0.375rem,env(safe-area-inset-bottom))]">
-        <div className="grid grid-cols-5 gap-1">
+      {/* MOBILE THUMB-FRIENDLY BOTTOM NAVIGATION BAR (48px+ touch targets — glass pill nav) */}
+      <nav
+        aria-label="تنقل لوحة التحكم"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgba(0,0,0,0.07)]"
+      >
+        <div className="grid grid-cols-5 gap-0.5">
           {mobileNavItems.map(item => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -2340,19 +2350,27 @@ export const AdminDashboardPage: React.FC<Props> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors min-h-[48px] ${
-                  active ? 'text-[#004D3F] bg-[#E6F2ED]/80' : 'text-slate-500 hover:text-slate-900'
+                className={`relative flex flex-col items-center justify-center py-2 rounded-xl transition-all duration-200 ease-rafiq min-h-[52px] cursor-pointer select-none ${
+                  active
+                    ? 'text-[#004D3F] bg-[#E6F2ED]'
+                    : 'text-slate-400 hover:text-slate-700 active:bg-slate-100'
                 }`}
               >
-                <div className="relative">
-                  <Icon className={`w-5 h-5 ${active ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
+                {/* Active pill indicator */}
+                {active && (
+                  <span className="absolute top-1 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-[#004D3F]" />
+                )}
+                <div className="relative mt-1">
+                  <Icon className={`w-5 h-5 transition-transform duration-200 ${active ? 'scale-110 stroke-[2.1]' : 'stroke-[1.6]'}`} />
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="absolute -top-1.5 -left-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black font-mono flex items-center justify-center">
+                    <span className="absolute -top-2 -left-3 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black tabular-nums flex items-center justify-center border-2 border-white shadow-sm">
                       {item.badge > 99 ? '99+' : item.badge}
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-bold mt-0.5">{item.label}</span>
+                <span className={`text-[10px] mt-0.5 font-medium truncate max-w-full px-0.5 leading-tight ${active ? 'font-semibold' : ''}`}>
+                  {item.label}
+                </span>
               </button>
             );
           })}

@@ -103,7 +103,7 @@ describe('Online Store Desktop Integration & Architecture Invariants', () => {
 
     // OrderDetailsPanel must not have button transitioning to ready
     assert.ok(!/onUpdateStatus\s*\(\s*order\.id\s*,\s*['"]ready['"]\s*\)/.test(details), 'OrderDetailsPanel must not have a button to set ready');
-    assert.ok(details.includes('تسليم الطلب للدليفري وطباعة البون يتم حصراً من شاشة الكاشير في رفيق POS'), 'OrderDetailsPanel must explain POS exclusive ready handover');
+    assert.ok(details.includes('وطباعة الفاتورة والتسليم للدليفري يتمان من شاشة الكاشير'), 'OrderDetailsPanel must explain POS exclusive ready handover');
 
     // DashboardPage client guard
     assert.ok(adminPage.includes("newStatus === 'ready'"), 'AdminDashboardPage must guard against ready transition');

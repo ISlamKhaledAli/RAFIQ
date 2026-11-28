@@ -538,7 +538,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectPreset(item.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex-shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex-shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-[#004D3F] !text-white shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
@@ -574,7 +574,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
                 <button
                   type="submit"
                   disabled={isLoadingOverview || !customFrom || !customTo}
-                  className="px-5 py-2.5 rounded-xl bg-[#004D3F] hover:bg-[#00372D] text-white text-xs font-black transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shadow-xs"
+                  className="min-h-[44px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#004D3F] hover:bg-[#00372D] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   تطبيق الفترة
                 </button>
@@ -587,10 +587,10 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
       {/* Animated Analytics Body (Desktop Motion Phase Twin) */}
       <div data-motion-phase={rangeMotionPhase} className="space-y-5">
 
-      {/* 2. Primary Financial KPI Cards (4 Core Owner Metrics from Desktop POS) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      {/* 2. Primary Financial KPI Cards (Horizontal Swipe Strip on Mobile, 2/4 Grid on Tablet/Desktop) */}
+      <div className="flex sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 sm:pb-0">
         {/* Card 1: Net POS Sales */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
+        <div className="flex-shrink-0 w-[76vw] sm:w-auto snap-start bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">صافي مبيعات المحل</span>
             <div className="w-9 h-9 rounded-xl bg-[#E6F2ED] text-[#004D3F] flex items-center justify-center">
@@ -598,7 +598,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-slate-900 font-mono">
+            <span className="text-2xl font-semibold text-slate-900 font-mono tabular-nums">
               {formatMoneyEgp(netSales)}
             </span>
             <span className="text-xs font-bold text-slate-400">ج.م</span>
@@ -624,7 +624,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
         </div>
 
         {/* Card 2: Net Operating Profit (Gross Profit - Expenses) */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
+        <div className="flex-shrink-0 w-[76vw] sm:w-auto snap-start bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">صافي الربح الفعلي</span>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
@@ -633,26 +633,26 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
           </div>
           <div className="flex items-baseline gap-1.5">
             <span
-              className={`text-2xl font-black font-mono ${
+              className={`text-2xl font-semibold font-mono tabular-nums ${
                 netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'
               }`}
             >
               {formatMoneyEgp(netProfit)}
             </span>
-            <span className="text-xs font-bold text-slate-400">ج.م</span>
+            <span className="text-xs font-semibold text-slate-400">ج.م</span>
           </div>
-          <div className="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100">
-            <span className="text-slate-500 font-medium">
+          <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+            <span className="text-slate-500 font-medium tabular-nums">
               ربح البيع: <strong className="text-slate-800">{formatCompactEgp(grossProfit)}</strong>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-black font-mono text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold font-mono tabular-nums text-xs">
               هامش {profitMarginPct}%
             </span>
           </div>
         </div>
 
         {/* Card 3: Cash Drawer & Debt Collections */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
+        <div className="flex-shrink-0 w-[76vw] sm:w-auto snap-start bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">النقدي بالدرج وتحصيل الآجل</span>
             <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
@@ -660,7 +660,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-slate-900 font-mono">
+            <span className="text-2xl font-semibold text-slate-900 font-mono tabular-nums">
               {formatMoneyEgp(cashTotal + debtPayments)}
             </span>
             <span className="text-xs font-bold text-slate-400">ج.م</span>
@@ -676,7 +676,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
         </div>
 
         {/* Card 4: Returns, Expenses & Discounts (Control / Anti-Loss) */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
+        <div className="flex-shrink-0 w-[76vw] sm:w-auto snap-start bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-3 hover:border-[#004D3F]/40 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">المصروفات والمرتجعات</span>
             <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -684,7 +684,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-rose-700 font-mono">
+            <span className="text-2xl font-semibold text-rose-700 font-mono tabular-nums">
               {formatMoneyEgp(expenses + (data.today_pos_returns_total || 0))}
             </span>
             <span className="text-xs font-bold text-slate-400">ج.م</span>
@@ -702,60 +702,60 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
 
       {/* 3. Live Store Balances Strip (Synced Directly from Desktop Customers, Suppliers & Inventory) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex items-center justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0">
-              <Users className="w-5 h-5" />
+              <Users className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-500">إجمالي ديون العملاء للمحل (الآجل)</div>
-              <div className="text-lg font-black text-slate-900 font-mono mt-0.5">
+              <div className="text-xs font-semibold text-slate-500">إجمالي ديون العملاء للمحل (الآجل)</div>
+              <div className="text-lg font-semibold text-slate-900 font-mono tabular-nums mt-0.5">
                 {formatMoneyEgp(balances.customer_debts_total)}{' '}
-                <span className="text-[11px] text-slate-400 font-sans">ج.م</span>
+                <span className="text-xs text-slate-400 font-sans">ج.م</span>
               </div>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-black flex-shrink-0">
+          <span className="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold tabular-nums flex-shrink-0">
             {balances.debtor_customers_count} عميل
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex items-center justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
-              <Truck className="w-5 h-5" />
+              <Truck className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-500">مستحقات الموردين الحالية</div>
-              <div className="text-lg font-black text-slate-900 font-mono mt-0.5">
+              <div className="text-xs font-semibold text-slate-500">مستحقات الموردين الحالية</div>
+              <div className="text-lg font-semibold text-slate-900 font-mono tabular-nums mt-0.5">
                 {formatMoneyEgp(balances.supplier_debts_total)}{' '}
-                <span className="text-[11px] text-slate-400 font-sans">ج.م</span>
+                <span className="text-xs text-slate-400 font-sans">ج.م</span>
               </div>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-[10px] font-bold flex-shrink-0">
+          <span className="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold flex-shrink-0">
             رصيد لحظي
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex items-center justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#E6F2ED] text-[#004D3F] flex items-center justify-center flex-shrink-0">
-              <Warehouse className="w-5 h-5" />
+              <Warehouse className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-500">قيمة المخزون الحالي (سعر بيع)</div>
-              <div className="text-lg font-black text-[#00372D] font-mono mt-0.5">
+              <div className="text-xs font-semibold text-slate-500">قيمة المخزون الحالي (سعر بيع)</div>
+              <div className="text-lg font-semibold text-[#00372D] font-mono tabular-nums mt-0.5">
                 {formatCompactEgp(inv.retail_value)}{' '}
-                <span className="text-[11px] text-slate-400 font-sans">ج.م</span>
+                <span className="text-xs text-slate-400 font-sans">ج.م</span>
               </div>
             </div>
           </div>
           <div className="text-left flex-shrink-0">
-            <div className="text-[11px] font-black text-emerald-700 font-mono">
+            <div className="text-xs font-semibold text-emerald-700 font-mono tabular-nums">
               +{formatCompactEgp(inv.expected_profit)} ربح
             </div>
-            <div className="text-[10px] text-slate-400">{inv.total_products_count} صنف</div>
+            <div className="text-xs text-slate-400 tabular-nums">{inv.total_products_count} صنف</div>
           </div>
         </div>
       </div>
@@ -763,10 +763,10 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
       {/* 4. Visual Charts Row: Daily Sales/Profit Trend + Peak Hours */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         {/* Daily Sales / Profit Chart */}
-        <div className="xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="min-w-0 xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-[#004D3F]" />
                 <span>الأداء اليومي لمبيعات وأرباح المحل</span>
               </h3>
@@ -803,7 +803,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
               <span>لا توجد مبيعات متزامنة في هذه الفترة بعد. اضغط «مزامنة الآن» من برنامج الكاشير.</span>
             </div>
           ) : (
-            <div className="h-52 flex items-end gap-1.5 sm:gap-2 pt-5 pb-1 overflow-x-auto no-scrollbar">
+            <div className="h-56 flex items-end gap-2 pt-5 pb-3 overflow-x-auto no-scrollbar">
               {chartDays.map((day, idx) => {
                 const val =
                   chartMetric === 'profit' ? Math.max(0, day.net_profit || 0) : day.total_sales || 0;
@@ -812,29 +812,29 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
                 return (
                   <div
                     key={day.summary_date}
-                    className="flex-1 min-w-[26px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer"
+                    className="flex-1 min-w-[54px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer"
                     title={`${formatShortDate(day.summary_date)}: ${formatMoneyEgp(val)} ج.م`}
                   >
-                    <div className="text-[9px] font-mono font-black text-slate-500 group-hover:text-[#004D3F] transition-colors truncate">
+                    <div className="text-xs font-mono font-semibold tabular-nums text-slate-500 group-hover:text-store-primary transition-colors whitespace-nowrap">
                       {formatCompactEgp(val)}
                     </div>
                     <div className="w-full flex-1 flex items-end justify-center">
                       <div
                         style={{ height: `${heightPct}%` }}
-                        className={`w-full max-w-[34px] rounded-t-lg transition-colors ${
+                        className={`w-full max-w-[34px] rounded-t-lg transition-colors duration-200 ease-rafiq ${
                           chartMetric === 'profit'
                             ? isLatest
                               ? 'bg-emerald-600'
                               : 'bg-emerald-500/35 group-hover:bg-emerald-600'
                             : isLatest
-                            ? 'bg-gradient-to-t from-[#00372D] to-[#006D41]'
-                            : 'bg-[#004D3F]/25 group-hover:bg-[#004D3F]/75'
+                            ? 'bg-store-primary'
+                            : 'bg-store-primary/25 group-hover:bg-store-primary/75'
                         }`}
                       />
                     </div>
                     <div
-                      className={`text-[9px] truncate max-w-full ${
-                        isLatest ? 'font-black text-[#00372D]' : 'font-medium text-slate-400'
+                      className={`text-xs whitespace-nowrap tabular-nums ${
+                        isLatest ? 'font-semibold text-store-primary' : 'font-medium text-slate-500'
                       }`}
                     >
                       {formatShortDate(day.summary_date)}
@@ -847,10 +847,10 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
         </div>
 
         {/* Hourly Peak-Hours Breakdown */}
-        <div className="xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="min-w-0 xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <Flame className="w-4 h-4 text-amber-500" />
                 <span>ساعات الذروة في المحل</span>
               </h3>
@@ -872,29 +872,29 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="h-44 flex items-end gap-1.5 pt-4">
+              <div className="h-48 flex items-end gap-2.5 pt-4 pb-3 overflow-x-auto no-scrollbar">
                 {hourlyPoints.map(pt => {
                   const pct = Math.max(8, Math.round((pt.amount / maxHourlySales) * 100));
                   const isPeak = peakHour?.hour === pt.hour;
                   return (
                     <div
                       key={pt.hour}
-                      className="flex-1 h-full flex flex-col items-center justify-end gap-1 cursor-pointer group min-w-0"
+                      className="flex-1 min-w-[44px] h-full flex flex-col items-center justify-end gap-1.5 cursor-pointer group"
                       title={`مبيعات الساعة ${formatHourLabel(pt.hour)}: ${formatMoneyEgp(pt.amount)} ج.م`}
                     >
                       <div className="w-full flex-1 flex items-end justify-center">
                         <div
                           style={{ height: `${pct}%` }}
-                          className={`w-full rounded-t-lg transition-colors ${
+                          className={`w-full max-w-[28px] rounded-t-lg transition-colors duration-200 ease-rafiq ${
                             isPeak
-                              ? 'bg-gradient-to-t from-amber-600 to-amber-400 shadow-xs'
-                              : 'bg-slate-200 group-hover:bg-[#006D41]'
+                              ? 'bg-amber-600'
+                              : 'bg-slate-200 group-hover:bg-store-secondary'
                           }`}
                         />
                       </div>
                       <span
-                        className={`text-[9px] truncate ${
-                          isPeak ? 'font-black text-amber-800' : 'text-slate-400 font-medium'
+                        className={`text-xs whitespace-nowrap tabular-nums ${
+                          isPeak ? 'font-semibold text-amber-800' : 'text-slate-500 font-medium'
                         }`}
                       >
                         {formatHourLabel(pt.hour)}
@@ -904,11 +904,11 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
                 })}
               </div>
 
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-slate-500 font-bold">
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                <span className="text-slate-500 font-semibold">
                   {peakHour ? `أعلى ساعة مبيعات (${formatHourLabel(peakHour.hour)}):` : 'تفاصيل الساعات'}
                 </span>
-                <span className="font-mono font-black text-slate-900">
+                <span className="font-mono font-semibold tabular-nums text-slate-900">
                   {formatMoneyEgp(peakHour?.amount || 0)} ج.م
                 </span>
               </div>
@@ -920,9 +920,9 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
       {/* 5. Payment Channels (5 Desktop Methods) + Top Selling Products */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* 5-Channel Payment Breakdown & Anti-Loss Control (5 cols) */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="min-w-0 lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="pb-3 border-b border-slate-100">
-            <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <CreditCard className="w-4 h-4 text-[#004D3F]" />
               <span>تفصيل طرق التحصيل بالمحل</span>
             </h3>
@@ -945,7 +945,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
                     </div>
                     <div className="flex items-center gap-2 font-mono flex-shrink-0">
                       <span className="text-[10px] font-bold text-slate-400">{ch.pct}%</span>
-                      <span className="font-black text-slate-900">{formatMoneyEgp(ch.amount)} ج.م</span>
+                      <span className="font-semibold font-mono tabular-nums text-slate-900">{formatMoneyEgp(ch.amount)} ج.م</span>
                     </div>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -982,10 +982,10 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
         </div>
 
         {/* Top Selling Offline POS Products (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="min-w-0 lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-500" />
                 <span>الأصناف الأكثر مبيعاً وربحاً بالمحل</span>
               </h3>
@@ -1011,12 +1011,12 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
                       <span
                         className={`w-7 h-7 rounded-xl font-black font-mono text-[11px] flex items-center justify-center flex-shrink-0 ${
                           idx === 0
-                            ? 'bg-amber-100 text-amber-900'
+                            ? 'bg-amber-100 text-amber-900 dark:bg-[#33260F] dark:text-[#FBBF24]'
                             : idx === 1
-                            ? 'bg-slate-200 text-slate-800'
+                            ? 'bg-slate-200 text-slate-800 dark:bg-[#243230] dark:text-[#E6ECEA]'
                             : idx === 2
-                            ? 'bg-orange-100 text-orange-900'
-                            : 'bg-slate-100 text-slate-500'
+                            ? 'bg-orange-100 text-orange-900 dark:bg-[#361E11] dark:text-[#FDBA74]'
+                            : 'bg-slate-100 text-slate-500 dark:bg-[#1C2423] dark:text-[#93A19D]'
                         }`}
                       >
                         {idx + 1}
@@ -1031,7 +1031,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
 
                     <div className="text-left flex-shrink-0">
                       {item.revenue !== undefined && (
-                        <div className="font-black text-[#004D3F] font-mono">
+                        <div className="font-semibold text-[#004D3F] font-mono tabular-nums">
                           {formatMoneyEgp(item.revenue)} ج.م
                         </div>
                       )}
@@ -1052,10 +1052,10 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
       {/* 6. Bottom Row: Low Stock Alerts + Online Channel Summary for the Same Period */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Critical Low-Stock & Out-of-Stock Alerts (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="min-w-0 lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
                 <span>تنبيهات النواقص وإعادة الطلب بالمخزن</span>
               </h3>
@@ -1066,7 +1066,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onNavigateTab('products')}
-              className="inline-flex items-center gap-1 text-xs font-black text-[#004D3F] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#004D3F] hover:underline cursor-pointer"
             >
               <span>كل الأصناف</span>
               <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -1075,7 +1075,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
 
           {lowStockList.length === 0 ? (
             <div className="py-8 text-center text-xs text-emerald-700 bg-emerald-50/60 rounded-2xl border border-emerald-200/60 font-bold">
-              ممتاز — جميع الأصناف متوفرة بكميات آمنة في المخزن حالياً.
+              ممتاز، جميع الأصناف متوفرة بكميات آمنة في المخزن حالياً.
             </div>
           ) : (
             <div className="space-y-2">
@@ -1097,7 +1097,9 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
                     </div>
                     <span
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-black font-mono flex-shrink-0 ${
-                        isOut ? 'bg-rose-600 text-white' : 'bg-amber-200/90 text-amber-950'
+                        isOut
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-amber-200/90 text-amber-950 dark:bg-[#33260F] dark:text-[#FBBF24] dark:border dark:border-[#FBBF24]/30'
                       }`}
                     >
                       {isOut ? 'نفد (0)' : `متبقي ${remaining}`}
@@ -1110,10 +1112,10 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
         </div>
 
         {/* Compact Online Store Channel Summary for Active Date Filter (5 cols) */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="min-w-0 lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <ShoppingBag className="w-4 h-4 text-[#004D3F]" />
                 <span>مبيعات قناة الأونلاين ({rangeLabel})</span>
               </h3>
@@ -1124,7 +1126,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onNavigateTab('orders')}
-              className="inline-flex items-center gap-1 text-xs font-black text-[#004D3F] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#004D3F] hover:underline cursor-pointer"
             >
               <span>الأوردرات</span>
               <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -1134,7 +1136,7 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
             <div>
               <div className="text-[11px] font-bold text-slate-500">إجمالي أوردرات الأونلاين</div>
-              <div className="text-xl font-black text-[#004D3F] font-mono mt-0.5">
+              <div className="text-xl font-semibold text-[#004D3F] font-mono tabular-nums mt-0.5">
                 {formatMoneyEgp(onlineRange.active_sales)}{' '}
                 <span className="text-xs text-slate-400">ج.م</span>
               </div>
@@ -1149,13 +1151,13 @@ export const AnalyticsOverviewPanel: React.FC<Props> = ({
 
           <div className="grid grid-cols-4 gap-2 text-center">
             {[
-              { label: 'جديد', count: onlineRange.pending, cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-              { label: 'بيتجهز', count: onlineRange.preparing, cls: 'bg-blue-50 text-blue-800 border-blue-200' },
-              { label: 'دليفري', count: onlineRange.ready, cls: 'bg-purple-50 text-purple-800 border-purple-200' },
-              { label: 'اتسلم', count: onlineRange.delivered, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+              { label: 'جديد', count: onlineRange.pending, cls: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-[#2B200E] dark:text-[#FBBF24]' },
+              { label: 'بيتجهز', count: onlineRange.preparing, cls: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-[#172334] dark:text-[#7DD3FC]' },
+              { label: 'دليفري', count: onlineRange.ready, cls: 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-[#231B38] dark:text-[#C4B5FD]' },
+              { label: 'اتسلم', count: onlineRange.delivered, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-[#12302A] dark:text-[#34D399]' },
             ].map(st => (
               <div key={st.label} className={`p-2 rounded-xl border ${st.cls}`}>
-                <div className="text-sm font-black font-mono">{st.count}</div>
+                <div className="text-sm font-semibold font-mono tabular-nums">{st.count}</div>
                 <div className="text-[10px] font-bold mt-0.5">{st.label}</div>
               </div>
             ))}

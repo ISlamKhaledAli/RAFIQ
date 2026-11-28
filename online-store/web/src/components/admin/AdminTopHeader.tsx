@@ -30,6 +30,8 @@ import {
   PauseCircle,
   Command,
   MoreVertical,
+  Moon,
+  Sun,
 } from 'lucide-react';
 
 export type AdminHeaderTab = 'orders' | 'overview' | 'products' | 'settings' | 'theme';
@@ -45,6 +47,8 @@ interface Props {
   isLoadingOrders: boolean;
   soundEnabled: boolean;
   copiedHeaderLink: boolean;
+  adminDarkMode?: boolean;
+  onToggleAdminDarkMode?: () => void;
   onRefresh: () => void;
   onToggleSound: () => void;
   onCopyUrl: () => void;
@@ -86,6 +90,8 @@ export const AdminTopHeader: React.FC<Props> = ({
   isLoadingOrders,
   soundEnabled,
   copiedHeaderLink,
+  adminDarkMode = false,
+  onToggleAdminDarkMode,
   onRefresh,
   onToggleSound,
   onCopyUrl,
@@ -318,11 +324,10 @@ export const AdminTopHeader: React.FC<Props> = ({
   return (
     <>
       {/* Sleek 56px Executive Topbar (Stripe / Linear / Shopify Polaris Grade) */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#DCE1DC] px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3 shrink-0">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#DCE1DC] px-3 sm:px-6 h-14 flex items-center justify-between gap-3 shrink-0">
         {/* ZONE 1 (RIGHT): Compact Breadcrumb + Store Logo Avatar + Store Live Status Pill */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
-          {/* Store Logo Avatar (Mobile & Desktop) */}
-          <div className="w-8 h-8 rounded-xl bg-white border border-[#DCE1DC] p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-2xs" title={storeName}>
+          <div className="store-logo-frame w-8 h-8 rounded-xl bg-white border border-[#DCE1DC] p-1 flex items-center justify-center flex-shrink-0 overflow-hidden" title={storeName}>
             <img
               src={store.logo_url || '/rafiq_logo.png'}
               alt={storeName}
@@ -334,25 +339,24 @@ export const AdminTopHeader: React.FC<Props> = ({
           </div>
 
           <nav aria-label="مسار التنقل" className="flex items-center gap-1.5 min-w-0">
-            <span className="hidden sm:inline text-xs font-bold text-[#52605D] truncate max-w-[150px]" title={storeName}>
+            <span className="hidden sm:inline caption-3 text-[#52605D] truncate max-w-[150px]" title={storeName}>
               {storeName}
             </span>
-            <ChevronLeft className="hidden sm:inline w-3.5 h-3.5 text-[#B5C0B7] flex-shrink-0" />
+            <ChevronLeft className="hidden sm:inline w-3.5 h-3.5 text-[#B5C0B7] flex-shrink-0" strokeWidth={1.75} />
 
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="hidden sm:inline-flex w-7 h-7 rounded-lg bg-[#E6F2ED] text-[#004D3F] items-center justify-center flex-shrink-0">
                 <ActiveTabIcon className="w-3.5 h-3.5" />
               </span>
-              <h1 className="text-xs sm:text-sm font-black text-[#0F172A] truncate">
+              <h1 className="title-5 sm:title-4 font-semibold text-[#0F172A] truncate">
                 {TAB_CONFIG[activeTab].label}
               </h1>
             </div>
           </nav>
 
-          {/* Compact Environment / Store Live Status Indicator */}
           {isDemoStore ? (
-            <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/90 text-amber-800 text-[10px] font-bold flex-shrink-0">
-              <BadgeCheck className="w-3 h-3" />
+            <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 caption-4 flex-shrink-0">
+              <BadgeCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span>تجريبي</span>
             </span>
           ) : (
@@ -364,7 +368,7 @@ export const AdminTopHeader: React.FC<Props> = ({
                   ? 'المتجر متوقف مؤقتاً — اضغط لإعادة الفتح من الإعدادات'
                   : 'المتجر مفتوح ويستقبل الطلبات — اضغط لإدارة حالة التشغيل'
               }
-              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors cursor-pointer flex-shrink-0 ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full caption-4 border transition-colors duration-300 ease-rafiq cursor-pointer flex-shrink-0 ${
                 store.is_paused === 1
                   ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100/70'
                   : 'bg-[#EAF5EE] border-[#006D41]/20 text-[#006D41] hover:bg-[#ddf0e4]'
@@ -423,6 +427,23 @@ export const AdminTopHeader: React.FC<Props> = ({
                 title={isLoadingOrders ? 'جاري التحديث من السحابة...' : 'تحديث البيانات من السحابة'}
               >
                 <RefreshCw className={`w-4 h-4 ${isLoadingOrders ? 'animate-spin text-[#004D3F]' : ''}`} />
+              </button>
+            )}
+
+            {/* Rafiq Desktop Dark Mode Toggle */}
+            {onToggleAdminDarkMode && (
+              <button
+                type="button"
+                onClick={onToggleAdminDarkMode}
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                  adminDarkMode
+                    ? 'text-[#CED46A] hover:bg-[#1C2423]'
+                    : 'text-[#52605D] hover:text-[#004D3F] hover:bg-[#F1F5F4]'
+                }`}
+                title={adminDarkMode ? 'التبديل للوضع النهاري' : 'تفعيل الوضع الليلي (ستايل رفيق)'}
+                aria-label={adminDarkMode ? 'التبديل للوضع النهاري' : 'تفعيل الوضع الليلي'}
+              >
+                {adminDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
             )}
 
@@ -688,6 +709,24 @@ export const AdminTopHeader: React.FC<Props> = ({
 
                   <div className="my-1 border-t border-[#DCE1DC]/70" />
 
+                  {onToggleAdminDarkMode && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onToggleAdminDarkMode();
+                        setMoreOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#E6F2ED] hover:text-[#004D3F] rounded-xl transition-colors text-right cursor-pointer"
+                    >
+                      {adminDarkMode ? (
+                        <Sun className="w-3.5 h-3.5 text-amber-400" />
+                      ) : (
+                        <Moon className="w-3.5 h-3.5 text-[#004D3F]" />
+                      )}
+                      <span>{adminDarkMode ? 'الوضع النهاري' : 'الوضع الليلي لرفيق'}</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
@@ -721,6 +760,8 @@ export const AdminTopHeader: React.FC<Props> = ({
               <Search className="w-4 h-4 text-[#004D3F] flex-shrink-0" />
               <input
                 ref={commandInputRef}
+                id="admin-command-palette-input"
+                name="admin_command_search"
                 type="text"
                 value={commandQuery}
                 onChange={e => setCommandQuery(e.target.value)}

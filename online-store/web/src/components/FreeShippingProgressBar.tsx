@@ -9,7 +9,7 @@ interface Props {
 
 export const FreeShippingProgressBar: React.FC<Props> = ({
   currentSubtotalPiasters,
-  freeShippingThresholdPiasters = 25000, // 250 EGP in piasters
+  freeShippingThresholdPiasters = 25000,
   unlockedMessage,
 }) => {
   const currentPounds = Math.floor(currentSubtotalPiasters / 100);
@@ -19,37 +19,37 @@ export const FreeShippingProgressBar: React.FC<Props> = ({
   const isUnlocked = remainingPounds === 0;
 
   return (
-    <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/90 rounded-2xl p-2.5 sm:p-3 shadow-2xs">
-      <div className="flex items-center justify-between text-xs font-bold mb-1.5 gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
+    <div className="bg-store-primary-light/60 border border-store-primary/20 rounded-xl p-3">
+      <div className="flex items-center justify-between caption-3 mb-2 gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           {isUnlocked ? (
             <>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 animate-pop" />
-              <span className="font-black text-emerald-800 text-[11px] sm:text-xs truncate">
-                {unlockedMessage || 'مبروك! حصلت على توصيل مجاني لطلبك'}
+              <CheckCircle2 className="w-4 h-4 text-store-secondary flex-shrink-0 animate-pop" strokeWidth={1.75} />
+              <span className="font-semibold text-store-primary text-xs truncate">
+                {unlockedMessage || 'تم تفعيل التوصيل المجاني لطلبك'}
               </span>
             </>
           ) : (
             <>
-              <Truck className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-              <span className="text-[11px] sm:text-xs text-emerald-950 truncate">
-                أضف بـ <strong className="font-black text-emerald-800 underline tabular-nums">{remainingPounds} ج.م</strong> لتكسب توصيل مجاني!
+              <Truck className="w-4 h-4 text-store-primary flex-shrink-0" strokeWidth={1.75} />
+              <span className="text-xs text-store-text leading-snug">
+                أضف أصنافاً بقيمة{' '}
+                <strong className="font-semibold text-store-primary tabular-nums">{remainingPounds} ج.م</strong>{' '}
+                للحصول على توصيل مجاني
               </span>
             </>
           )}
         </div>
-        <span className="text-[10px] sm:text-[11px] font-black text-emerald-700 tabular-nums flex-shrink-0">
+        <span className="caption-3 text-store-primary tabular-nums flex-shrink-0">
           {progressPercent}%
         </span>
       </div>
 
-      {/* Progress Bar Track */}
-      <div className="w-full h-1.5 sm:h-2 rounded-full bg-emerald-200/60 overflow-hidden relative">
+      {/* Progress Bar Track (flat surface, transform/width smooth deceleration) */}
+      <div className="w-full h-2 rounded-full bg-store-card border border-store-primary/15 overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-500 ease-out ${
-            isUnlocked
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
-              : 'bg-gradient-to-r from-amber-500 to-emerald-600'
+          className={`h-full rounded-full transition-all duration-500 ease-rafiq ${
+            isUnlocked ? 'bg-store-secondary' : 'bg-store-primary'
           }`}
           style={{ width: `${progressPercent}%` }}
         />

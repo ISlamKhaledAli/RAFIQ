@@ -12,7 +12,7 @@ interface Props {
 }
 
 export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrderApi }) => {
-  const { mounted, visible } = useModalAnimation(isOpen, 280);
+  const { mounted, visible } = useModalAnimation(isOpen, 300);
   const { dragHandleProps, sheetStyle } = useSwipeDownDismiss({
     onClose,
     threshold: 75,
@@ -29,7 +29,7 @@ export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrder
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!orderNumber || !phone) {
-      setError('يرجى إدخال رقم الأوردر ورقم الموبايل');
+      setError('يرجى إدخال رقم الطلب ورقم الموبايل');
       return;
     }
     setError(null);
@@ -42,7 +42,7 @@ export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrder
       }
       setOrder(res);
     } catch (err: any) {
-      setError(err.message || 'لم يتم العثور على الأوردر، تأكد من البيانات');
+      setError(err.message || 'لم يتم العثور على الطلب، تأكد من البيانات');
       setOrder(null);
     } finally {
       setIsLoading(false);
@@ -50,11 +50,11 @@ export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrder
   };
 
   const steps = [
-    { key: 'new', label: 'استلمنا الأوردر' },
-    { key: 'accepted', label: 'المحل وافق عليه' },
-    { key: 'preparing', label: 'بيتجهز في المحل' },
-    { key: 'ready', label: 'خرج مع الدليفري' },
-    { key: 'delivered', label: 'اتسلم لحضرتك' },
+    { key: 'new', label: 'استلمنا الطلب' },
+    { key: 'accepted', label: 'تمت الموافقة' },
+    { key: 'preparing', label: 'جاري التجهيز' },
+    { key: 'ready', label: 'مع المندوب' },
+    { key: 'delivered', label: 'تم التسليم' },
   ];
 
   const getStepIndex = (status: string) => {
@@ -81,65 +81,70 @@ export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrder
   return (
     <div
       onClick={onClose}
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 transition-opacity duration-200 ease-out ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 transition-opacity duration-300 ease-rafiq ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="تتبع حالة الطلب"
         onClick={e => e.stopPropagation()}
-        className={`relative w-full max-w-lg bg-store-card rounded-t-3xl sm:rounded-3xl shadow-2xl border border-store-line overflow-hidden flex flex-col max-h-[92vh] transition-[transform,opacity] duration-[280ms] ease-out ${
+        className={`relative w-full max-w-lg bg-store-card rounded-t-3xl sm:rounded-3xl shadow-2xl border border-store-line overflow-hidden flex flex-col max-h-[92dvh] transition-[transform,opacity] duration-300 ease-rafiq ${
           visible
             ? 'translate-y-0 sm:scale-100 opacity-100'
-            : 'translate-y-full sm:translate-y-6 sm:scale-95 opacity-0'
+            : 'translate-y-full sm:translate-y-4 sm:scale-95 opacity-0'
         }`}
         style={sheetStyle}
       >
-        {/* Mobile Swipe Handle with Touch Physics */}
         <div
           {...dragHandleProps}
           className="sm:hidden w-full py-2.5 flex items-center justify-center cursor-grab active:cursor-grabbing flex-shrink-0 touch-none"
         >
-          <div className="w-12 h-1.5 bg-store-line rounded-full"></div>
+          <div className="w-12 h-1.5 bg-store-line rounded-full" />
         </div>
 
-        {/* Header */}
         <div className="p-4 sm:p-5 border-b border-store-line flex items-center justify-between bg-store-drawer-header flex-shrink-0">
           <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-store-primary" />
-            <h2 className="text-base sm:text-lg font-black text-store-text">تتبع حالة الأوردر</h2>
+            <Clock className="w-5 h-5 text-store-primary" strokeWidth={1.75} />
+            <h2 className="title-2 font-semibold text-store-text">تتبع حالة الطلب</h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-store-primary-light/40 text-store-muted hover:text-store-text transition-colors btn-spring"
+            className="p-2 rounded-xl hover:bg-store-primary-light/40 text-store-muted hover:text-store-text transition-colors duration-300 ease-rafiq btn-spring cursor-pointer"
+            aria-label="إغلاق"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1 bottom-safe">
-          {/* Search Inputs */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 bottom-safe">
           <form onSubmit={handleTrack} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-store-muted mb-1">رقم الأوردر</label>
+                <label htmlFor="tracker-order-number" className="block caption-3 text-store-muted mb-1">رقم الطلب</label>
                 <input
+                  id="tracker-order-number"
+                  name="order_number"
                   type="text"
                   placeholder="مثال: 101"
                   value={orderNumber}
                   onChange={e => setOrderNumber(e.target.value)}
-                  className="w-full text-xs sm:text-sm p-3 rounded-2xl border border-store-line bg-store-card-subtle text-store-text focus:outline-none focus:ring-2 focus:ring-store-primary font-bold text-center"
+                  className="w-full text-sm p-3 rounded-xl border border-store-line bg-store-card-subtle text-store-text font-semibold text-center"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-store-muted mb-1">رقم الموبايل</label>
+                <label htmlFor="tracker-phone" className="block caption-3 text-store-muted mb-1">رقم الموبايل</label>
                 <input
+                  id="tracker-phone"
+                  name="tracker_phone"
                   type="tel"
                   dir="ltr"
                   placeholder="01x xxxx xxxx"
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full text-xs sm:text-sm p-3 rounded-2xl border border-store-line bg-store-card-subtle text-store-text text-right focus:outline-none focus:ring-2 focus:ring-store-primary font-bold"
+                  className="w-full text-sm p-3 rounded-xl border border-store-line bg-store-card-subtle text-store-text text-right font-semibold"
                 />
               </div>
             </div>
@@ -147,48 +152,50 @@ export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrder
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-store-primary to-store-secondary hover:brightness-105 disabled:bg-slate-300 text-store-primary-contrast py-3 rounded-2xl font-black text-xs sm:text-sm shadow-md transition-all btn-spring"
+              className="w-full flex items-center justify-center gap-2 bg-store-primary hover:bg-store-primary-hover disabled:opacity-50 text-store-primary-contrast py-3 rounded-xl button-md btn-spring cursor-pointer"
             >
               {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
               ) : (
                 <>
-                  <Search className="w-4 h-4" />
-                  <span>متابعة حالة الأوردر</span>
+                  <Search className="w-4 h-4" strokeWidth={1.75} />
+                  <span>متابعة حالة الطلب</span>
                 </>
               )}
             </button>
           </form>
 
           {error && (
-            <div className="p-3 text-xs font-bold text-rose-800 bg-rose-50 rounded-2xl border border-rose-200 text-center">
+            <div className="p-3 caption-3 text-rose-800 bg-rose-50 rounded-xl border border-rose-200 text-center">
               {error}
             </div>
           )}
 
-          {/* Order Details */}
           {order && (
             <div className="space-y-4 pt-3 border-t border-store-line">
-              <div className="flex items-center justify-between p-3.5 bg-store-card-subtle rounded-2xl border border-store-line">
+              <div className="flex items-center justify-between p-4 bg-store-card-subtle rounded-2xl border border-store-line">
                 <div>
-                  <h3 className="text-base font-black text-store-text">طلب رقم #{order.order_number}</h3>
-                  <div className="text-xs text-store-muted font-medium">{order.customer_name}</div>
+                  <h3 className="title-3 font-semibold text-store-text tabular-nums">
+                    طلب رقم #{order.order_number}
+                  </h3>
+                  <div className="caption-4 text-store-muted mt-0.5">{order.customer_name}</div>
                 </div>
                 <div className="text-left">
-                  <div className="text-base font-black text-store-primary">{(order.total / 100).toFixed(2)} ج.م</div>
-                  <div className="text-[11px] font-bold text-store-muted">
+                  <div className="text-base font-semibold text-store-primary tabular-nums">
+                    {(order.total / 100).toFixed(2)} ج.م
+                  </div>
+                  <div className="caption-4 text-store-muted">
                     {order.delivery_method === 'delivery' ? 'توصيل للمنزل' : 'استلام من المحل'}
                   </div>
                 </div>
               </div>
 
-              {/* Status Stepper */}
               {isRejected ? (
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" strokeWidth={1.75} />
                   <div>
-                    <h4 className="text-sm font-bold text-rose-900">تم إلغاء الطلب</h4>
-                    <p className="text-xs text-rose-700 mt-0.5 font-medium">
+                    <h4 className="title-4 font-semibold text-rose-900">تم إلغاء الطلب</h4>
+                    <p className="caption-4 text-rose-700 mt-0.5">
                       السبب: {order.rejection_reason || 'غير متوفر حالياً بالمخزن'}
                     </p>
                   </div>
@@ -196,26 +203,26 @@ export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrder
               ) : (
                 <div className="p-4 rounded-2xl bg-store-card-subtle border border-store-line">
                   <div className="flex items-center justify-between relative">
-                    <div className="absolute top-3.5 left-2 right-2 h-1 bg-store-line z-0"></div>
+                    <div className="absolute top-3.5 left-2 right-2 h-1 bg-store-line z-0" />
                     <div
-                      className="absolute top-3.5 right-2 h-1 bg-store-primary z-0 transition-all duration-500"
+                      className="absolute top-3.5 right-2 h-1 bg-store-primary z-0 transition-all duration-500 ease-rafiq"
                       style={{ width: `${(currentIdx / (steps.length - 1)) * 95}%` }}
-                    ></div>
+                    />
 
                     {steps.map((st, i) => {
                       const isDone = i <= currentIdx;
                       return (
                         <div key={st.key} className="relative z-10 flex flex-col items-center">
                           <div
-                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition-all ${
+                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors duration-300 ease-rafiq ${
                               isDone
-                                ? 'bg-store-primary text-store-primary-contrast shadow-xs ring-4 ring-store-card'
+                                ? 'bg-store-primary text-store-primary-contrast ring-4 ring-store-card'
                                 : 'bg-store-card text-store-muted border border-store-line'
                             }`}
                           >
-                            {isDone ? <Check className="w-3.5 h-3.5" /> : i + 1}
+                            {isDone ? <Check className="w-3.5 h-3.5" strokeWidth={2} /> : i + 1}
                           </div>
-                          <span className={`text-[9px] sm:text-[10px] mt-1.5 font-bold ${isDone ? 'text-store-primary' : 'text-store-muted'}`}>
+                          <span className={`caption-5 mt-2 ${isDone ? 'text-store-primary font-semibold' : 'text-store-muted'}`}>
                             {st.label}
                           </span>
                         </div>
@@ -225,18 +232,21 @@ export const OrderTrackerModal: React.FC<Props> = ({ isOpen, onClose, trackOrder
                 </div>
               )}
 
-              {/* Items Summary */}
               {order.items && order.items.length > 0 && (
-                <div className="bg-store-card-subtle rounded-2xl p-3.5 border border-store-line space-y-2">
-                  <div className="text-xs font-bold text-store-muted flex items-center gap-1">
-                    <Package className="w-3.5 h-3.5" /> الأصناف المطلوبة:
+                <div className="bg-store-card-subtle rounded-2xl p-4 border border-store-line space-y-2">
+                  <div className="caption-3 text-store-muted flex items-center gap-1.5">
+                    <Package className="w-4 h-4" strokeWidth={1.75} /> الأصناف المطلوبة:
                   </div>
                   {order.items.map((it, idx) => {
                     const displayQty = it.quantity >= 100 ? Number((it.quantity / 1000).toFixed(3)) : it.quantity;
                     return (
-                      <div key={idx} className="flex justify-between text-xs py-1 border-b border-store-line last:border-none">
-                        <span className="font-bold text-store-text">{it.product_name} × {displayQty}</span>
-                        <span className="font-black text-store-primary">{(it.line_total / 100).toFixed(2)} ج.م</span>
+                      <div key={idx} className="flex justify-between caption-2 py-1.5 border-b border-store-line last:border-none">
+                        <span className="font-medium text-store-text tabular-nums">
+                          {it.product_name} × {displayQty}
+                        </span>
+                        <span className="font-semibold text-store-primary tabular-nums">
+                          {(it.line_total / 100).toFixed(2)} ج.م
+                        </span>
                       </div>
                     );
                   })}

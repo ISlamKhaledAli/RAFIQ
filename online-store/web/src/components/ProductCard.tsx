@@ -4,48 +4,21 @@ import { formatUnitArabic } from '../utils/unitFormatter';
 import {
   Plus,
   Minus,
-  Package,
   Star,
   ShoppingBag,
-  Utensils,
-  Milk,
-  Coffee,
-  Croissant,
-  SprayCan,
   Heart,
   Clock,
   ShieldCheck,
   Eye,
-  CheckCircle2,
 } from 'lucide-react';
 import type { StoreLayoutTemplate } from './ThemeInjector';
-
-function renderCategoryPlaceholderIcon(product: Product) {
-  const n = product.name || '';
-  const c = product.category_id || '';
-  const iconCls = 'w-7 h-7 sm:w-9 sm:h-9';
-  if (c === 'cat-3' || n.includes('جبن') || n.includes('حليب') || n.includes('لبن')) {
-    return <Milk className={iconCls} />;
-  }
-  if (c === 'cat-4' || n.includes('عصير') || n.includes('شاي') || n.includes('قهوة')) {
-    return <Coffee className={iconCls} />;
-  }
-  if (c === 'cat-6' || n.includes('توست') || n.includes('عيش') || n.includes('عسل') || n.includes('مخبوز')) {
-    return <Croissant className={iconCls} />;
-  }
-  if (c === 'cat-5' || n.includes('غسيل') || n.includes('منظف') || n.includes('صابون')) {
-    return <SprayCan className={iconCls} />;
-  }
-  if (c === 'cat-2' || n.includes('أرز') || n.includes('زيت') || n.includes('مكرونة')) {
-    return <Utensils className={iconCls} />;
-  }
-  return <Package className={iconCls} />;
-}
+import { ProductVisualArt } from './ProductVisualArt';
 
 interface Props {
   product: Product;
   quantityInCart: number;
   layoutTemplate?: StoreLayoutTemplate;
+  categoryName?: string | null;
   isWishlisted?: boolean;
   showWishlist?: boolean;
   showSavingsBadge?: boolean;
@@ -60,6 +33,7 @@ export const ProductCard: React.FC<Props> = ({
   product,
   quantityInCart,
   layoutTemplate = 'classic',
+  categoryName,
   isWishlisted = false,
   showWishlist = true,
   showSavingsBadge = true,
@@ -73,13 +47,15 @@ export const ProductCard: React.FC<Props> = ({
   const pricePounds = (product.price_piasters / 100).toFixed(2);
   const comparePounds = product.compare_price ? (product.compare_price / 100).toFixed(2) : null;
   const hasDiscount = Boolean(product.compare_price && product.compare_price > product.price_piasters);
-  const discountPercent = hasDiscount && product.compare_price
-    ? Math.round(((product.compare_price - product.price_piasters) / product.compare_price) * 100)
-    : 0;
+  const discountPercent =
+    hasDiscount && product.compare_price
+      ? Math.round(((product.compare_price - product.price_piasters) / product.compare_price) * 100)
+      : 0;
 
-  const savingsPounds = hasDiscount && product.compare_price
-    ? Math.floor((product.compare_price - product.price_piasters) / 100)
-    : null;
+  const savingsPounds =
+    hasDiscount && product.compare_price
+      ? Math.floor((product.compare_price - product.price_piasters) / 100)
+      : null;
 
   const isOutOfStock = !product.in_stock || product.stock_quantity <= 0;
   const stockUnits = Math.round(product.stock_quantity / 1000);
@@ -95,375 +71,362 @@ export const ProductCard: React.FC<Props> = ({
   // -------------------------------------------------------------
   if (isFood) {
     return (
-      <div
+      <article
         style={{ borderRadius: 'var(--store-radius-card, 24px)' }}
-        className="group relative bg-store-card border border-store-line hover:border-store-primary/60 shadow-2xs hover:shadow-lg card-lift flex flex-row items-stretch p-3 sm:p-4 gap-3.5 transition-all overflow-hidden"
+        className="group relative bg-store-card border border-store-line hover:border-store-primary/50 hover:shadow-md card-lift flex flex-row items-stretch p-3 sm:p-4 gap-3.5 sm:gap-4 overflow-hidden"
       >
-        {/* Right side in RTL: Image */}
         <div
           onClick={() => onSelectProduct(product)}
-          style={{ borderRadius: 'var(--store-radius-btn, 14px)' }}
-          className="relative w-28 h-28 sm:w-36 sm:h-36 bg-store-card-subtle flex-shrink-0 flex items-center justify-center cursor-pointer overflow-hidden border border-store-line/60"
+          className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-xl bg-store-card-subtle flex-shrink-0 flex items-center justify-center cursor-pointer overflow-hidden border border-store-line/60"
         >
           {product.image_urls && product.image_urls.length > 0 ? (
             <img
               src={product.image_urls[0]}
               alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-rafiq"
               loading="lazy"
             />
           ) : (
-            <div className="w-12 h-12 rounded-2xl bg-store-card text-store-primary flex items-center justify-center shadow-xs">
-              {renderCategoryPlaceholderIcon(product)}
-            </div>
+            <ProductVisualArt product={product} categoryName={categoryName} compact />
           )}
 
           {hasDiscount && (
-            <span className="absolute top-1.5 right-1.5 bg-rose-600 !text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-xs">
+            <span dir="ltr" className="absolute top-2 right-2 bg-rose-600 text-white caption-3 px-2 py-0.5 rounded-md tabular-nums">
               -{discountPercent}%
             </span>
           )}
 
           {isOutOfStock && (
-            <div className="absolute inset-0 bg-slate-900/70 flex items-center justify-center p-1 text-center">
-              <span className="bg-rose-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-lg">
+            <div className="absolute inset-0 bg-slate-900/70 flex items-center justify-center p-2 text-center">
+              <span className="bg-rose-600 text-white caption-3 px-2 py-0.5 rounded-md">
                 نفد
               </span>
             </div>
           )}
         </div>
 
-        {/* Left side in RTL: Details & Action */}
         <div className="flex-1 min-w-0 flex flex-col justify-between">
           <div onClick={() => onSelectProduct(product)} className="cursor-pointer">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-500/10 px-2 py-0.5 rounded-md">
-                <Clock className="w-3 h-3 text-amber-600" />
-                <span>15 - 25 دقيقة</span>
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              <span className="inline-flex items-center gap-1 caption-4 text-amber-800 bg-amber-50 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 px-2 py-0.5 rounded-md">
+                <Clock className="w-3 h-3 text-amber-700 dark:text-amber-300" strokeWidth={1.75} />
+                <span>15 إلى 25 دقيقة</span>
               </span>
               {product.is_featured === 1 && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-black text-store-primary bg-store-primary-light px-2 py-0.5 rounded-md">
-                  <Star className="w-3 h-3 fill-current" />
+                <span className="inline-flex items-center gap-1 caption-3 text-store-primary bg-store-primary-light px-2 py-0.5 rounded-md">
+                  <Star className="w-3 h-3 fill-current" strokeWidth={1.75} />
                   <span>الأكثر طلباً</span>
                 </span>
               )}
             </div>
 
-            <h3 className="font-black text-sm sm:text-base text-store-text line-clamp-1 group-hover:text-store-primary transition-colors">
+            <h3 className="title-4 sm:title-3 font-semibold text-store-text line-clamp-1 group-hover:text-store-primary transition-colors duration-300 ease-rafiq">
               {product.name}
             </h3>
 
             {product.description && (
-              <p className="text-[11px] text-store-muted line-clamp-2 mt-1 leading-relaxed">
+              <p className="caption-5 text-store-muted line-clamp-2 mt-1 leading-relaxed">
                 {product.description}
               </p>
             )}
           </div>
 
-          <div className="mt-2.5 pt-2 border-t border-store-line/60 flex items-center justify-between gap-2">
+          <div className="mt-3 pt-2.5 border-t border-store-line/60 flex items-center justify-between gap-2">
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-base sm:text-lg font-black text-store-primary tracking-tight">
+                <span className="text-base sm:text-lg font-semibold text-store-primary tracking-tight tabular-nums">
                   {pricePounds}
                 </span>
-                <span className="text-[10px] font-extrabold text-store-muted">ج.م</span>
+                <span className="caption-4 text-store-muted">ج.م</span>
               </div>
               {hasDiscount && (
-                <span className="text-[10px] text-store-muted line-through block">
+                <span className="caption-5 text-store-muted line-through block tabular-nums">
                   {comparePounds} ج.م
                 </span>
               )}
             </div>
 
-            {/* Stepper or Add button */}
             <div>
               {isOutOfStock ? (
-                <span className="text-[10px] text-store-muted font-bold bg-store-card-subtle px-2 py-1 rounded-lg">
+                <span className="caption-4 text-store-muted bg-store-card-subtle px-2.5 py-1.5 rounded-lg">
                   غير متوفر
                 </span>
               ) : quantityInCart > 0 ? (
-                <div className="flex items-center bg-store-primary !text-white rounded-xl p-0.5 shadow-sm">
+                <div className="flex items-center bg-store-primary text-white rounded-xl p-1">
                   <button
+                    type="button"
                     onClick={e => {
                       e.stopPropagation();
                       onRemoveFromCart(product.id);
                     }}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring !text-white"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring text-white cursor-pointer"
                     title="تقليل"
+                    aria-label="تقليل الكمية"
                   >
-                    <Minus className="w-3.5 h-3.5 !text-white" />
+                    <Minus className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </button>
-                  <span className="w-5 text-center font-black text-xs !text-white">
+                  <span className="w-6 text-center font-semibold text-xs text-white tabular-nums">
                     {quantityInCart}
                   </span>
                   <button
+                    type="button"
                     onClick={e => {
                       e.stopPropagation();
                       onAddToCart(product);
                     }}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring !text-white"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring text-white cursor-pointer"
                     title="زيادة"
+                    aria-label="زيادة الكمية"
                   >
-                    <Plus className="w-3.5 h-3.5 !text-white" />
+                    <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </button>
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={e => {
                     e.stopPropagation();
                     onAddToCart(product);
                   }}
-                  style={{ borderRadius: 'var(--store-radius-btn, 14px)' }}
-                  className="flex items-center gap-1.5 bg-store-primary hover:opacity-90 btn-spring !text-white px-3 py-1.5 text-xs font-black shadow-xs"
+                  style={{ borderRadius: 'var(--store-radius-btn, 12px)' }}
+                  className="inline-flex items-center gap-1.5 bg-store-primary hover:bg-store-primary-hover btn-spring text-white px-3.5 py-2 button-xsm min-h-[38px] cursor-pointer"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5 !text-white" />
-                  <span>أضف للطلب</span>
+                  <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>أضف</span>
                 </button>
               )}
             </div>
           </div>
         </div>
-      </div>
+      </article>
     );
   }
 
   // -------------------------------------------------------------
-  // TEMPLATES 1, 2, 4 & CLASSIC: Vertical Grid Cards
+  // TEMPLATES 1, 2, 4 & CLASSIC: Mobile-First Boutique Studio Cards
   // -------------------------------------------------------------
   return (
-    <div
+    <article
       style={{ borderRadius: 'var(--store-radius-card, 24px)' }}
-      className={`group relative bg-store-card border border-store-line hover:border-store-primary/60 shadow-2xs hover:shadow-xl card-lift flex flex-col justify-between overflow-hidden transition-all ${
+      className={`group relative bg-store-card border border-store-line hover:border-store-primary/50 hover:shadow-md card-lift flex flex-col justify-between overflow-hidden ${
         isCompact
-          ? 'p-2 sm:p-2.5'
+          ? 'p-2.5 sm:p-3'
           : isBoutique
-          ? 'p-3.5 sm:p-4'
+          ? 'p-3 sm:p-4'
           : isPharmacy
-          ? 'p-3 sm:p-3.5 border-teal-500/20'
-          : 'p-2.5 sm:p-3.5'
+          ? 'p-3 border-teal-500/25'
+          : 'p-2.5 sm:p-3'
       }`}
     >
-      {/* Product Image Area */}
-      <div
-        onClick={() => onSelectProduct(product)}
-        style={{ borderRadius: 'var(--store-radius-btn, 14px)' }}
-        className={`relative w-full bg-store-card-subtle flex items-center justify-center p-3 cursor-pointer overflow-hidden border border-store-line/60 ${
-          isBoutique ? 'aspect-[4/5]' : isCompact ? 'aspect-[4/3]' : 'aspect-square'
-        }`}
-      >
-        {product.image_urls && product.image_urls.length > 0 ? (
-          <img
-            src={product.image_urls[0]}
-            alt={product.name}
-            className={`w-full h-full group-hover:scale-108 transition-transform duration-500 ease-out ${
-              isBoutique ? 'object-cover' : 'object-contain'
-            }`}
-            loading="lazy"
-          />
-        ) : (
-          <div className="relative w-full h-full flex flex-col items-center justify-center gap-2">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-35"
-              style={{
-                backgroundImage: 'radial-gradient(var(--store-primary, #004D3F) 0.75px, transparent 0.75px)',
-                backgroundSize: '14px 14px',
-              }}
+      {/* Top Group: Studio Stage + Info */}
+      <div>
+        <div
+          onClick={() => onSelectProduct(product)}
+          className={`relative w-full rounded-xl bg-store-card-subtle flex items-center justify-center cursor-pointer overflow-hidden border border-store-line/60 ${
+            isBoutique ? 'aspect-[4/5]' : isCompact ? 'aspect-[4/3]' : 'aspect-[5/4] sm:aspect-square'
+          }`}
+        >
+          {product.image_urls && product.image_urls.length > 0 ? (
+            <img
+              src={product.image_urls[0]}
+              alt={product.name}
+              className={`w-full h-full p-2.5 group-hover:scale-105 transition-transform duration-500 ease-rafiq ${
+                isBoutique ? 'object-cover p-0' : 'object-contain'
+              }`}
+              loading="lazy"
             />
-            <div className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-store-card text-store-primary border border-store-primary/15 flex items-center justify-center group-hover:scale-105 group-hover:border-store-primary/40 transition-all duration-300 shadow-sm">
-              {renderCategoryPlaceholderIcon(product)}
+          ) : (
+            <ProductVisualArt product={product} categoryName={categoryName} compact />
+          )}
+
+          {/* Pharmacy Trust Badge */}
+          {isPharmacy && (
+            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-center pointer-events-none z-10">
+              <span className="bg-store-card/95 border border-store-line text-store-primary caption-3 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" strokeWidth={1.75} />
+                <span>أصلي ومضمون</span>
+              </span>
             </div>
-            <span className="relative z-10 text-[10px] font-bold text-store-muted bg-store-card/90 border border-store-line/80 px-2.5 py-0.5 rounded-full">
-              {formatUnitArabic(product.unit_name)}
-            </span>
-          </div>
-        )}
+          )}
 
-        {/* Pharmacy Trust Badge */}
-        {isPharmacy && (
-          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-center pointer-events-none z-10">
-            <span className="bg-store-card/90 backdrop-blur-xs border border-store-line text-store-primary text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-              <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
-              <span>أصلي 100% ومضمون</span>
-            </span>
-          </div>
-        )}
+          {/* Top Badges & Wishlist Controls (Clean single-line pills, zero center-stage collision) */}
+          <div className="absolute top-2 right-2 left-2 flex items-start justify-between pointer-events-none z-10">
+            <div className="flex flex-col gap-1 items-start max-w-[calc(100%-38px)]">
+              {hasDiscount ? (
+                <span className="bg-rose-600 text-white caption-3 px-2 py-0.5 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span dir="ltr" className="tabular-nums">-{discountPercent}%</span>
+                  {showSavingsBadge && savingsPounds && savingsPounds > 0 && (
+                    <>
+                      <span className="hidden sm:inline-block w-px h-3 bg-white/30" aria-hidden="true" />
+                      <span className="hidden sm:inline caption-4 text-white tabular-nums">وفر {savingsPounds} ج.م</span>
+                    </>
+                  )}
+                </span>
+              ) : product.is_featured === 1 ? (
+                <span className="bg-amber-600 text-white caption-3 px-2 py-0.5 rounded-md inline-flex items-center gap-1 whitespace-nowrap">
+                  <Star className="w-3 h-3 fill-current" strokeWidth={1.75} />
+                  <span>مميز</span>
+                </span>
+              ) : null}
 
-        {/* Top Badges & Wishlist Controls */}
-        <div className="absolute top-2 right-2 left-2 flex items-start justify-between pointer-events-none z-10">
-          {/* Badges on Right in RTL */}
-          <div className="flex flex-col gap-1 items-start max-w-[calc(100%-36px)]">
-            {product.is_featured === 1 && (
-              <span className="bg-amber-500 !text-white text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-xs">
-                <Star className="w-3 h-3 fill-current !text-white" />
-                <span>مميز</span>
-              </span>
+              {showLowStockBadge && isLowStock && (
+                <span className="bg-amber-700 text-white caption-4 px-2 py-0.5 rounded-md tabular-nums whitespace-nowrap">
+                  متبقي {stockUnits}
+                </span>
+              )}
+            </div>
+
+            {showWishlist && onToggleWishlist && (
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  onToggleWishlist(product.id);
+                }}
+                className="pointer-events-auto w-8 h-8 rounded-lg bg-store-card/95 flex items-center justify-center text-store-muted hover:text-rose-600 btn-spring border border-store-line cursor-pointer"
+                title={isWishlisted ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+                aria-label={isWishlisted ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+              >
+                <Heart
+                  strokeWidth={1.75}
+                  className={`w-4 h-4 transition-colors duration-300 ease-rafiq ${
+                    isWishlisted ? 'fill-rose-500 text-rose-500 animate-pop' : ''
+                  }`}
+                />
+              </button>
             )}
-
-            {hasDiscount && (
-              <span className="bg-rose-600 !text-white text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-lg shadow-xs flex items-center gap-1">
-                <span>-{discountPercent}%</span>
-                {showSavingsBadge && savingsPounds && savingsPounds > 0 && (
-                  <span className="border-r border-white/30 pr-1 text-[9px] font-bold">
-                    وفر {savingsPounds} ج.م
-                  </span>
-                )}
-              </span>
-            )}
-
-            {showLowStockBadge && isLowStock && (
-              <span className="bg-amber-600 !text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md shadow-2xs">
-                متبقي {stockUnits} فقط
-              </span>
-            )}
           </div>
 
-          {/* Wishlist Heart Button on Left in RTL */}
-          {showWishlist && onToggleWishlist && (
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation();
-                onToggleWishlist(product.id);
-              }}
-              className="pointer-events-auto w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-store-card/90 backdrop-blur-md shadow-xs hover:shadow-md flex items-center justify-center text-slate-400 hover:text-rose-500 hover:scale-110 active:scale-90 transition-all btn-spring border border-store-line"
-              title={isWishlisted ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
-              aria-label={isWishlisted ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
-            >
-              <Heart
-                className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
-                  isWishlisted ? 'fill-rose-500 text-rose-500 animate-pop' : ''
-                }`}
-              />
-            </button>
+          {/* Quick View Button for Boutique */}
+          {isBoutique && !isOutOfStock && (
+            <div className="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-rafiq hidden sm:flex">
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  onSelectProduct(product);
+                }}
+                className="w-full py-2 rounded-lg bg-store-card/95 text-store-text caption-3 border border-store-line flex items-center justify-center gap-1.5 hover:bg-store-primary hover:text-white transition-colors duration-300 ease-rafiq cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>معاينة القطعة</span>
+              </button>
+            </div>
+          )}
+
+          {/* Out of stock overlay */}
+          {isOutOfStock && (
+            <div className="absolute inset-0 bg-slate-900/65 flex items-center justify-center p-2 text-center">
+              <span className="bg-rose-600 text-white caption-3 px-3 py-1 rounded-lg">
+                نفذ من المخزون
+              </span>
+            </div>
           )}
         </div>
 
-        {/* Quick View Button for Boutique */}
-        {isBoutique && !isOutOfStock && (
-          <div className="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden sm:flex">
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation();
-                onSelectProduct(product);
-              }}
-              className="w-full py-1.5 rounded-xl bg-store-card/95 backdrop-blur-md text-store-text text-xs font-black shadow-md border border-store-line flex items-center justify-center gap-1.5 hover:bg-store-primary hover:text-white transition-colors"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>معاينة القطعة</span>
-            </button>
-          </div>
-        )}
-
-        {/* Out of stock overlay */}
-        {isOutOfStock && (
-          <div className="absolute inset-0 bg-slate-900/65 flex items-center justify-center p-2 text-center">
-            <span className="bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-xl shadow-md">
-              نفذ من المخزون
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Product Information */}
-      <div className="mt-2.5 flex-1 flex flex-col justify-between">
-        <div onClick={() => onSelectProduct(product)} className="cursor-pointer">
-          <div className="text-[10px] font-bold text-store-muted mb-1 flex items-center gap-1">
+        {/* Product Information */}
+        <div onClick={() => onSelectProduct(product)} className="mt-2.5 sm:mt-3 cursor-pointer">
+          <div className="caption-5 text-store-muted mb-1 flex items-center justify-between gap-1">
             {isPharmacy ? (
-              <span className="text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200">
-                عبوة: {formatUnitArabic(product.unit_name)}
+              <span className="text-teal-800 bg-teal-50 border border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30 px-2 py-0.5 rounded-md truncate">
+                {formatUnitArabic(product.unit_name)}
               </span>
             ) : (
-              <span>الوحدة: {formatUnitArabic(product.unit_name)}</span>
+              <span className="truncate">{formatUnitArabic(product.unit_name)}</span>
+            )}
+            {hasDiscount && product.is_featured === 1 && (
+              <span className="text-amber-700 dark:text-amber-300 inline-flex items-center gap-0.5 flex-shrink-0">
+                <Star className="w-3 h-3 fill-current" strokeWidth={1.75} />
+                <span className="hidden sm:inline">مميز</span>
+              </span>
             )}
           </div>
 
           <h3
-            className={`font-bold text-store-text line-clamp-2 leading-snug group-hover:text-store-primary transition-colors min-h-[2rem] ${
-              isBoutique ? 'text-sm sm:text-base font-black' : 'text-xs sm:text-sm'
+            className={`font-semibold text-store-text line-clamp-2 leading-snug group-hover:text-store-primary transition-colors duration-300 ease-rafiq min-h-[2.5rem] ${
+              isBoutique ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
             }`}
           >
             {product.name}
           </h3>
         </div>
+      </div>
 
-        {/* Price & Action Row */}
-        <div className="mt-3 pt-2.5 border-t border-store-line/60 flex items-center justify-between gap-1.5">
-          {/* Price */}
-          <div className="min-w-0">
-            <div className="flex items-baseline gap-1">
-              <span
-                className={`font-black text-store-primary tracking-tight ${
-                  isBoutique ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-                }`}
-              >
-                {pricePounds}
-              </span>
-              <span className="text-[10px] font-extrabold text-store-muted">ج.م</span>
-            </div>
+      {/* Bottom-Pinned Price & Action Row */}
+      <div className="mt-2.5 sm:mt-3 pt-2.5 border-t border-store-line/60 flex items-center justify-between gap-1.5">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-1">
+            <span
+              className={`font-semibold text-store-primary tracking-tight tabular-nums ${
+                isBoutique ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
+              }`}
+            >
+              {pricePounds}
+            </span>
+            <span className="caption-5 text-store-muted">ج.م</span>
+          </div>
+          <div className="min-h-[1rem]">
             {hasDiscount && (
-              <div className="text-[10px] text-store-muted line-through">
+              <span className="caption-5 text-store-muted line-through tabular-nums">
                 {comparePounds} ج.م
-              </div>
+              </span>
             )}
           </div>
+        </div>
 
-          {/* Stepper with Spring Tap Animations */}
-          <div className="flex-shrink-0">
-            {isOutOfStock ? (
-              <span className="text-[10px] text-store-muted font-bold bg-store-card-subtle px-2.5 py-1 rounded-xl border border-store-line/60">
-                غير متوفر
-              </span>
-            ) : quantityInCart > 0 ? (
-              <div className="flex items-center bg-store-primary !text-white rounded-xl p-0.5 shadow-sm animate-pop">
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    onRemoveFromCart(product.id);
-                  }}
-                  className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring !text-white cursor-pointer"
-                  title="تقليل"
-                  aria-label="تقليل الكمية"
-                >
-                  <Minus className="w-3.5 h-3.5 !text-white" />
-                </button>
-                <span className="w-5 sm:w-6 text-center font-black text-xs sm:text-sm !text-white tabular-nums">
-                  {quantityInCart}
-                </span>
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    onAddToCart(product);
-                  }}
-                  className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring !text-white cursor-pointer"
-                  title="زيادة"
-                  aria-label="زيادة الكمية"
-                >
-                  <Plus className="w-3.5 h-3.5 !text-white" />
-                </button>
-              </div>
-            ) : (
+        <div className="flex-shrink-0">
+          {isOutOfStock ? (
+            <span className="caption-4 text-store-muted bg-store-card-subtle px-2 py-1 rounded-lg border border-store-line">
+              غير متوفر
+            </span>
+          ) : quantityInCart > 0 ? (
+            <div className="flex items-center bg-store-primary text-white rounded-xl p-0.5 animate-pop">
               <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  onRemoveFromCart(product.id);
+                }}
+                className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring text-white cursor-pointer"
+                title="تقليل"
+                aria-label="تقليل الكمية"
+              >
+                <Minus className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </button>
+              <span className="w-5 sm:w-6 text-center font-semibold text-xs sm:text-sm text-white tabular-nums">
+                {quantityInCart}
+              </span>
+              <button
+                type="button"
                 onClick={e => {
                   e.stopPropagation();
                   onAddToCart(product);
                 }}
-                style={{ borderRadius: 'var(--store-radius-btn, 14px)' }}
-                className={`flex items-center gap-1.5 bg-store-primary hover:opacity-90 btn-spring !text-white font-black shadow-xs hover:shadow-md transition-all cursor-pointer ${
-                  isCompact
-                    ? 'px-3 py-1.5 sm:px-4 sm:py-2 text-xs'
-                    : 'px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs'
-                }`}
-                title="إضافة إلى السلة"
+                className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-white/20 btn-spring text-white cursor-pointer"
+                title="زيادة"
+                aria-label="زيادة الكمية"
               >
-                <ShoppingBag className="w-3.5 h-3.5 !text-white" />
-                <span className="!text-white">أضف</span>
+                <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation();
+                onAddToCart(product);
+              }}
+              style={{ borderRadius: 'var(--store-radius-btn, 12px)' }}
+              className="inline-flex items-center gap-1 bg-store-primary hover:bg-store-primary-hover btn-spring text-white px-2.5 sm:px-3 py-1.5 sm:py-2 button-xsm min-h-[34px] sm:min-h-[36px] cursor-pointer"
+              title="إضافة إلى السلة"
+            >
+              <Plus className="w-3.5 h-3.5 sm:hidden" strokeWidth={2} />
+              <ShoppingBag className="w-3.5 h-3.5 hidden sm:inline" strokeWidth={1.75} />
+              <span>أضف</span>
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 };

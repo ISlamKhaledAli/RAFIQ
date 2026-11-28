@@ -116,7 +116,13 @@ export const OrderDetailsPanel: React.FC<Props> = ({
   };
 
   return (
-    <div className="bg-store-card rounded-3xl border border-store-line shadow-sm flex flex-col overflow-hidden text-right transition-colors duration-300">
+    <div
+      className={`bg-store-card flex flex-col overflow-hidden text-right transition-colors duration-300 ${
+        onCloseMobile
+          ? 'rounded-t-none lg:rounded-3xl border-0 lg:border lg:border-store-line lg:shadow-sm'
+          : 'rounded-3xl border border-store-line shadow-sm'
+      }`}
+    >
       {/* 1. Header & Stepper Bar */}
       <div className="p-4 sm:p-5 bg-store-card-subtle border-b border-store-line">
         <div className="flex items-center justify-between gap-3 mb-4">
@@ -208,7 +214,7 @@ export const OrderDetailsPanel: React.FC<Props> = ({
                     )}
                   </div>
                   <span
-                    className={`text-[11px] transition-colors ${
+                    className={`text-[10px] sm:text-[11px] leading-tight px-0.5 transition-colors ${
                       isCurrent
                         ? 'text-store-primary font-black'
                         : isPast
@@ -226,7 +232,13 @@ export const OrderDetailsPanel: React.FC<Props> = ({
       </div>
 
       {/* 2. Order Details Content Grid */}
-      <div className="p-4 sm:p-6 overflow-y-auto space-y-5 max-h-[calc(100vh-280px)]">
+      <div
+        className={`p-4 sm:p-6 space-y-5 ${
+          onCloseMobile
+            ? 'lg:overflow-y-auto lg:max-h-[calc(100vh-280px)]'
+            : 'overflow-y-auto max-h-[calc(100vh-280px)]'
+        }`}
+      >
         {/* Customer & Delivery Card */}
         <div className="bg-store-card-subtle p-4 rounded-2xl border border-store-line space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -241,10 +253,10 @@ export const OrderDetailsPanel: React.FC<Props> = ({
             </div>
 
             {/* Direct Call & WhatsApp Action Buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <a
                 href={`tel:${order.customer_phone}`}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-store-card hover:bg-store-line text-store-text text-xs font-bold border border-store-line transition-colors btn-spring shadow-2xs"
+                className="min-h-[42px] flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-2 rounded-xl bg-store-card hover:bg-store-line text-store-text text-xs font-bold border border-store-line transition-colors btn-spring shadow-2xs"
               >
                 <Phone className="w-3.5 h-3.5 text-store-primary" />
                 <span>اتصال هاتفي</span>
@@ -254,7 +266,7 @@ export const OrderDetailsPanel: React.FC<Props> = ({
                 href={getWhatsAppUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 !text-white text-xs font-bold transition-colors btn-spring shadow-2xs"
+                className="min-h-[42px] flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 !text-white text-xs font-bold transition-colors btn-spring shadow-2xs"
               >
                 <MessageSquare className="w-3.5 h-3.5 !text-white" />
                 <span className="!text-white">مراسلة واتساب</span>
@@ -300,7 +312,7 @@ export const OrderDetailsPanel: React.FC<Props> = ({
 
         {/* Items Packing Checklist Card */}
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div className="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-store-primary" />
               <span className="text-xs font-black text-slate-800">
@@ -330,7 +342,7 @@ export const OrderDetailsPanel: React.FC<Props> = ({
                 <div
                   key={idx}
                   onClick={() => toggleItemChecked(idx)}
-                  className={`p-3.5 flex items-center justify-between gap-3 text-xs cursor-pointer transition-colors ${
+                  className={`min-h-[48px] p-3.5 flex items-center justify-between gap-3 text-xs cursor-pointer transition-colors ${
                     isChecked ? 'bg-emerald-50/40 text-slate-400' : 'hover:bg-slate-50/70'
                   }`}
                 >
@@ -529,29 +541,27 @@ export const OrderDetailsPanel: React.FC<Props> = ({
         </div>
       )}
 
-      {/* 3. Sticky Bottom Action Controls */}
-      <div className="p-4 bg-store-card-subtle border-t border-store-line flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="sticky bottom-0 z-10 p-3.5 sm:p-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] lg:static lg:pb-4 bg-store-card-subtle border-t border-store-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => onPrintReceipt(order)}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-store-card hover:bg-store-line text-store-text text-xs font-bold border border-store-line transition-colors btn-spring shadow-2xs"
+            className="min-h-[44px] w-full sm:w-auto justify-center flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-store-card hover:bg-store-line text-store-text button-xsm border border-store-line btn-spring cursor-pointer"
           >
-            <Printer className="w-4 h-4 text-store-muted" />
+            <Printer className="w-4 h-4 text-store-muted" strokeWidth={1.75} />
             <span>طباعة البون</span>
           </button>
         </div>
 
-        {/* Primary Action Button based on Workflow */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           {(isNew || isAccepted) && (
             <button
               type="button"
               onClick={() => onUpdateStatus(order.id, 'rejected')}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold btn-spring transition-all"
+              className="min-h-[44px] flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl button-xsm btn-spring cursor-pointer"
             >
-              <XCircle className="w-4 h-4" />
-              <span>رفض / إلغاء</span>
+              <XCircle className="w-4 h-4" strokeWidth={1.75} />
+              <span>رفض أو إلغاء</span>
             </button>
           )}
 
@@ -559,17 +569,17 @@ export const OrderDetailsPanel: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onUpdateStatus(order.id, 'accepted')}
-              className="flex items-center gap-2 px-5 py-2.5 bg-store-primary hover:opacity-90 !text-white rounded-xl text-xs font-black shadow-md btn-spring transition-all"
+              className="min-h-[44px] flex-[1.5] sm:flex-initial justify-center flex items-center gap-2 px-5 py-2.5 bg-store-primary hover:bg-store-primary-hover text-white rounded-xl button-xsm btn-spring cursor-pointer"
             >
-              <PackageCheck className="w-4 h-4 !text-white" />
-              <span className="!text-white">قبول وبدء تجهيز الأوردر</span>
+              <PackageCheck className="w-4 h-4" strokeWidth={1.75} />
+              <span>قبول وبدء التجهيز</span>
             </button>
           )}
 
           {isAccepted && (
-            <div className="flex items-center gap-2 px-4 py-2.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-xl text-xs font-bold">
-              <Printer className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>الأوردر قيد التجهيز بالمحل — تسليم الطلب للدليفري وطباعة البون يتم حصراً من شاشة الكاشير في رفيق POS لخصم المخزن وحساب الخزنة.</span>
+            <div className="w-full sm:w-auto flex items-center gap-2 px-3.5 py-2.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl caption-3">
+              <Printer className="w-4 h-4 text-amber-600 shrink-0" strokeWidth={1.75} />
+              <span>الطلب قيد التجهيز بالمحل، وطباعة الفاتورة والتسليم للدليفري يتمان من شاشة الكاشير لخصم المخزون.</span>
             </div>
           )}
 
@@ -577,24 +587,24 @@ export const OrderDetailsPanel: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onUpdateStatus(order.id, 'delivered')}
-              className="flex items-center gap-2 px-5 py-2.5 bg-store-primary hover:opacity-90 !text-white rounded-xl text-xs font-black shadow-md btn-spring transition-all"
+              className="min-h-[44px] flex-1 sm:flex-initial justify-center flex items-center gap-2 px-5 py-2.5 bg-store-primary hover:bg-store-primary-hover text-white rounded-xl button-xsm btn-spring cursor-pointer"
             >
-              <CheckCircle2 className="w-4 h-4 !text-white" />
-              <span className="!text-white">تأكيد تسليم الأوردر للزبون</span>
+              <CheckCircle2 className="w-4 h-4" strokeWidth={1.75} />
+              <span>تأكيد تسليم الطلب</span>
             </button>
           )}
 
           {isDelivered && (
-            <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-store-primary-light text-store-primary border border-store-primary/20 text-xs font-bold">
-              <CheckCircle2 className="w-4 h-4 text-store-primary" />
-              <span>الأوردر اتسلم للزبون بنجاح</span>
+            <div className="min-h-[44px] w-full sm:w-auto justify-center flex items-center gap-1.5 px-4 py-2 rounded-xl bg-store-primary-light text-store-primary border border-store-primary/20 caption-3">
+              <CheckCircle2 className="w-4 h-4 text-store-primary" strokeWidth={1.75} />
+              <span>تم تسليم الطلب بنجاح</span>
             </div>
           )}
 
           {isRejected && (
-            <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
-              <XCircle className="w-4 h-4 text-rose-600" />
-              <span>تم رفض / إلغاء هذا الأوردر</span>
+            <div className="min-h-[44px] w-full sm:w-auto justify-center flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 caption-3">
+              <XCircle className="w-4 h-4 text-rose-600" strokeWidth={1.75} />
+              <span>تم إلغاء هذا الطلب</span>
             </div>
           )}
         </div>

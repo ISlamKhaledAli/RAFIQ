@@ -4,6 +4,7 @@ interface AssetsFetcher {
 
 interface Env {
   ASSETS: AssetsFetcher;
+  API?: AssetsFetcher;
   STORE_API_BASE?: string;
 }
 
@@ -15,6 +16,7 @@ interface StoreMetaRecord {
   logo_url?: string | null;
   banner_url?: string | null;
   theme_preset?: string | null;
+  theme_custom?: { customPrimaryHex?: string | null } | null;
 }
 
 interface PageMeta {
@@ -33,12 +35,12 @@ interface PageMeta {
 const VALID_SLUG_REGEX = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const THEME_COLOR_MAP: Record<string, { primary: string; secondary: string }> = {
-  // 12 Curated Flagship WCAG-AA Themes
+  // 14 Curated Flagship WCAG-AA Themes (Light + Dark)
   'rafiq-official': { primary: '#004D3F', secondary: '#006D41' },
+  'rafiq-dark': { primary: '#0E1312', secondary: '#006D41' },
   'royal-navy-gold': { primary: '#0F1F4B', secondary: '#1E3A8A' },
   'obsidian-gold': { primary: '#111827', secondary: '#92400E' },
   'fresh-market': { primary: '#166534', secondary: '#15803D' },
-  'olive-harvest': { primary: '#2D4A22', secondary: '#3F6212' },
   'med-care-teal': { primary: '#0F4C5C', secondary: '#0E7490' },
   'ocean-trust': { primary: '#0B3954', secondary: '#0369A1' },
   'espresso-roast': { primary: '#4A2511', secondary: '#7C2D12' },
@@ -46,7 +48,11 @@ const THEME_COLOR_MAP: Record<string, { primary: string; secondary: string }> = 
   'berry-patisserie': { primary: '#831843', secondary: '#BE185D' },
   'velvet-plum': { primary: '#4C1D95', secondary: '#6B21A8' },
   'modern-slate-indigo': { primary: '#1E1B4B', secondary: '#3730A3' },
+  'midnight-atelier': { primary: '#0B0F17', secondary: '#B45309' },
+  'cyber-dark-tech': { primary: '#080C15', secondary: '#0284C7' },
+  'bistro-noir': { primary: '#110C09', secondary: '#9A3412' },
   // Legacy Key Mappings
+  'olive-harvest': { primary: '#166534', secondary: '#15803D' },
   'classic-green': { primary: '#004D3F', secondary: '#006D41' },
   'duo-forest-cream': { primary: '#004D3F', secondary: '#006D41' },
   'duo-pine-chartreuse': { primary: '#166534', secondary: '#15803D' },
@@ -191,13 +197,24 @@ async function resolvePageMeta(url: URL, env: Env): Promise<PageMeta> {
   const apiBase = (
     env.STORE_API_BASE || 'https://rafiq-store-api.rafiqpos.workers.dev/api/v1'
   ).replace(/\/+$/, '');
+  const lookupUrl = `${apiBase}/store/${encodeURIComponent(first)}`;
 
   try {
-    const res = await fetch(`${apiBase}/store/${encodeURIComponent(first)}`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(2500),
-    });
+    let res: Response;
+    if (env.API) {
+      res = await env.API.fetch(
+        new Request(lookupUrl, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+        })
+      );
+    } else {
+      res = await fetch(lookupUrl, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(2500),
+      });
+    }
 
     if (res.status === 403) {
       return {
@@ -222,7 +239,12 @@ async function resolvePageMeta(url: URL, env: Env): Promise<PageMeta> {
       const payload = (await res.json()) as { store?: StoreMetaRecord };
       const store = payload?.store;
       if (store && store.name) {
-        const colors = THEME_COLOR_MAP[store.theme_preset || 'rafiq-official'] || THEME_COLOR_MAP['rafiq-official'];
+        const baseColors = THEME_COLOR_MAP[store.theme_preset || 'rafiq-official'] || THEME_COLOR_MAP['rafiq-official'];
+        const customHex = store.theme_custom?.customPrimaryHex?.trim();
+        const validCustomHex = customHex && /^#[0-9A-Fa-f]{6}$/.test(customHex) ? customHex.toUpperCase() : null;
+        const colors = validCustomHex
+          ? { primary: validCustomHex, secondary: baseColors.secondary }
+          : baseColors;
         const title = isAdminPath
           ? `لوحة تحكم ${store.name} | رفيق`
           : `${store.name} | اطلب أونلاين`;
@@ -347,8 +369,11 @@ function rewriteHtmlWithMeta(htmlResponse: Response, meta: PageMeta): Response {
 
   const transformed = rewriter.transform(htmlResponse);
   const headers = new Headers(transformed.headers);
+  headers.delete('ETag');
+  headers.delete('Last-Modified');
+  headers.delete('CF-Cache-Status');
   headers.set('Content-Type', 'text/html; charset=utf-8');
-  headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+  headers.set('Cache-Control', 'no-cache, max-age=0, must-revalidate');
 
   return new Response(transformed.body, {
     status: 200,

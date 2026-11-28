@@ -7,45 +7,82 @@ interface Props {
 }
 
 export const TrustBadgesStrip: React.FC<Props> = ({ themeCustom }) => {
-  const items = [
+  const allItems = [
     {
-      icon: <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />,
+      id: 'delivery',
+      icon: <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-store-primary" strokeWidth={1.75} />,
       title: themeCustom?.trustBadge1Title || 'توصيل فوري سريع',
       desc: themeCustom?.trustBadge1Desc || 'من رف المحل لباب بيتك',
+      visible: themeCustom?.showTrustBadge1 !== false,
     },
     {
-      icon: <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-store-primary" />,
+      id: 'prices',
+      icon: <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-store-primary" strokeWidth={1.75} />,
       title: themeCustom?.trustBadge2Title || 'أسعار الكاشير الرسمية',
       desc: themeCustom?.trustBadge2Desc || 'نفس أسعار المحل بدون أي زيادة',
+      visible: themeCustom?.showTrustBadge2 !== false,
     },
     {
-      icon: <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600" />,
+      id: 'payment',
+      icon: <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 text-store-primary" strokeWidth={1.75} />,
       title: themeCustom?.trustBadge3Title || 'دفع مرن وسهل',
       desc: themeCustom?.trustBadge3Desc || 'كاش عند الاستلام أو إنستاباي ومحافظ',
+      visible: themeCustom?.showTrustBadge3 !== false,
     },
     {
-      icon: <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />,
+      id: 'inspection',
+      icon: <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 text-store-primary" strokeWidth={1.75} />,
       title: themeCustom?.trustBadge4Title || 'معاينة عند الاستلام',
       desc: themeCustom?.trustBadge4Desc || 'حق مراجعة طلبك قبل الاستلام',
+      visible: themeCustom?.showTrustBadge4 !== false,
     },
   ];
 
+  const items = allItems.filter(item => item.visible);
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  const desktopGridColsClass =
+    items.length === 1
+      ? 'lg:grid-cols-1'
+      : items.length === 2
+      ? 'lg:grid-cols-2'
+      : items.length === 3
+      ? 'lg:grid-cols-3'
+      : 'lg:grid-cols-4';
+
   return (
-    <section aria-label="مميزات وثقة المتجر" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 my-2.5">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3.5 bg-store-card p-3 sm:p-4 rounded-3xl border border-store-line shadow-2xs">
-        {items.map((item, idx) => (
+    <section aria-label="ضمانات وثقة المتجر" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 my-2 sm:my-3">
+      {/* Mobile-First: Single horizontal swipeable pill strip so products appear above/near the fold */}
+      <div className="md:hidden flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        {items.map(item => (
           <div
-            key={idx}
-            className="flex items-center gap-2 sm:gap-3 p-1.5 sm:p-2 rounded-2xl hover:bg-store-card-subtle transition-colors"
+            key={item.id}
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-store-card border border-store-line flex-shrink-0"
           >
-            <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-2xl bg-store-card-subtle border border-store-line/60 flex items-center justify-center flex-shrink-0 shadow-2xs">
+            <span className="text-store-primary flex-shrink-0">{item.icon}</span>
+            <span className="caption-4 text-store-text whitespace-nowrap">{item.title}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Tablet / Desktop: Clean structured row matching active badge count */}
+      <div className={`hidden md:grid md:grid-cols-2 ${desktopGridColsClass} gap-3 bg-store-card p-3 sm:p-4 rounded-2xl border border-store-line`}>
+        {items.map(item => (
+          <div
+            key={item.id}
+            className="flex items-center gap-3 p-3 rounded-lg bg-store-card-subtle/60 hover:bg-store-card-subtle transition-colors duration-300 ease-rafiq"
+          >
+            <div className="w-10 h-10 rounded-lg bg-store-card border border-store-line flex items-center justify-center flex-shrink-0">
               {item.icon}
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="text-[11px] sm:text-xs font-black text-store-text line-clamp-1 leading-tight">
+              <h3 className="title-5 font-semibold text-store-text line-clamp-1">
                 {item.title}
-              </h4>
-              <p className="text-[9px] sm:text-[11px] text-store-muted line-clamp-2 mt-0.5 leading-snug">
+              </h3>
+              <p className="caption-5 text-store-muted line-clamp-1 mt-0.5">
                 {item.desc}
               </p>
             </div>

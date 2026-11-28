@@ -473,44 +473,44 @@ export const CheckoutModal: React.FC<Props> = ({
   return (
     <div
       onClick={onClose}
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 transition-opacity duration-200 ease-out ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 transition-opacity duration-300 ease-rafiq ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="تأكيد الطلب وبيانات التوصيل"
         onClick={e => e.stopPropagation()}
-        className={`relative w-full max-w-xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-store-line overflow-hidden flex flex-col max-h-[92vh] transition-[transform,opacity] duration-[280ms] ease-out ${
+        className={`relative w-full max-w-xl bg-store-card rounded-t-3xl sm:rounded-3xl shadow-2xl border border-store-line overflow-hidden flex flex-col max-h-[92dvh] transition-[transform,opacity] duration-300 ease-rafiq ${
           visible
             ? 'translate-y-0 sm:scale-100 opacity-100'
-            : 'translate-y-full sm:translate-y-6 sm:scale-95 opacity-0'
+            : 'translate-y-full sm:translate-y-4 sm:scale-95 opacity-0'
         }`}
-        style={{
-          backgroundColor: 'var(--store-card-bg, #FFFFFF)',
-          ...sheetStyle,
-        }}
+        style={sheetStyle}
       >
-        {/* Mobile Swipe Handle Pill with Touch Physics */}
         <div
           {...dragHandleProps}
           className="sm:hidden w-full py-2.5 flex items-center justify-center cursor-grab active:cursor-grabbing flex-shrink-0 touch-none"
         >
-          <div className="w-12 h-1.5 bg-store-line rounded-full"></div>
+          <div className="w-12 h-1.5 bg-store-line rounded-full" />
         </div>
 
-        {/* Header */}
         <div className="p-4 sm:p-5 border-b border-store-line flex items-center justify-between bg-store-drawer-header flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-store-primary" />
+          <div className="flex items-center gap-2.5">
+            <CheckCircle className="w-5 h-5 text-store-primary" strokeWidth={1.75} />
             <div>
-              <h2 className="text-base sm:text-lg font-black text-store-text">تأكيد الأوردر وبيانات التوصيل</h2>
-              <p className="text-[11px] text-store-muted font-medium">بياناتك وعنوانك محفوظين لسرعة تأكيد أي أوردر</p>
+              <h2 className="title-2 font-semibold text-store-text">تأكيد الطلب وبيانات التوصيل</h2>
+              <p className="caption-5 text-store-muted">بياناتك وعنوانك محفوظان لسرعة تأكيد أي طلب قادم</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-store-primary-light/40 text-store-muted hover:text-store-text transition-colors btn-spring"
+            className="p-2 rounded-xl hover:bg-store-primary-light/40 text-store-muted hover:text-store-text transition-colors duration-300 ease-rafiq btn-spring cursor-pointer"
+            aria-label="إغلاق"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -532,9 +532,9 @@ export const CheckoutModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleClearSavedAddress}
-                className="flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:underline px-2 py-0.5 btn-spring"
+                className="flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline px-2 py-0.5 btn-spring"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>مسح وكتابة عنوان جديد</span>
               </button>
             </div>
@@ -542,18 +542,20 @@ export const CheckoutModal: React.FC<Props> = ({
 
           {/* Section 1: Customer Contact Info */}
           <div className="space-y-3">
-            <h3 className="text-xs font-black text-store-text flex items-center gap-1.5 border-b border-store-line pb-1.5">
-              <User className="w-3.5 h-3.5 text-store-primary" />
+            <h3 className="text-xs font-semibold text-store-text flex items-center gap-1.5 border-b border-store-line pb-1.5">
+              <User className="w-3.5 h-3.5 text-store-primary" strokeWidth={1.75} />
               <span>بياناتك للتواصل وتوصيل الأوردر</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Name Field */}
               <div>
-                <label className="block text-[11px] font-bold text-store-text mb-1">
+                <label htmlFor="checkout-name" className="block text-xs font-semibold text-store-text mb-1">
                   اسم المستلم بالكامل <span className="text-rose-500">*</span>
                 </label>
                 <input
+                  id="checkout-name"
+                  name="customerName"
                   ref={nameInputRef}
                   type="text"
                   placeholder="مثال: أحمد محمد علي"
@@ -565,33 +567,37 @@ export const CheckoutModal: React.FC<Props> = ({
 
               {/* Primary Phone */}
               <div>
-                <label className="block text-[11px] font-bold text-store-text mb-1 flex items-center gap-1">
-                  <Phone className="w-3 h-3 text-store-primary" /> رقم الموبايل الأساسي <span className="text-rose-500">*</span>
+                <label htmlFor="checkout-phone" className="block text-xs font-semibold text-store-text mb-1 flex items-center gap-1">
+                  <Phone className="w-3.5 h-3.5 text-store-primary" strokeWidth={1.75} /> رقم الموبايل الأساسي <span className="text-rose-500">*</span>
                 </label>
                 <input
+                  id="checkout-phone"
+                  name="customerPhone"
                   ref={phoneInputRef}
                   type="tel"
                   dir="ltr"
                   placeholder="01012345678"
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full text-xs sm:text-sm p-3 rounded-2xl border border-store-line bg-store-card-subtle text-store-text text-right focus:outline-none focus:ring-2 focus:ring-store-primary focus:bg-store-card transition-colors font-semibold"
+                  className="w-full text-xs sm:text-sm p-3 rounded-2xl border border-store-line bg-store-card-subtle text-store-text text-right focus:outline-none focus:ring-2 focus:ring-store-primary focus:bg-store-card transition-colors font-semibold tabular-nums"
                 />
               </div>
             </div>
 
             {/* Alternative Phone / WhatsApp */}
             <div>
-              <label className="block text-[11px] font-bold text-store-muted mb-1 flex items-center justify-between">
-                <span>رقم بديل أو واتساب (اختياري - في حال تعذر الوصول للأول)</span>
+              <label htmlFor="checkout-alt-phone" className="block text-xs font-semibold text-store-muted mb-1 flex items-center justify-between">
+                <span>رقم بديل أو واتساب (اختياري في حال تعذر الوصول للأول)</span>
               </label>
               <input
+                id="checkout-alt-phone"
+                name="altPhone"
                 type="tel"
                 dir="ltr"
                 placeholder="01x xxxx xxxx"
                 value={altPhone}
                 onChange={e => setAltPhone(e.target.value)}
-                className="w-full text-xs sm:text-sm p-2.5 rounded-2xl border border-store-line bg-store-card-subtle text-store-text text-right focus:outline-none focus:ring-2 focus:ring-store-primary focus:bg-store-card transition-all font-semibold"
+                className="w-full text-xs sm:text-sm p-2.5 rounded-2xl border border-store-line bg-store-card-subtle text-store-text text-right focus:outline-none focus:ring-2 focus:ring-store-primary focus:bg-store-card transition-colors font-semibold tabular-nums"
               />
             </div>
           </div>
@@ -600,12 +606,12 @@ export const CheckoutModal: React.FC<Props> = ({
           {deliveryMethod === 'delivery' ? (
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between border-b border-store-line pb-1.5">
-                <h3 className="text-xs font-black text-store-text flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-store-primary" />
+                <h3 className="text-xs font-semibold text-store-text flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-store-primary" strokeWidth={1.75} />
                   <span>عنوان التوصيل لدليفري المحل</span>
                 </h3>
                 {selectedDeliveryZone && (
-                  <span className="text-[11px] font-bold bg-store-primary-light text-store-primary px-2.5 py-0.5 rounded-lg">
+                  <span className="text-xs font-semibold bg-store-primary-light text-store-primary px-2.5 py-0.5 rounded-lg">
                     المنطقة: {selectedDeliveryZone}
                   </span>
                 )}
@@ -615,10 +621,10 @@ export const CheckoutModal: React.FC<Props> = ({
               <div className="p-3 bg-store-card-subtle rounded-2xl border border-store-line space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Compass className="w-4 h-4 text-store-primary flex-shrink-0" />
+                    <Compass className="w-4 h-4 text-store-primary flex-shrink-0" strokeWidth={1.75} />
                     <div className="text-xs min-w-0">
-                      <span className="font-bold text-store-text">لوكيشن بيتك على الخريطة:</span>
-                      <span className="block text-[10px] text-store-muted">يسهل على مندوب الدليفري يوصلك فوراً (اختياري)</span>
+                      <span className="font-semibold text-store-text">لوكيشن بيتك على الخريطة:</span>
+                      <span className="block text-xs text-store-muted">يسهل على مندوب الدليفري يوصلك فوراً (اختياري)</span>
                     </div>
                   </div>
 
@@ -626,7 +632,7 @@ export const CheckoutModal: React.FC<Props> = ({
                     type="button"
                     onClick={handleGetLocation}
                     disabled={isLocating}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-colors flex-shrink-0 btn-spring ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex-shrink-0 btn-spring cursor-pointer ${
                       locationSuccess
                         ? 'bg-store-primary text-store-primary-contrast shadow-sm'
                         : 'bg-store-card text-store-text border border-store-line hover:bg-store-card-subtle'
@@ -634,17 +640,17 @@ export const CheckoutModal: React.FC<Props> = ({
                   >
                     {isLocating ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.75} />
                         <span>جاري التحديد...</span>
                       </>
                     ) : locationSuccess ? (
                       <>
-                        <Check className="w-3.5 h-3.5" />
+                        <Check className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>اللوكيشن متحدد</span>
                       </>
                     ) : (
                       <>
-                        <Navigation className="w-3.5 h-3.5 text-store-primary" />
+                        <Navigation className="w-3.5 h-3.5 text-store-primary" strokeWidth={1.75} />
                         <span>تحديد اللوكيشن</span>
                       </>
                     )}
@@ -652,8 +658,8 @@ export const CheckoutModal: React.FC<Props> = ({
                 </div>
 
                 {locationError && (
-                  <div className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <div className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" strokeWidth={1.75} />
                     <span>{locationError}</span>
                   </div>
                 )}
@@ -770,11 +776,11 @@ export const CheckoutModal: React.FC<Props> = ({
 
           {/* Section 4: Payment Method Selection */}
           <div className="space-y-3 pt-2 border-t border-store-line">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-black text-store-text">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-store-text">
                 طريقة دفع الأوردر:
               </label>
-              <span className="text-[10px] text-store-muted font-medium">اختار طريقة السداد المناسبة ليك</span>
+              <span className="text-xs text-store-muted font-medium">اختر طريقة السداد المناسبة</span>
             </div>
 
             {/* Dynamic Payment Options: Cash, InstaPay, Vodafone Cash */}
@@ -784,18 +790,18 @@ export const CheckoutModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('cash')}
-                  className={`p-2.5 sm:p-3 rounded-2xl border text-center sm:text-right transition-colors flex flex-col sm:flex-row items-center gap-2 btn-spring ${
+                  className={`p-2.5 sm:p-3 rounded-2xl border text-center sm:text-right transition-colors flex flex-col sm:flex-row items-center gap-2 btn-spring cursor-pointer ${
                     paymentMethod === 'cash'
                       ? 'border-2 border-store-primary bg-store-primary-light/70 shadow-sm'
                       : 'border-store-line bg-store-card-subtle hover:bg-store-card'
                   }`}
                 >
                   <div className={`p-2 rounded-xl flex-shrink-0 ${paymentMethod === 'cash' ? 'bg-store-primary text-store-primary-contrast' : 'bg-store-line text-store-muted'}`}>
-                    <Banknote className="w-4 h-4" />
+                    <Banknote className="w-4 h-4" strokeWidth={1.75} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-black text-store-text whitespace-nowrap">كاش مع الدليفري</div>
-                    <div className="text-[10px] text-store-muted hidden sm:block leading-tight mt-0.5">ادفع عند الاستلام</div>
+                    <div className="text-xs font-semibold text-store-text whitespace-nowrap">كاش مع الدليفري</div>
+                    <div className="text-xs text-store-muted hidden sm:block leading-tight mt-0.5">ادفع عند الاستلام</div>
                   </div>
                 </button>
               )}
@@ -805,18 +811,18 @@ export const CheckoutModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('instapay')}
-                  className={`p-2.5 sm:p-3 rounded-2xl border text-center sm:text-right transition-colors flex flex-col sm:flex-row items-center gap-2 btn-spring ${
+                  className={`p-2.5 sm:p-3 rounded-2xl border text-center sm:text-right transition-colors flex flex-col sm:flex-row items-center gap-2 btn-spring cursor-pointer ${
                     paymentMethod === 'instapay'
-                      ? 'border-2 border-purple-600 bg-purple-50/70 shadow-sm'
+                      ? 'border-2 border-purple-500 bg-purple-500/10 shadow-sm'
                       : 'border-store-line bg-store-card-subtle hover:bg-store-card'
                   }`}
                 >
                   <div className={`p-2 rounded-xl flex-shrink-0 ${paymentMethod === 'instapay' ? 'bg-purple-600 text-white' : 'bg-store-line text-store-muted'}`}>
-                    <CreditCard className="w-4 h-4" />
+                    <CreditCard className="w-4 h-4" strokeWidth={1.75} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-black text-store-text whitespace-nowrap">إنستاباي</div>
-                    <div className="text-[10px] text-store-muted hidden sm:block leading-tight mt-0.5">تحويل بنكي لحظي</div>
+                    <div className="text-xs font-semibold text-store-text whitespace-nowrap">إنستاباي</div>
+                    <div className="text-xs text-store-muted hidden sm:block leading-tight mt-0.5">تحويل بنكي لحظي</div>
                   </div>
                 </button>
               )}
@@ -826,18 +832,18 @@ export const CheckoutModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('vodafone_cash')}
-                  className={`p-2.5 sm:p-3 rounded-2xl border text-center sm:text-right transition-colors flex flex-col sm:flex-row items-center gap-2 btn-spring ${
+                  className={`p-2.5 sm:p-3 rounded-2xl border text-center sm:text-right transition-colors flex flex-col sm:flex-row items-center gap-2 btn-spring cursor-pointer ${
                     paymentMethod === 'vodafone_cash'
-                      ? 'border-2 border-rose-600 bg-rose-50/70 shadow-sm'
+                      ? 'border-2 border-rose-500 bg-rose-500/10 shadow-sm'
                       : 'border-store-line bg-store-card-subtle hover:bg-store-card'
                   }`}
                 >
                   <div className={`p-2 rounded-xl flex-shrink-0 ${paymentMethod === 'vodafone_cash' ? 'bg-rose-600 text-white' : 'bg-store-line text-store-muted'}`}>
-                    <Smartphone className="w-4 h-4" />
+                    <Smartphone className="w-4 h-4" strokeWidth={1.75} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-black text-store-text whitespace-nowrap">فودافون كاش</div>
-                    <div className="text-[10px] text-store-muted hidden sm:block leading-tight mt-0.5">محافظ المحمول الذكية</div>
+                    <div className="text-xs font-semibold text-store-text whitespace-nowrap">فودافون كاش</div>
+                    <div className="text-xs text-store-muted hidden sm:block leading-tight mt-0.5">محافظ المحمول الذكية</div>
                   </div>
                 </button>
               )}
@@ -845,35 +851,35 @@ export const CheckoutModal: React.FC<Props> = ({
 
             {/* InstaPay Details & Verification Box */}
             {paymentMethod === 'instapay' && (
-              <div className="p-4 bg-purple-50/70 rounded-3xl border border-purple-200/90 space-y-3 text-xs animate-in fade-in">
-                <div className="flex items-center justify-between">
+              <div className="p-4 bg-store-card-subtle rounded-3xl border border-purple-500/35 space-y-3 text-xs animate-in fade-in">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-xl bg-purple-600 text-white flex items-center justify-center font-black text-xs shadow-sm">
+                    <div className="w-7 h-7 rounded-xl bg-purple-600 text-white flex items-center justify-center font-semibold text-xs">
                       IP
                     </div>
                     <div>
-                      <span className="font-black text-purple-950 block">حساب إنستاباي المعتمد للمتجر:</span>
-                      <span className="text-[10px] text-purple-700 font-medium">عنوان الدفع اللحظي (IPA) أو رقم الهاتف</span>
+                      <span className="font-semibold text-store-text block">حساب إنستاباي المعتمد للمتجر:</span>
+                      <span className="text-xs text-store-muted font-medium">عنوان الدفع اللحظي (IPA) أو رقم الهاتف</span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopyText(instapayHandle, 'instapay')}
-                    className="flex items-center gap-1 text-[11px] font-black bg-store-card hover:bg-purple-100 text-purple-800 px-3 py-1.5 rounded-xl border border-purple-200 shadow-sm btn-spring"
+                    className="flex items-center gap-1 text-xs font-semibold bg-store-card hover:bg-purple-500/15 text-store-text px-3 py-1.5 rounded-xl border border-store-line btn-spring cursor-pointer"
                   >
-                    {copiedType === 'instapay' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedType === 'instapay' ? 'تم النسخ!' : 'نسخ الحساب'}</span>
+                    {copiedType === 'instapay' ? <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.75} /> : <Copy className="w-3.5 h-3.5 text-purple-500" strokeWidth={1.75} />}
+                    <span>{copiedType === 'instapay' ? 'تم النسخ' : 'نسخ الحساب'}</span>
                   </button>
                 </div>
 
-                <div className="p-3 bg-store-card rounded-2xl border border-purple-200 flex items-center justify-between shadow-sm flex-wrap gap-2">
+                <div className="p-3 bg-store-card rounded-2xl border border-store-line flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <span className="text-sm sm:text-base font-black text-purple-950 tracking-wider font-mono block" dir="ltr">
+                    <span className="text-sm sm:text-base font-semibold text-store-text tracking-wider font-mono tabular-nums block" dir="ltr">
                       {instapayHandle}
                     </span>
                     {resolvedInstapayName && (
-                      <div className="text-[11px] text-purple-800 font-bold mt-0.5">
-                        اسم المستلم: <span className="text-purple-950">{resolvedInstapayName}</span>
+                      <div className="text-xs text-store-muted font-medium mt-0.5">
+                        اسم المستلم: <span className="text-store-text font-semibold">{resolvedInstapayName}</span>
                       </div>
                     )}
                   </div>
@@ -881,39 +887,39 @@ export const CheckoutModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setShowInstapayQr(!showInstapayQr)}
-                      className="flex items-center gap-1 text-[11px] font-bold text-purple-700 hover:text-purple-900 bg-purple-100 hover:bg-purple-200 px-2.5 py-1 rounded-xl transition-colors btn-spring cursor-pointer"
+                      className="flex items-center gap-1 text-xs font-semibold text-store-text hover:text-store-primary bg-store-card-subtle hover:bg-store-line/50 px-2.5 py-1 rounded-xl border border-store-line transition-colors btn-spring cursor-pointer"
                     >
-                      <QrCode className="w-3.5 h-3.5" />
+                      <QrCode className="w-3.5 h-3.5" strokeWidth={1.75} />
                       <span>{showInstapayQr ? 'إخفاء QR' : 'كود QR'}</span>
                     </button>
-                    <span className="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-lg font-bold">
-                      حساب رسمي معتمد
+                    <span className="text-xs bg-purple-600/15 text-purple-600 px-2 py-0.5 rounded-lg font-semibold">
+                      حساب معتمد
                     </span>
                   </div>
                 </div>
 
                 {showInstapayQr && (
-                  <div className="p-3 bg-store-card rounded-2xl border border-purple-200 text-center space-y-2 animate-in fade-in">
+                  <div className="p-3 bg-store-card rounded-2xl border border-store-line text-center space-y-2 animate-in fade-in">
                     <img
                       src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(instapayHandle)}`}
                       alt="InstaPay QR Code"
-                      className="w-32 h-32 mx-auto rounded-xl border border-purple-200 p-1.5 bg-white shadow-2xs"
+                      className="w-32 h-32 mx-auto rounded-xl border border-store-line p-1.5 bg-white"
                       loading="lazy"
                     />
-                    <p className="text-[10px] text-purple-900 font-bold">
+                    <p className="text-xs text-store-muted font-medium">
                       امسح الكود بكاميرا الموبايل الآخر أو من داخل تطبيق إنستاباي للتحويل الفوري
                     </p>
                   </div>
                 )}
 
                 {/* Proof of Payment Upload & Verification */}
-                <div className="pt-2 border-t border-purple-200/80 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="font-black text-store-text flex items-center gap-1.5 text-xs">
-                      <ShieldCheck className="w-4 h-4 text-paid flex-shrink-0" />
+                <div className="pt-2 border-t border-store-line space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="font-semibold text-store-text flex items-center gap-1.5 text-xs">
+                      <ShieldCheck className="w-4 h-4 text-store-secondary flex-shrink-0" strokeWidth={1.75} />
                       <span>توثيق وتأكيد التحويل (موصى به لتجهيز أسرع):</span>
                     </label>
-                    <span className="text-[10px] text-store-muted font-medium">يظهر مباشرة للوحة المحل والكاشير</span>
+                    <span className="text-xs text-store-muted font-medium">يظهر مباشرة للوحة المحل والكاشير</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -922,33 +928,33 @@ export const CheckoutModal: React.FC<Props> = ({
                       placeholder="رقم الهاتف أو عنوان IPA المحوّل منه"
                       value={senderPhone}
                       onChange={e => setSenderPhone(e.target.value)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-purple-600 focus:outline-none"
+                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-purple-500 focus:outline-none"
                     />
                     <input
                       type="text"
                       placeholder="الرقم المرجعي للتحويل (اختياري)"
                       value={paymentRef}
                       onChange={e => setPaymentRef(e.target.value)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-purple-600 focus:outline-none"
+                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-purple-500 focus:outline-none"
                     />
                   </div>
 
                   {/* Receipt Image Upload */}
                   <div>
                     {receiptImage ? (
-                      <div className="p-3 bg-store-card rounded-2xl border-2 border-store-primary/40 flex items-center justify-between gap-3 shadow-sm">
+                      <div className="p-3 bg-store-card rounded-2xl border-2 border-store-primary/40 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <img
                             src={receiptImage}
                             alt="إيصال التحويل"
-                            className="w-12 h-12 object-cover rounded-xl border border-store-line flex-shrink-0 shadow-sm"
+                            className="w-12 h-12 object-cover rounded-xl border border-store-line flex-shrink-0"
                           />
                           <div className="min-w-0">
-                            <span className="text-xs font-black text-store-primary flex items-center gap-1">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-store-primary flex-shrink-0" />
-                              تم إرفاق إيصال التحويل بنجاح!
+                            <span className="text-xs font-semibold text-store-primary flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-store-primary flex-shrink-0" strokeWidth={1.75} />
+                              تم إرفاق إيصال التحويل بنجاح
                             </span>
-                            <span className="text-[10px] text-store-muted truncate block">
+                            <span className="text-xs text-store-muted truncate block">
                               سيظهر الإيصال مباشرة لصاحب المحل والكاشير للتأكيد الفوري
                             </span>
                           </div>
@@ -956,25 +962,25 @@ export const CheckoutModal: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => setReceiptImage(null)}
-                          className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 hover:text-rose-700 btn-spring flex-shrink-0"
+                          className="p-2 rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-500 btn-spring flex-shrink-0 cursor-pointer"
                           title="حذف وإعادة الرفع"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" strokeWidth={1.75} />
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-purple-300 hover:border-purple-600 rounded-2xl bg-store-card/90 hover:bg-store-card cursor-pointer transition-colors group">
+                      <label className="flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-purple-500/35 hover:border-purple-500 rounded-2xl bg-store-card hover:bg-store-card-subtle cursor-pointer transition-colors group">
                         <input
                           type="file"
                           accept="image/*"
                           onChange={handleReceiptUpload}
                           className="hidden"
                         />
-                        <div className="flex items-center gap-2 text-purple-900 font-bold text-xs">
-                          <Upload className="w-4 h-4 text-purple-600 flex-shrink-0 group-hover:scale-110 transition-transform" />
+                        <div className="flex items-center gap-2 text-store-text font-semibold text-xs">
+                          <Upload className="w-4 h-4 text-purple-500 flex-shrink-0 group-hover:scale-110 transition-transform" strokeWidth={1.75} />
                           <span>انقر لإرفاق لقطة شاشة التحويل أو إيصال السداد</span>
                         </div>
-                        <span className="text-[10px] text-store-muted mt-0.5">
+                        <span className="text-xs text-store-muted mt-0.5">
                           يقبل لقطات الشاشة والصور من المعرض أو الكاميرا (PNG, JPG)
                         </span>
                       </label>
@@ -986,24 +992,24 @@ export const CheckoutModal: React.FC<Props> = ({
 
             {/* Vodafone Cash & Wallets Details & Verification Box */}
             {paymentMethod === 'vodafone_cash' && (
-              <div className="p-4 bg-rose-50/70 rounded-3xl border border-rose-200/90 space-y-3 text-xs animate-in fade-in">
-                <div className="flex items-center justify-between">
+              <div className="p-4 bg-store-card-subtle rounded-3xl border border-rose-500/35 space-y-3 text-xs animate-in fade-in">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center font-black text-xs shadow-sm">
+                    <div className="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center font-semibold text-xs">
                       VF
                     </div>
                     <div>
-                      <span className="font-black text-rose-950 block">رقم محفظة فودافون كاش للمتجر:</span>
-                      <span className="text-[10px] text-rose-700 font-medium">يقبل التحويل من كافة المحافظ الذكية</span>
+                      <span className="font-semibold text-store-text block">رقم محفظة فودافون كاش للمتجر:</span>
+                      <span className="text-xs text-store-muted font-medium">يقبل التحويل من كافة المحافظ الذكية</span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopyText(vodafoneNumber, 'vodafone')}
-                    className="flex items-center gap-1 text-[11px] font-black bg-store-card hover:bg-rose-100 text-rose-800 px-3 py-1.5 rounded-xl border border-rose-200 shadow-sm btn-spring"
+                    className="flex items-center gap-1 text-xs font-semibold bg-store-card hover:bg-rose-500/15 text-store-text px-3 py-1.5 rounded-xl border border-store-line btn-spring cursor-pointer"
                   >
-                    {copiedType === 'vodafone' ? <Check className="w-3.5 h-3.5 text-paid" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedType === 'vodafone' ? 'تم النسخ!' : 'نسخ الرقم'}</span>
+                    {copiedType === 'vodafone' ? <Check className="w-3.5 h-3.5 text-store-secondary" strokeWidth={1.75} /> : <Copy className="w-3.5 h-3.5 text-rose-500" strokeWidth={1.75} />}
+                    <span>{copiedType === 'vodafone' ? 'تم النسخ' : 'نسخ الرقم'}</span>
                   </button>
                 </div>
 
@@ -1017,10 +1023,10 @@ export const CheckoutModal: React.FC<Props> = ({
                           key={w.id}
                           type="button"
                           onClick={() => setSelectedWalletId(w.id)}
-                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all btn-spring ${
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors btn-spring cursor-pointer ${
                             isSel
-                              ? 'bg-rose-600 text-white shadow-sm'
-                              : 'bg-white/80 text-rose-900 hover:bg-rose-100 border border-rose-200'
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-store-card text-store-text hover:bg-store-line/40 border border-store-line'
                           }`}
                         >
                           {w.name}
@@ -1030,14 +1036,14 @@ export const CheckoutModal: React.FC<Props> = ({
                   </div>
                 )}
 
-                <div className="p-3 bg-store-card rounded-2xl border border-rose-200 flex items-center justify-between shadow-sm flex-wrap gap-2">
+                <div className="p-3 bg-store-card rounded-2xl border border-store-line flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <span className="text-sm sm:text-base font-black text-rose-950 tracking-wider font-mono block" dir="ltr">
+                    <span className="text-sm sm:text-base font-semibold text-store-text tracking-wider font-mono tabular-nums block" dir="ltr">
                       {vodafoneNumber}
                     </span>
                     {resolvedVodafoneName && (
-                      <div className="text-[11px] text-rose-800 font-bold mt-0.5">
-                        اسم المستلم: <span className="text-rose-950">{resolvedVodafoneName}</span>
+                      <div className="text-xs text-store-muted font-medium mt-0.5">
+                        اسم المستلم: <span className="text-store-text font-semibold">{resolvedVodafoneName}</span>
                       </div>
                     )}
                   </div>
@@ -1045,47 +1051,47 @@ export const CheckoutModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setShowWalletQr(!showWalletQr)}
-                      className="flex items-center gap-1 text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-100 hover:bg-rose-200 px-2.5 py-1 rounded-xl transition-colors btn-spring cursor-pointer"
+                      className="flex items-center gap-1 text-xs font-semibold text-store-text hover:text-store-primary bg-store-card-subtle hover:bg-store-line/50 px-2.5 py-1 rounded-xl border border-store-line transition-colors btn-spring cursor-pointer"
                     >
-                      <QrCode className="w-3.5 h-3.5" />
+                      <QrCode className="w-3.5 h-3.5" strokeWidth={1.75} />
                       <span>{showWalletQr ? 'إخفاء QR' : 'كود QR'}</span>
                     </button>
                     {activeWallet?.provider === 'vodafone_cash' && (
                       <button
                         type="button"
                         onClick={() => handleCopyText(ussdCode, 'ussd')}
-                        className="text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 btn-spring cursor-pointer"
+                        className="text-xs bg-rose-500/15 hover:bg-rose-500/25 text-store-text px-2.5 py-1 rounded-xl font-semibold flex items-center gap-1 btn-spring cursor-pointer"
                         title="كود التحويل السريع لعملاء فودافون كاش"
                       >
-                        <Smartphone className="w-3.5 h-3.5 text-rose-700" />
-                        <span>{copiedType === 'ussd' ? 'تم نسخ الكود!' : 'كود التحويل المباشر'}</span>
+                        <Smartphone className="w-3.5 h-3.5 text-rose-500" strokeWidth={1.75} />
+                        <span>{copiedType === 'ussd' ? 'تم نسخ الكود' : 'كود التحويل المباشر'}</span>
                       </button>
                     )}
                   </div>
                 </div>
 
                 {showWalletQr && (
-                  <div className="p-3 bg-store-card rounded-2xl border border-rose-200 text-center space-y-2 animate-in fade-in">
+                  <div className="p-3 bg-store-card rounded-2xl border border-store-line text-center space-y-2 animate-in fade-in">
                     <img
                       src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(vodafoneNumber)}`}
                       alt="Wallet QR Code"
-                      className="w-32 h-32 mx-auto rounded-xl border border-rose-200 p-1.5 bg-white shadow-2xs"
+                      className="w-32 h-32 mx-auto rounded-xl border border-store-line p-1.5 bg-white"
                       loading="lazy"
                     />
-                    <p className="text-[10px] text-rose-900 font-bold">
+                    <p className="text-xs text-store-muted font-medium">
                       امسح الكود من تطبيق محفظتك الإلكترونية للتحويل الفوري
                     </p>
                   </div>
                 )}
 
                 {/* Proof of Payment Upload & Verification */}
-                <div className="pt-2 border-t border-rose-200/80 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="font-black text-store-text flex items-center gap-1.5 text-xs">
-                      <ShieldCheck className="w-4 h-4 text-paid flex-shrink-0" />
+                <div className="pt-2 border-t border-store-line space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="font-semibold text-store-text flex items-center gap-1.5 text-xs">
+                      <ShieldCheck className="w-4 h-4 text-store-secondary flex-shrink-0" strokeWidth={1.75} />
                       <span>توثيق وتأكيد التحويل (موصى به لتجهيز أسرع):</span>
                     </label>
-                    <span className="text-[10px] text-store-muted font-medium">يظهر مباشرة للوحة المحل والكاشير</span>
+                    <span className="text-xs text-store-muted font-medium">يظهر مباشرة للوحة المحل والكاشير</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1094,33 +1100,33 @@ export const CheckoutModal: React.FC<Props> = ({
                       placeholder="رقم المحفظة التي قمت بالتحويل منها"
                       value={senderPhone}
                       onChange={e => setSenderPhone(e.target.value)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-rose-600 focus:outline-none"
+                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-rose-500 focus:outline-none"
                     />
                     <input
                       type="text"
                       placeholder="كود رسالة تأكيد فودافون كاش (اختياري)"
                       value={paymentRef}
                       onChange={e => setPaymentRef(e.target.value)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-rose-600 focus:outline-none"
+                      className="w-full text-xs p-2.5 rounded-xl border border-store-line bg-store-card text-store-text font-medium focus:ring-2 focus:ring-rose-500 focus:outline-none"
                     />
                   </div>
 
                   {/* Receipt Image Upload */}
                   <div>
                     {receiptImage ? (
-                      <div className="p-3 bg-store-card rounded-2xl border-2 border-store-primary/40 flex items-center justify-between gap-3 shadow-sm">
+                      <div className="p-3 bg-store-card rounded-2xl border-2 border-store-primary/40 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <img
                             src={receiptImage}
                             alt="إيصال التحويل"
-                            className="w-12 h-12 object-cover rounded-xl border border-store-line flex-shrink-0 shadow-sm"
+                            className="w-12 h-12 object-cover rounded-xl border border-store-line flex-shrink-0"
                           />
                           <div className="min-w-0">
-                            <span className="text-xs font-black text-store-primary flex items-center gap-1">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-store-primary flex-shrink-0" />
-                              تم إرفاق إيصال التحويل بنجاح!
+                            <span className="text-xs font-semibold text-store-primary flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-store-primary flex-shrink-0" strokeWidth={1.75} />
+                              تم إرفاق إيصال التحويل بنجاح
                             </span>
-                            <span className="text-[10px] text-store-muted truncate block">
+                            <span className="text-xs text-store-muted truncate block">
                               سيظهر الإيصال مباشرة لصاحب المحل والكاشير للتأكيد الفوري
                             </span>
                           </div>
@@ -1128,25 +1134,25 @@ export const CheckoutModal: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => setReceiptImage(null)}
-                          className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 hover:text-rose-700 btn-spring flex-shrink-0"
+                          className="p-2 rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-500 btn-spring flex-shrink-0 cursor-pointer"
                           title="حذف وإعادة الرفع"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" strokeWidth={1.75} />
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-rose-300 hover:border-rose-600 rounded-2xl bg-store-card/90 hover:bg-store-card cursor-pointer transition-colors group">
+                      <label className="flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-rose-500/35 hover:border-rose-500 rounded-2xl bg-store-card hover:bg-store-card-subtle cursor-pointer transition-colors group">
                         <input
                           type="file"
                           accept="image/*"
                           onChange={handleReceiptUpload}
                           className="hidden"
                         />
-                        <div className="flex items-center gap-2 text-rose-900 font-bold text-xs">
-                          <Upload className="w-4 h-4 text-rose-600 flex-shrink-0 group-hover:scale-110 transition-transform" />
+                        <div className="flex items-center gap-2 text-store-text font-semibold text-xs">
+                          <Upload className="w-4 h-4 text-rose-500 flex-shrink-0 group-hover:scale-110 transition-transform" strokeWidth={1.75} />
                           <span>انقر لإرفاق لقطة شاشة التحويل أو إيصال السداد</span>
                         </div>
-                        <span className="text-[10px] text-store-muted mt-0.5">
+                        <span className="text-xs text-store-muted mt-0.5">
                           يقبل لقطات الشاشة والصور من المعرض أو الكاميرا (PNG, JPG)
                         </span>
                       </label>
@@ -1169,36 +1175,34 @@ export const CheckoutModal: React.FC<Props> = ({
                 <span className="font-bold text-store-text">{(deliveryFee / 100).toFixed(2)} ج.م</span>
               </div>
             )}
-            <div className="flex justify-between text-sm font-black text-store-primary pt-1.5 border-t border-store-line">
-              <span>إجمالي الأوردر المطلوب:</span>
-              <span className="text-base">{(grandTotal / 100).toFixed(2)} ج.م</span>
+            <div className="flex justify-between text-sm font-semibold text-store-primary pt-2 border-t border-store-line">
+              <span>إجمالي الطلب:</span>
+              <span className="text-base tabular-nums">{(grandTotal / 100).toFixed(2)} ج.م</span>
             </div>
           </div>
 
-          {/* Inline Error Alert right above Submit Button so it's ALWAYS visible without scrolling */}
           {errorMessage && (
-            <div className="p-3 text-xs font-bold text-rose-800 bg-rose-50 rounded-2xl border border-rose-200 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <div className="p-3 caption-3 text-rose-800 bg-rose-50 rounded-xl border border-rose-200 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" strokeWidth={1.75} />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* Submit Button */}
           <div className="pt-2 bottom-safe">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 bg-store-primary hover:opacity-90 disabled:bg-slate-300 !text-white py-3.5 rounded-2xl font-black text-sm shadow-lg shadow-store-primary/20 transition-all btn-spring cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-store-primary hover:bg-store-primary-hover disabled:opacity-50 text-store-primary-contrast py-3.5 rounded-xl button-md btn-spring cursor-pointer"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin !text-white" />
-                  <span className="!text-white">ثواني.. بنبعت الأوردر للمحل...</span>
+                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
+                  <span>جاري إرسال الطلب للمحل...</span>
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="w-4 h-4 !text-white" />
-                  <span className="!text-white">تأكيد وإرسال الأوردر الآن</span>
+                  <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
+                  <span>تأكيد وإرسال الطلب الآن</span>
                 </>
               )}
             </button>

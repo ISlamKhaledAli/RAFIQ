@@ -494,103 +494,103 @@ export const ProductsManagerPanel: React.FC<Props> = ({
   };
 
   return (
-    <div className="space-y-4 pb-24" dir="rtl">
+    <div className="space-y-4 pb-28 lg:pb-6" dir="rtl">
       {/* 1. Header Banner & Live Status KPIs */}
-      <div className="bg-white rounded-3xl border border-[#DCE1DC] p-5 shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl border border-[#DCE1DC] p-3.5 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="w-8 h-8 rounded-xl bg-[#E6F2ED] text-[#004D3F] flex items-center justify-center font-bold">
-                <Package className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-[#E6F2ED] text-[#004D3F] flex items-center justify-center font-semibold">
+                <Package className="w-4 h-4" strokeWidth={1.75} />
               </div>
-              <h3 className="text-base sm:text-lg font-black text-[#0F172A]">
+              <h3 className="title-3 font-semibold text-[#0F172A]">
                 مركز التحكم في كتالوج المتجر الإلكتروني
               </h3>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F2ED] text-[#004D3F] border border-[#004D3F]/15 text-xs font-bold">
-                <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>يؤثر على المتجر فقط — الكاشير والمخزن بالمحل لا يتأثران</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6F2ED] text-[#004D3F] border border-[#004D3F]/15 text-xs font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.75} />
+                <span>يؤثر على المتجر فقط بينما يظل الكاشير والمخزن كما هما</span>
               </span>
             </div>
             <p className="text-xs text-[#52605D] leading-relaxed">
-              تحكم بدقة فيما يراه زبائن المتجر أونلاين: أظهر أو أخفِ الأقسام والمنتجات، وصِغ أوصافاً تسويقية مميزة لكل منتج بنقرة واحدة كمنصات التجارة العالمية.
+              تحكم بدقة فيما يراه زبائن المتجر أونلاين: أظهر أو أخفِ الأقسام والمنتجات، وصِغ أوصافاً تسويقية مميزة لكل منتج بنقرة واحدة.
             </p>
           </div>
 
           {/* Quick Publish Wizard Button */}
-          <div className="flex items-center gap-2.5 flex-shrink-0">
+          <div className="flex items-center gap-2.5 flex-shrink-0 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setIsSmartPublishOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#004D3F] to-[#00372D] hover:from-[#00372D] hover:to-[#002820] text-white text-xs font-black shadow-md hover:shadow-lg transition-all cursor-pointer"
+              className="min-h-[44px] sm:min-h-[42px] w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#004D3F] hover:bg-[#00372D] text-white text-xs font-semibold transition-colors duration-200 ease-rafiq cursor-pointer"
             >
-              <Zap className="w-4 h-4 text-amber-300 fill-amber-300" />
+              <Zap className="w-4 h-4 text-amber-300 fill-amber-300" strokeWidth={1.75} />
               <span>معالج النشر السريع</span>
             </button>
           </div>
         </div>
 
         {/* 4 KPI Metrics Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[#DCE1DC]/60">
-          <div className="bg-[#EAF5EE] border border-[#006D41]/20 rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-bold text-[#006D41] flex items-center gap-1">
-                <Eye className="w-3.5 h-3.5" />
-                <span>معروض للعملاء</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-2 border-t border-[#DCE1DC]/60">
+          <div className="bg-[#EAF5EE] border border-[#006D41]/20 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#006D41] flex items-center gap-1">
+                <Eye className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.75} />
+                <span className="truncate">معروض للعملاء</span>
               </div>
-              <div className="text-xl font-black text-[#00372D] font-mono mt-1">
+              <div className="text-xl font-semibold text-[#00372D] font-mono tabular-nums mt-1">
                 {globalStats.effectiveOnline}
               </div>
             </div>
-            <div className="text-[10px] font-mono font-bold text-[#006D41] bg-white/70 px-2 py-0.5 rounded-lg border border-[#006D41]/20">
+            <div className="text-xs font-mono font-semibold tabular-nums text-[#006D41] bg-white/80 px-2 py-0.5 rounded-lg border border-[#006D41]/20 flex-shrink-0">
               {globalStats.totalProducts > 0 ? Math.round((globalStats.effectiveOnline / globalStats.totalProducts) * 100) : 0}%
             </div>
           </div>
 
-          <div className="bg-[#FDF2F2] border border-[#B23A2E]/20 rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-bold text-[#B23A2E] flex items-center gap-1">
-                <EyeOff className="w-3.5 h-3.5" />
-                <span>مخفي عن المتجر</span>
+          <div className="bg-[#FDF2F2] border border-[#B23A2E]/20 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#B23A2E] flex items-center gap-1">
+                <EyeOff className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.75} />
+                <span className="truncate">مخفي عن المتجر</span>
               </div>
-              <div className="text-xl font-black text-[#B23A2E] font-mono mt-1">
+              <div className="text-xl font-semibold text-[#B23A2E] font-mono tabular-nums mt-1">
                 {globalStats.effectiveHidden}
               </div>
             </div>
-            <div className="text-[10px] font-mono font-bold text-[#B23A2E] bg-white/70 px-2 py-0.5 rounded-lg border border-[#B23A2E]/20">
+            <div className="text-xs font-mono font-semibold tabular-nums text-[#B23A2E] bg-white/80 px-2 py-0.5 rounded-lg border border-[#B23A2E]/20 flex-shrink-0">
               {globalStats.totalProducts > 0 ? Math.round((globalStats.effectiveHidden / globalStats.totalProducts) * 100) : 0}%
             </div>
           </div>
 
-          <div className="bg-[#F8FAFC] border border-[#DCE1DC] rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-bold text-[#52605D] flex items-center gap-1">
-                <Layers className="w-3.5 h-3.5 text-[#004D3F]" />
-                <span>الأقسام الظاهرة</span>
+          <div className="bg-[#F8FAFC] border border-[#DCE1DC] rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 min-w-0">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#52605D] flex items-center gap-1">
+                <Layers className="w-3.5 h-3.5 text-[#004D3F] flex-shrink-0" strokeWidth={1.75} />
+                <span className="truncate">الأقسام الظاهرة</span>
               </div>
-              <div className="text-xl font-black text-[#0F172A] font-mono mt-1" dir="ltr">
+              <div className="text-xl font-semibold text-[#0F172A] font-mono tabular-nums mt-1" dir="ltr">
                 {globalStats.visibleCategoriesCount} / {globalStats.totalCategories}
               </div>
             </div>
-            <div className="text-[10px] font-mono font-bold text-[#52605D] bg-white px-2 py-0.5 rounded-lg border border-[#DCE1DC]">
+            <div className="text-xs font-mono font-semibold text-[#52605D] bg-white px-2 py-0.5 rounded-lg border border-[#DCE1DC] flex-shrink-0">
               قسم
             </div>
           </div>
 
-          <div className="bg-[#F8FAFC] border border-[#DCE1DC] rounded-2xl p-3.5 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="font-bold text-[#52605D] flex items-center gap-1">
-                <Camera className="w-3.5 h-3.5 text-[#004D3F]" />
+          <div className="bg-[#F8FAFC] border border-[#DCE1DC] rounded-2xl p-3 sm:p-3.5 space-y-1.5 min-w-0">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#52605D] flex items-center gap-1">
+                <Camera className="w-3.5 h-3.5 text-[#004D3F]" strokeWidth={1.75} />
                 <span>تغطية الصور</span>
               </span>
-              <span className="font-black font-mono text-[#004D3F]">{globalStats.coveragePct}%</span>
+              <span className="font-semibold font-mono tabular-nums text-[#004D3F]">{globalStats.coveragePct}%</span>
             </div>
             <div className="w-full h-2 rounded-full bg-[#DCE1DC] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#006D41] transition-all duration-300"
+                className="h-full rounded-full bg-[#006D41] transition-all duration-300 ease-rafiq"
                 style={{ width: `${globalStats.coveragePct}%` }}
               />
             </div>
-            <div className="text-[10px] text-[#52605D] font-medium font-mono text-left">
+            <div className="text-xs text-[#52605D] font-medium font-mono tabular-nums text-left">
               {globalStats.withImages} من {globalStats.totalProducts} صنف
             </div>
           </div>
@@ -621,18 +621,18 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                 type="button"
                 disabled={isUndoing}
                 onClick={() => void triggerUndo()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#004D3F] hover:bg-[#00372D] text-white text-[11px] font-black transition-colors cursor-pointer disabled:opacity-60"
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#004D3F] hover:bg-[#00372D] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
               >
-                {isUndoing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Undo2 className="w-3.5 h-3.5" />}
+                {isUndoing ? <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.75} /> : <Undo2 className="w-3.5 h-3.5" strokeWidth={1.75} />}
                 <span>تراجع</span>
               </button>
             )}
             <button
               type="button"
               onClick={onDismissFeedback}
-              className="p-1 rounded-lg opacity-70 hover:opacity-100 cursor-pointer"
+              className="p-1.5 rounded-lg opacity-70 hover:opacity-100 cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -642,13 +642,13 @@ export const ProductsManagerPanel: React.FC<Props> = ({
       <div className={`grid grid-cols-1 ${isCategoryRailOpen ? 'lg:grid-cols-[280px_minmax(0,1fr)]' : 'lg:grid-cols-1'} gap-4 items-start`}>
         {/* Right Rail: Categories */}
         {isCategoryRailOpen && (
-          <aside className="bg-white rounded-3xl border border-[#DCE1DC] shadow-sm overflow-hidden lg:sticky lg:top-4">
+          <aside className="bg-white rounded-3xl border border-[#DCE1DC] overflow-hidden lg:sticky lg:top-4">
             <div className="p-4 border-b border-[#DCE1DC] bg-[#F8FAFC] space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#004D3F]" />
-                  <h4 className="text-xs font-black text-[#0F172A]">أقسام المتجر</h4>
-                  <span className="px-2 py-0.5 rounded-full bg-[#E6F2ED] text-[#004D3F] text-[10px] font-mono font-black">
+                  <Layers className="w-4 h-4 text-[#004D3F]" strokeWidth={1.75} />
+                  <h4 className="text-xs font-semibold text-[#0F172A]">أقسام المتجر</h4>
+                  <span className="px-2 py-0.5 rounded-full bg-[#E6F2ED] text-[#004D3F] text-xs font-mono font-semibold tabular-nums">
                     {realCategories.length}
                   </span>
                 </div>
@@ -660,7 +660,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                         type="button"
                         disabled={isBulkUpdating || globalStats.hiddenCategoriesCount === 0}
                         onClick={() => requestAllCategoriesToggle(true)}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold text-[#006D41] hover:bg-[#EAF5EE] disabled:opacity-40 transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded-lg text-xs font-semibold text-[#006D41] hover:bg-[#EAF5EE] disabled:opacity-40 transition-colors cursor-pointer"
                       >
                         إظهار الكل
                       </button>
@@ -669,7 +669,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                         type="button"
                         disabled={isBulkUpdating || globalStats.visibleCategoriesCount === 0}
                         onClick={() => requestAllCategoriesToggle(false)}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold text-[#B23A2E] hover:bg-[#FDF2F2] disabled:opacity-40 transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded-lg text-xs font-semibold text-[#B23A2E] hover:bg-[#FDF2F2] disabled:opacity-40 transition-colors cursor-pointer"
                       >
                         إخفاء الكل
                       </button>
@@ -679,10 +679,10 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => toggleCategoryRail(false)}
-                    className="p-1 rounded-lg text-[#52605D] hover:text-[#0F172A] hover:bg-[#EBECEF] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-[#52605D] hover:text-[#0F172A] hover:bg-[#EBECEF] transition-colors cursor-pointer"
                     title="طي شريط الأقسام لتوسيع الجدول"
                   >
-                    <PanelRightClose className="w-3.5 h-3.5" />
+                    <PanelRightClose className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </button>
                 </div>
               </div>
@@ -701,7 +701,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
             )}
           </div>
 
-          <div className="p-2 space-y-1 max-h-[560px] overflow-y-auto">
+          <div className="p-2 space-y-1 max-h-[280px] lg:max-h-[560px] overflow-y-auto">
             {/* Master 'All' item */}
             <button
               type="button"
@@ -851,13 +851,13 @@ export const ProductsManagerPanel: React.FC<Props> = ({
               </div>
 
               {/* Controls Group */}
-              <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
+              <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto flex-wrap">
                 {/* Clean Custom Sort Dropdown */}
                 <div className="relative" ref={sortDropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsSortOpen(prev => !prev)}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#F8FAFC] hover:bg-[#F1F5F4] border border-[#DCE1DC] text-xs font-bold text-[#0F172A] transition-colors cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#F8FAFC] hover:bg-[#F1F5F4] border border-[#DCE1DC] text-xs font-bold text-[#0F172A] transition-colors cursor-pointer"
                   >
                     <ArrowUpDown className="w-3.5 h-3.5 text-[#004D3F]" />
                     <span>{SORT_LABELS[sortOption]}</span>
@@ -892,7 +892,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => toggleCategoryRail(!isCategoryRailOpen)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold transition-all cursor-pointer ${
                     isCategoryRailOpen
                       ? 'bg-[#F8FAFC] hover:bg-[#EBECEF] border-[#DCE1DC] text-[#52605D]'
                       : 'bg-[#E6F2ED] hover:bg-[#004D3F] border-[#004D3F]/30 text-[#004D3F] hover:text-white shadow-xs'
@@ -951,7 +951,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                     key={chip.id}
                     type="button"
                     onClick={() => setFilter(chip.id)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex-shrink-0 cursor-pointer ${
+                    className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex-shrink-0 cursor-pointer ${
                       active
                         ? 'bg-[#004D3F] text-white shadow-xs'
                         : 'bg-[#F8FAFC] hover:bg-[#E6F2ED]/60 text-[#0F172A] border border-[#DCE1DC]'
@@ -1043,7 +1043,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                   return (
                     <div
                       key={prod.id}
-                      className={`bg-white rounded-3xl border shadow-xs hover:border-[#004D3F]/40 transition-colors flex flex-col justify-between overflow-hidden group ${
+                      className={`bg-white rounded-3xl border hover:border-[#004D3F]/40 transition-colors flex flex-col justify-between overflow-hidden group ${
                         isSelected
                           ? 'border-[#004D3F] ring-2 ring-[#004D3F]/20'
                           : !effOnline
@@ -1052,17 +1052,17 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                       }`}
                     >
                       {/* Image Hero Area */}
-                      <div className="relative h-44 bg-gradient-to-b from-[#F8FAFC] to-[#EEF2F0] overflow-hidden flex items-center justify-center border-b border-[#DCE1DC]">
+                      <div className="relative h-44 bg-[#F8FAFC] overflow-hidden flex items-center justify-center border-b border-[#DCE1DC]">
                         {imgs.length > 0 ? (
                           <img
                             src={imgs[0]}
                             alt={prod.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-rafiq"
                           />
                         ) : (
                           <div className="flex flex-col items-center justify-center text-[#52605D]">
-                            <Package className="w-10 h-10 stroke-[1.5] text-[#52605D]/30 mb-1" />
-                            <span className="text-xs font-bold text-[#52605D]/60">لا توجد صور</span>
+                            <Package className="w-10 h-10 text-[#52605D]/35 mb-1" strokeWidth={1.5} />
+                            <span className="text-xs font-semibold text-[#52605D]/70">لا توجد صور</span>
                           </div>
                         )}
 
@@ -1074,13 +1074,13 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                             role="checkbox"
                             aria-checked={isSelected}
                             onClick={e => toggleSelectItem(prod.id, idx, e.shiftKey)}
-                            className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                            className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                               isSelected
                                 ? 'bg-[#004D3F] border-[#004D3F] text-white'
                                 : 'bg-white border-[#B5C0B7] hover:border-[#004D3F]'
                             }`}
                           >
-                            {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            {isSelected && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
                           </button>
 
                           {/* Featured Star & Stock */}
@@ -1088,16 +1088,16 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                             <button
                               type="button"
                               onClick={() => onToggleFeatured(prod.id)}
-                              className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
+                              className={`min-w-[32px] min-h-[32px] p-1.5 rounded-xl transition-colors cursor-pointer flex items-center justify-center ${
                                 prod.is_featured === 1
-                                  ? 'bg-amber-400 text-white shadow-xs'
+                                  ? 'bg-amber-400 text-white'
                                   : 'bg-white border border-[#DCE1DC] text-[#52605D] hover:text-amber-600'
                               }`}
                               title={prod.is_featured === 1 ? 'صنف مميز' : 'تمييز كعرض'}
                             >
-                              <Star className={`w-3.5 h-3.5 ${prod.is_featured === 1 ? 'fill-white' : ''}`} />
+                              <Star className={`w-3.5 h-3.5 ${prod.is_featured === 1 ? 'fill-white' : ''}`} strokeWidth={1.75} />
                             </button>
-                            <span className="px-2 py-0.5 rounded-lg bg-black/75 text-white text-[10px] font-mono font-bold">
+                            <span className="px-2 py-0.5 rounded-lg bg-slate-900/80 text-white text-xs font-mono font-semibold tabular-nums">
                               {stockUnits} {formatUnitArabic(prod.unit_name)}
                             </span>
                           </div>
@@ -1107,10 +1107,10 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => setPhotosModalProduct(prod)}
-                          className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#DCE1DC] text-[#0F172A] text-[11px] font-bold shadow-2xs transition-colors cursor-pointer"
+                          className="absolute bottom-2.5 left-2.5 min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#DCE1DC] text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer"
                         >
-                          <Camera className="w-3.5 h-3.5 text-[#004D3F]" />
-                          <span>{imgs.length > 0 ? `${imgs.length}/3 صور` : '+ إضافة صورة'}</span>
+                          <Camera className="w-3.5 h-3.5 text-[#004D3F]" strokeWidth={1.75} />
+                          <span className="tabular-nums">{imgs.length > 0 ? `${imgs.length}/3 صور` : 'إضافة صورة'}</span>
                         </button>
                       </div>
 
@@ -1118,11 +1118,11 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                       <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                         <div className="space-y-1.5">
                           {catName && (
-                            <span className="inline-block px-2 py-0.5 rounded-md bg-[#F1F5F4] text-[#52605D] text-[10px] font-bold">
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-[#F1F5F4] text-[#52605D] text-xs font-semibold">
                               {catName}
                             </span>
                           )}
-                          <h4 className="text-sm font-black text-[#0F172A] line-clamp-2 leading-snug">
+                          <h4 className="text-sm font-semibold text-[#0F172A] line-clamp-2 leading-snug">
                             {prod.name}
                           </h4>
 
@@ -1138,9 +1138,9 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                             <button
                               type="button"
                               onClick={() => setSingleDescProduct(prod)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED] text-[#004D3F] border border-[#DCE1DC] hover:border-[#004D3F]/30 text-xs font-bold transition-all cursor-pointer"
+                              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED] text-[#004D3F] border border-[#DCE1DC] hover:border-[#004D3F]/30 text-xs font-semibold transition-colors cursor-pointer"
                             >
-                              <FileText className="w-3.5 h-3.5 text-[#004D3F]" />
+                              <FileText className="w-3.5 h-3.5 text-[#004D3F]" strokeWidth={1.75} />
                               <span>كتابة وصف</span>
                             </button>
                           )}
@@ -1149,18 +1149,18 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                         {/* Card Footer */}
                         <div className="pt-3 border-t border-[#DCE1DC] flex items-center justify-between gap-2">
                           <div>
-                            <div className="text-base font-black text-[#004D3F] font-mono">
+                            <div className="text-base font-semibold text-[#004D3F] font-mono tabular-nums">
                               {(prod.price_piasters / 100).toFixed(2)} ج.م
                             </div>
                             {prod.compare_price && prod.compare_price > prod.price_piasters && (
-                              <div className="text-[10px] text-[#52605D] line-through font-mono">
+                              <div className="text-xs text-[#52605D] line-through font-mono tabular-nums">
                                 {(prod.compare_price / 100).toFixed(2)} ج.م
                               </div>
                             )}
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-bold ${effOnline ? 'text-[#006D41]' : 'text-[#52605D]'}`}>
+                            <span className={`text-xs font-semibold ${effOnline ? 'text-[#006D41]' : 'text-[#52605D]'}`}>
                               {effOnline ? 'معروض' : 'مخفي'}
                             </span>
                             <ToggleSwitch
@@ -1182,7 +1182,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setVisibleCount(c => c + 50)}
-                    className="px-6 py-2.5 rounded-2xl bg-white hover:bg-[#E6F2ED] border border-[#DCE1DC] text-xs font-black text-[#004D3F] shadow-sm transition-colors cursor-pointer"
+                    className="min-h-[42px] px-6 py-2.5 rounded-2xl bg-white hover:bg-[#E6F2ED] border border-[#DCE1DC] text-xs font-semibold text-[#004D3F] transition-colors cursor-pointer tabular-nums"
                   >
                     عرض المزيد ({Math.min(50, filteredProducts.length - visibleCount)} صنف متبقي)
                   </button>
@@ -1192,17 +1192,17 @@ export const ProductsManagerPanel: React.FC<Props> = ({
           ) : (
             /* Structured Data Table View (Shopify Polaris & Salla Style) */
             <div className="space-y-4">
-              <div className="bg-white rounded-3xl border border-[#DCE1DC] shadow-sm overflow-hidden">
+              <div className="bg-white rounded-3xl border border-[#DCE1DC] overflow-hidden">
                 <div className="overflow-x-auto">
-                  <div className="w-full lg:min-w-[860px]">
+                  <div className="w-full">
                     {/* Table Header Row (Desktop) */}
-                    <div className="hidden lg:grid grid-cols-[80px_minmax(200px,1.2fr)_minmax(220px,1.3fr)_100px_100px_130px] items-center gap-3 px-4 py-3 bg-[#F8FAFC] border-b border-[#DCE1DC] text-[11px] font-bold text-[#52605D]">
+                    <div className="hidden lg:grid grid-cols-[64px_minmax(130px,1.2fr)_minmax(120px,1fr)_84px_minmax(92px,auto)_minmax(158px,auto)] items-center gap-3 px-3.5 py-3 bg-[#F8FAFC] border-b border-[#DCE1DC] text-xs font-semibold text-[#52605D]">
                       <div className="flex items-center justify-start pr-1">المنتج</div>
                       <div>اسم الصنف والتصنيف</div>
                       <div>وصف المنتج</div>
                       <div className="text-center">المخزون</div>
                       <div className="text-right">السعر</div>
-                      <div className="text-left pl-2">الظهور بالمتجر</div>
+                      <div className="text-left pl-1">الظهور بالمتجر</div>
                     </div>
 
                     {/* Table Body Rows */}
@@ -1219,7 +1219,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                         return (
                           <div
                             key={prod.id}
-                            className={`p-3.5 sm:px-4 sm:py-3.5 transition-colors w-full lg:grid lg:grid-cols-[80px_minmax(200px,1.2fr)_minmax(220px,1.3fr)_100px_100px_130px] lg:items-center gap-3 ${
+                            className={`p-3.5 lg:px-3.5 lg:py-3 transition-colors w-full lg:grid lg:grid-cols-[64px_minmax(130px,1.2fr)_minmax(120px,1fr)_84px_minmax(92px,auto)_minmax(158px,auto)] lg:items-center gap-3 ${
                               isSelected
                                 ? 'bg-[#E6F2ED]/60'
                                 : !effOnline
@@ -1275,19 +1275,19 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                                 {/* Title & Meta */}
                                 <div className="flex-1 min-w-0">
                                   <h4
-                                    className="text-xs sm:text-sm font-black text-[#0F172A] leading-snug line-clamp-2"
+                                    className="text-xs sm:text-sm font-semibold text-[#0F172A] leading-snug line-clamp-2"
                                     title={prod.name}
                                   >
                                     {prod.name}
                                   </h4>
-                                  <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] text-[#52605D]">
+                                  <div className="flex items-center gap-1.5 flex-wrap mt-1 text-xs text-[#52605D]">
                                     {catName && (
-                                      <span className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-[#F1F5F4] text-[#52605D] font-bold">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F1F5F4] text-[#52605D] font-semibold">
                                         {catName}
                                       </span>
                                     )}
                                     {prod.barcode && (
-                                      <span className="font-mono text-[10px] text-[#52605D] bg-[#F8FAFC] border border-[#DCE1DC] px-1 py-0.2 rounded">
+                                      <span className="font-mono text-xs tabular-nums text-[#52605D] bg-[#F8FAFC] border border-[#DCE1DC] px-1.5 py-0.5 rounded">
                                         {prod.barcode}
                                       </span>
                                     )}
@@ -1296,18 +1296,18 @@ export const ProductsManagerPanel: React.FC<Props> = ({
 
                                 {/* Star & Visibility Toggle */}
                                 <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                                  <div className="flex items-center gap-1">
+                                  <div className="flex items-center gap-1.5">
                                     <button
                                       type="button"
                                       onClick={() => onToggleFeatured(prod.id)}
-                                      className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                                      className={`min-w-[34px] min-h-[34px] p-1.5 rounded-lg border transition-colors cursor-pointer flex items-center justify-center ${
                                         prod.is_featured === 1
-                                          ? 'bg-amber-50 border-amber-300 text-amber-600 shadow-2xs'
+                                          ? 'bg-amber-50 border-amber-300 text-amber-600'
                                           : 'bg-white border-[#DCE1DC] text-[#52605D] hover:text-amber-600'
                                       }`}
                                       title={prod.is_featured === 1 ? 'صنف مميز' : 'تمييز كعرض'}
                                     >
-                                      <Star className={`w-3.5 h-3.5 ${prod.is_featured === 1 ? 'fill-amber-500 text-amber-500' : ''}`} />
+                                      <Star className={`w-3.5 h-3.5 ${prod.is_featured === 1 ? 'fill-amber-500 text-amber-500' : ''}`} strokeWidth={1.75} />
                                     </button>
                                     <ToggleSwitch
                                       size="sm"
@@ -1315,7 +1315,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                                       onChange={() => onToggleVisibility(prod.id)}
                                     />
                                   </div>
-                                  <span className={`text-[9px] font-bold ${effOnline ? 'text-[#006D41]' : parentHidden && selfOnline ? 'text-[#B3720E]' : 'text-[#52605D]'}`}>
+                                  <span className={`text-xs font-semibold ${effOnline ? 'text-[#006D41]' : parentHidden && selfOnline ? 'text-[#B3720E]' : 'text-[#52605D]'}`}>
                                     {effOnline ? 'معروض' : parentHidden && selfOnline ? 'القسم مخفي' : 'مخفي'}
                                   </span>
                                 </div>
@@ -1326,23 +1326,23 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                                 {prod.description ? (
                                   <div
                                     onClick={() => setSingleDescProduct(prod)}
-                                    className="group/desc flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED]/50 border border-[#DCE1DC] hover:border-[#004D3F]/30 transition-all cursor-pointer"
+                                    className="group/desc flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED]/50 border border-[#DCE1DC] hover:border-[#004D3F]/30 transition-colors cursor-pointer"
                                     title="انقر لتعديل الوصف"
                                   >
                                     <p className="text-xs text-[#52605D] group-hover/desc:text-[#00372D] line-clamp-1 leading-normal flex-1">
                                       {prod.description}
                                     </p>
-                                    <div className="w-6 h-6 rounded-lg bg-white border border-[#DCE1DC] text-[#52605D] group-hover/desc:text-[#004D3F] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                                      <FileEdit className="w-3 h-3" />
+                                    <div className="w-7 h-7 rounded-lg bg-white border border-[#DCE1DC] text-[#52605D] group-hover/desc:text-[#004D3F] flex items-center justify-center flex-shrink-0">
+                                      <FileEdit className="w-3.5 h-3.5" strokeWidth={1.75} />
                                     </div>
                                   </div>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => setSingleDescProduct(prod)}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED] text-[#004D3F] border border-[#DCE1DC] hover:border-[#004D3F]/40 text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED] text-[#004D3F] border border-[#DCE1DC] hover:border-[#004D3F]/40 text-xs font-semibold transition-colors cursor-pointer"
                                   >
-                                    <FileText className="w-3.5 h-3.5 text-[#004D3F]" />
+                                    <FileText className="w-3.5 h-3.5 text-[#004D3F]" strokeWidth={1.75} />
                                     <span>كتابة وصف</span>
                                   </button>
                                 )}
@@ -1352,7 +1352,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                               <div className="flex items-center justify-between pt-2 border-t border-[#DCE1DC]/60 text-xs">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-xs text-[#52605D]">المخزون:</span>
-                                  <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#0F172A] bg-[#F8FAFC] border border-[#DCE1DC] px-2.5 py-0.5 rounded-xl">
+                                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-[#0F172A] bg-[#F8FAFC] border border-[#DCE1DC] px-2.5 py-0.5 rounded-xl">
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                     <span>{stockUnits} {formatUnitArabic(prod.unit_name)}</span>
                                   </span>
@@ -1360,11 +1360,11 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-xs text-[#52605D]">السعر:</span>
                                   <div className="flex items-baseline gap-1.5">
-                                    <span className="text-sm font-black text-[#004D3F] font-mono">
+                                    <span className="text-sm font-semibold text-[#004D3F] font-mono tabular-nums">
                                       {(prod.price_piasters / 100).toFixed(2)} ج.م
                                     </span>
                                     {prod.compare_price && prod.compare_price > prod.price_piasters && (
-                                      <span className="text-[10px] text-[#52605D] line-through font-mono">
+                                      <span className="text-xs text-[#52605D] line-through font-mono tabular-nums">
                                         {(prod.compare_price / 100).toFixed(2)} ج.م
                                       </span>
                                     )}
@@ -1420,23 +1420,23 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                               {/* 2. Product Name & Meta Subtext */}
                               <div className="min-w-0 space-y-0.5">
                                 <h4
-                                  className="text-xs sm:text-sm font-black text-[#0F172A] leading-snug line-clamp-1 hover:text-[#004D3F] transition-colors"
+                                  className="text-xs sm:text-sm font-semibold text-[#0F172A] leading-snug line-clamp-1 hover:text-[#004D3F] transition-colors"
                                   title={prod.name}
                                 >
                                   {prod.name}
                                 </h4>
-                                <div className="flex items-center gap-2 flex-wrap text-[11px] text-[#52605D]">
+                                <div className="flex items-center gap-2 flex-wrap text-xs text-[#52605D]">
                                   {catName && (
-                                    <span className="inline-flex items-center px-2 py-0.2 rounded-md bg-[#F1F5F4] text-[#52605D] text-[10px] font-bold">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F1F5F4] text-[#52605D] text-xs font-semibold">
                                       {catName}
                                     </span>
                                   )}
                                   {prod.barcode && (
-                                    <span className="font-mono text-[10px] text-[#52605D] bg-[#F8FAFC] border border-[#DCE1DC] px-1.5 py-0.2 rounded">
+                                    <span className="font-mono text-xs tabular-nums text-[#52605D] bg-[#F8FAFC] border border-[#DCE1DC] px-1.5 py-0.5 rounded">
                                       {prod.barcode}
                                     </span>
                                   )}
-                                  <span className="text-[10px] text-[#52605D]/80">
+                                  <span className="text-xs text-[#52605D]/85">
                                     {formatUnitArabic(prod.unit_name)}
                                   </span>
                                 </div>
@@ -1447,23 +1447,23 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                                 {prod.description ? (
                                   <div
                                     onClick={() => setSingleDescProduct(prod)}
-                                    className="group/desc flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED]/50 border border-[#DCE1DC] hover:border-[#004D3F]/30 transition-all cursor-pointer"
+                                    className="group/desc flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED]/50 border border-[#DCE1DC] hover:border-[#004D3F]/30 transition-colors cursor-pointer"
                                     title="انقر لتعديل الوصف"
                                   >
                                     <p className="text-xs text-[#52605D] group-hover/desc:text-[#00372D] line-clamp-1 leading-normal flex-1">
                                       {prod.description}
                                     </p>
-                                    <div className="w-6 h-6 rounded-lg bg-white border border-[#DCE1DC] text-[#52605D] group-hover/desc:text-[#004D3F] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                                      <FileEdit className="w-3 h-3" />
+                                    <div className="w-6 h-6 rounded-lg bg-white border border-[#DCE1DC] text-[#52605D] group-hover/desc:text-[#004D3F] flex items-center justify-center flex-shrink-0">
+                                      <FileEdit className="w-3 h-3" strokeWidth={1.75} />
                                     </div>
                                   </div>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => setSingleDescProduct(prod)}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED] text-[#004D3F] border border-[#DCE1DC] hover:border-[#004D3F]/40 text-xs font-bold transition-all cursor-pointer shadow-2xs group"
+                                    className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#E6F2ED] text-[#004D3F] border border-[#DCE1DC] hover:border-[#004D3F]/40 text-xs font-semibold transition-colors cursor-pointer group"
                                   >
-                                    <FileText className="w-3.5 h-3.5 text-[#004D3F]" />
+                                    <FileText className="w-3.5 h-3.5 text-[#004D3F]" strokeWidth={1.75} />
                                     <span>كتابة وصف</span>
                                   </button>
                                 )}
@@ -1471,7 +1471,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
 
                               {/* 4. Stock Column */}
                               <div className="text-center">
-                                <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#0F172A] bg-[#F8FAFC] border border-[#DCE1DC] px-2.5 py-1 rounded-xl">
+                                <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-[#0F172A] bg-[#F8FAFC] border border-[#DCE1DC] px-2.5 py-1 rounded-xl">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                   <span>{stockUnits} {formatUnitArabic(prod.unit_name)}</span>
                                 </span>
@@ -1479,11 +1479,11 @@ export const ProductsManagerPanel: React.FC<Props> = ({
 
                               {/* 5. Price Column */}
                               <div className="text-right">
-                                <div className="text-sm font-black text-[#004D3F] font-mono">
+                                <div className="text-sm font-semibold text-[#004D3F] font-mono tabular-nums">
                                   {(prod.price_piasters / 100).toFixed(2)} ج.م
                                 </div>
                                 {prod.compare_price && prod.compare_price > prod.price_piasters && (
-                                  <div className="text-[10px] text-[#52605D] line-through font-mono">
+                                  <div className="text-xs text-[#52605D] line-through font-mono tabular-nums">
                                     {(prod.compare_price / 100).toFixed(2)} ج.م
                                   </div>
                                 )}
@@ -1494,18 +1494,18 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                                 <button
                                   type="button"
                                   onClick={() => onToggleFeatured(prod.id)}
-                                  className={`p-1.5 rounded-xl border transition-all cursor-pointer ${
+                                  className={`p-2 rounded-xl border transition-colors cursor-pointer ${
                                     prod.is_featured === 1
-                                      ? 'bg-amber-50 border-amber-300 text-amber-600 shadow-2xs'
+                                      ? 'bg-amber-50 border-amber-300 text-amber-600'
                                       : 'bg-white border-[#DCE1DC] text-[#52605D] hover:text-amber-600 hover:border-amber-200'
                                   }`}
                                   title={prod.is_featured === 1 ? 'صنف مميز' : 'تمييز كعرض'}
                                 >
-                                  <Star className={`w-3.5 h-3.5 ${prod.is_featured === 1 ? 'fill-amber-500 text-amber-500' : ''}`} />
+                                  <Star className={`w-3.5 h-3.5 ${prod.is_featured === 1 ? 'fill-amber-500 text-amber-500' : ''}`} strokeWidth={1.75} />
                                 </button>
 
                                 <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#DCE1DC] px-2.5 py-1 rounded-xl">
-                                  <span className={`text-[10px] font-bold ${effOnline ? 'text-[#006D41]' : parentHidden && selfOnline ? 'text-[#B3720E]' : 'text-[#52605D]'}`}>
+                                  <span className={`text-xs font-semibold ${effOnline ? 'text-[#006D41]' : parentHidden && selfOnline ? 'text-[#B3720E]' : 'text-[#52605D]'}`}>
                                     {effOnline ? 'معروض' : parentHidden && selfOnline ? 'القسم مخفي' : 'مخفي'}
                                   </span>
                                   <ToggleSwitch
@@ -1530,7 +1530,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setVisibleCount(c => c + 50)}
-                    className="px-6 py-2.5 rounded-2xl bg-white hover:bg-[#E6F2ED] border border-[#DCE1DC] text-xs font-black text-[#004D3F] shadow-sm transition-colors cursor-pointer"
+                    className="min-h-[42px] px-6 py-2.5 rounded-2xl bg-white hover:bg-[#E6F2ED] border border-[#DCE1DC] text-xs font-semibold text-[#004D3F] transition-colors cursor-pointer tabular-nums"
                   >
                     عرض المزيد ({Math.min(50, filteredProducts.length - visibleCount)} صنف متبقي)
                   </button>
@@ -1544,27 +1544,27 @@ export const ProductsManagerPanel: React.FC<Props> = ({
       {/* Floating Bulk Action Command Pill (Docked bottom on selection, Portaled to Body) */}
       {selectedIds.size > 0 && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[calc(100vw-32px)] px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl sm:rounded-full bg-[#002B23]/95 backdrop-blur-xl border border-emerald-400/30 shadow-[0_16px_40px_-6px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.08)] flex items-center gap-2 sm:gap-2.5 whitespace-nowrap overflow-x-auto no-scrollbar animate-in fade-in slide-in-from-bottom-4 duration-200"
+          className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-24px)] sm:w-auto max-w-[calc(100vw-24px)] px-3 py-2 sm:px-4 sm:py-2 rounded-2xl sm:rounded-full bg-[#002B23] border border-emerald-400/30 shadow-[0_16px_40px_-6px_rgba(0,0,0,0.45)] flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-center gap-1.5 sm:gap-2.5"
           dir="rtl"
         >
           {/* 1. Counter Pill */}
           <div className="flex items-center gap-1.5 flex-shrink-0 pr-0.5">
-            <span className="min-w-6 h-6 px-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-mono font-black text-xs">
+            <span className="min-w-6 h-6 px-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-mono font-semibold tabular-nums text-xs">
               {selectedIds.size}
             </span>
-            <span className="text-xs font-bold text-white/90">محدد</span>
+            <span className="text-xs font-semibold text-white/90">محدد</span>
           </div>
 
           {/* Vertical Divider */}
-          <div className="w-px h-5 bg-white/15 flex-shrink-0" />
+          <div className="hidden sm:block w-px h-5 bg-white/15 flex-shrink-0" />
 
           {/* 2. Primary Action: صياغة الأوصاف */}
           <button
             type="button"
             onClick={() => setIsBulkDescOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-[#00372D] text-xs font-black transition-all cursor-pointer shadow-xs flex-shrink-0"
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#00372D] text-xs font-semibold transition-colors cursor-pointer flex-shrink-0"
           >
-            <FileText className="w-3.5 h-3.5 text-[#00372D]" />
+            <FileText className="w-3.5 h-3.5 text-[#00372D]" strokeWidth={1.75} />
             <span>صياغة الأوصاف</span>
           </button>
 
@@ -1572,10 +1572,10 @@ export const ProductsManagerPanel: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => executeBulkProductAction({ is_online: 1 }, 'إظهار')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 active:bg-white/15 text-xs font-bold transition-all cursor-pointer flex-shrink-0"
+            className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 active:bg-white/15 text-xs font-semibold transition-colors cursor-pointer flex-shrink-0"
             title="إظهار الأصناف المحددة بالمتجر"
           >
-            <Eye className="w-3.5 h-3.5 text-emerald-400" />
+            <Eye className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.75} />
             <span>إظهار</span>
           </button>
 
@@ -1583,10 +1583,10 @@ export const ProductsManagerPanel: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => executeBulkProductAction({ is_online: 0 }, 'إخفاء')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 active:bg-white/15 text-xs font-bold transition-all cursor-pointer flex-shrink-0"
+            className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 active:bg-white/15 text-xs font-semibold transition-colors cursor-pointer flex-shrink-0"
             title="إخفاء الأصناف المحددة عن المتجر"
           >
-            <EyeOff className="w-3.5 h-3.5 text-rose-300" />
+            <EyeOff className="w-3.5 h-3.5 text-rose-300" strokeWidth={1.75} />
             <span>إخفاء</span>
           </button>
 
@@ -1594,26 +1594,26 @@ export const ProductsManagerPanel: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => executeBulkProductAction({ is_featured: 1 }, 'تمييز')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 active:bg-white/15 text-xs font-bold transition-all cursor-pointer flex-shrink-0"
+            className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 active:bg-white/15 text-xs font-semibold transition-colors cursor-pointer flex-shrink-0"
             title="تمييز الأصناف كعروض ترويجية"
           >
-            <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300/40" />
+            <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300/40" strokeWidth={1.75} />
             <span>تمييز</span>
           </button>
 
           {/* Vertical Divider */}
-          <div className="w-px h-5 bg-white/15 flex-shrink-0" />
+          <div className="hidden sm:block w-px h-5 bg-white/15 flex-shrink-0" />
 
           {/* 6. Deselect Button */}
           <button
             type="button"
             onClick={() => setSelectedIds(new Set())}
-            className="inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-white/60 hover:text-white hover:bg-white/10 active:bg-white/15 transition-all cursor-pointer text-xs flex-shrink-0"
+            className="min-h-[36px] inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-white/75 hover:text-white hover:bg-white/10 active:bg-white/15 transition-colors cursor-pointer text-xs flex-shrink-0"
             title="إلغاء التحديد (Esc)"
           >
-            <X className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline text-[11px] text-white/60">إلغاء</span>
-            <kbd className="hidden md:inline-block text-[9px] text-white/40 bg-white/10 border border-white/10 px-1 py-0.2 rounded font-mono">Esc</kbd>
+            <X className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span className="text-xs text-white/80">إلغاء</span>
+            <kbd className="hidden md:inline-block text-xs text-white/60 bg-white/10 border border-white/10 px-1.5 py-0.5 rounded font-mono">Esc</kbd>
           </button>
         </div>,
         document.body
@@ -1633,7 +1633,7 @@ export const ProductsManagerPanel: React.FC<Props> = ({
               >
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <h4 className="text-base font-black text-[#0F172A]">{confirmDialog.title}</h4>
+              <h4 className="text-base font-semibold text-[#0F172A]">{confirmDialog.title}</h4>
             </div>
 
             <p className="text-xs text-[#52605D] leading-relaxed">
@@ -1644,14 +1644,14 @@ export const ProductsManagerPanel: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setConfirmDialog(null)}
-                className="px-4 py-2.5 rounded-xl border border-[#DCE1DC] hover:bg-[#F8FAFC] text-xs font-bold text-[#52605D] cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-[#DCE1DC] hover:bg-[#F8FAFC] text-xs font-semibold text-[#52605D] cursor-pointer"
               >
                 إلغاء
               </button>
               <button
                 type="button"
                 onClick={() => void confirmDialog.onConfirm()}
-                className={`px-5 py-2.5 rounded-xl text-xs font-black text-white shadow-sm cursor-pointer ${
+                className={`min-h-[40px] px-5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer ${
                   confirmDialog.tone === 'danger'
                     ? 'bg-[#B23A2E] hover:bg-[#962A1E]'
                     : 'bg-[#004D3F] hover:bg-[#00372D]'

@@ -9,5 +9,11 @@
   "assets": {
     "directory": "dist",
     "binding": "ASSETS"
-  }
+  },
+  "services": [
+    {
+      "binding": "API",
+      "service": "rafiq-store-api"
+    }
+  ]
 }

@@ -45,50 +45,53 @@ export const DesktopSidebar: React.FC<Props> = ({
   store,
 }) => {
   const getCategoryIcon = (name: string, isSelected: boolean) => {
-    const iconClass = `w-4 h-4 ${isSelected ? '!text-white' : 'text-slate-500 group-hover:text-store-primary'}`;
-    if (name.includes('الكل')) return <LayoutGrid className={iconClass} />;
-    if (name.includes('ألبان') || name.includes('جبن')) return <Milk className={iconClass} />;
-    if (name.includes('مخبوزات') || name.includes('فطار')) return <Croissant className={iconClass} />;
-    if (name.includes('مشروبات') || name.includes('عصائر')) return <Coffee className={iconClass} />;
-    if (name.includes('منظفات')) return <Spray className={iconClass} />;
-    if (name.includes('بقالة')) return <Utensils className={iconClass} />;
-    return <Layers className={iconClass} />;
+    const iconClass = `w-4 h-4 ${isSelected ? 'text-white' : 'text-store-muted group-hover:text-store-primary'}`;
+    if (name.includes('الكل')) return <LayoutGrid className={iconClass} strokeWidth={1.75} />;
+    if (name.includes('ألبان') || name.includes('جبن')) return <Milk className={iconClass} strokeWidth={1.75} />;
+    if (name.includes('مخبوزات') || name.includes('فطار')) return <Croissant className={iconClass} strokeWidth={1.75} />;
+    if (name.includes('مشروبات') || name.includes('عصائر')) return <Coffee className={iconClass} strokeWidth={1.75} />;
+    if (name.includes('منظفات')) return <Spray className={iconClass} strokeWidth={1.75} />;
+    if (name.includes('بقالة')) return <Utensils className={iconClass} strokeWidth={1.75} />;
+    return <Layers className={iconClass} strokeWidth={1.75} />;
   };
 
   return (
     <aside className="hidden lg:block w-72 flex-shrink-0 space-y-5">
-      {/* Categories Card */}
-      <div className="bg-store-card rounded-3xl border border-store-line p-5 shadow-2xs space-y-3 transition-colors">
-        <div className="flex items-center justify-between pb-2 border-b border-store-line/60">
-          <h3 className="text-sm font-black text-store-text flex items-center gap-2">
-            <Layers className="w-4 h-4 text-store-primary" />
+      {/* Categories Card (outer rounded-2xl 16px, p-4 16px -> inner rounded-lg 8px / rounded-xl 12px) */}
+      <div className="bg-store-card rounded-2xl border border-store-line p-4 space-y-3">
+        <div className="flex items-center justify-between pb-3 border-b border-store-line/60">
+          <h3 className="title-4 font-semibold text-store-text flex items-center gap-2">
+            <Layers className="w-4 h-4 text-store-primary" strokeWidth={1.75} />
             <span>أقسام المنتجات</span>
           </h3>
-          <span className="text-[11px] font-bold text-store-muted">{categories.length} أقسام</span>
+          <span className="caption-4 text-store-muted tabular-nums">{categories.length} أقسام</span>
         </div>
 
-        <nav className="space-y-1">
+        <nav aria-label="أقسام المتجر" className="space-y-1">
           {categories.map(cat => {
             const isSelected = selectedCategoryId === cat.id;
             return (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => onSelectCategory(cat.id)}
-                className={`w-full group flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all btn-spring ${
+                className={`w-full group flex items-center justify-between px-3 py-2.5 rounded-xl caption-3 btn-spring cursor-pointer ${
                   isSelected
-                    ? 'bg-store-primary !text-white font-black shadow-md border-2 border-store-primary'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-store-primary'
+                    ? 'bg-store-primary text-store-primary-contrast shadow-sm'
+                    : 'text-store-text hover:bg-store-card-subtle hover:text-store-primary'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <div className={`p-1.5 rounded-xl transition-colors ${isSelected ? 'bg-white/20 !text-white shadow-xs' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'}`}>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`p-1.5 rounded-lg transition-colors duration-300 ease-rafiq ${
+                      isSelected ? 'bg-white/20 text-white' : 'bg-store-card-subtle text-store-muted'
+                    }`}
+                  >
                     {getCategoryIcon(cat.name, isSelected)}
-                  </div>
-                  <span className={isSelected ? '!text-white' : ''}>{cat.name}</span>
+                  </span>
+                  <span className="truncate">{cat.name}</span>
                 </div>
-                {isSelected && (
-                  <span className="w-2 h-2 rounded-full bg-white shadow-xs"></span>
-                )}
+                {isSelected && <span className="w-2 h-2 rounded-full bg-white flex-shrink-0" />}
               </button>
             );
           })}
@@ -96,13 +99,12 @@ export const DesktopSidebar: React.FC<Props> = ({
       </div>
 
       {/* Quick Filters Card */}
-      <div className="bg-store-card rounded-3xl border border-store-line p-5 shadow-sm space-y-3 transition-colors">
-        <h4 className="text-xs font-black text-store-text pb-2 border-b border-store-line/60">
+      <div className="bg-store-card rounded-2xl border border-store-line p-4 space-y-3">
+        <h4 className="title-4 font-semibold text-store-text pb-3 border-b border-store-line/60">
           تصفية سريعة
         </h4>
 
         <div className="space-y-2">
-          {/* Featured Filter */}
           <div
             role="button"
             tabIndex={0}
@@ -113,14 +115,14 @@ export const DesktopSidebar: React.FC<Props> = ({
                 onToggleFeatured();
               }
             }}
-            className={`flex items-center justify-between p-2.5 rounded-2xl cursor-pointer transition-all border ${
+            className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors duration-300 ease-rafiq border ${
               featuredOnly
-                ? 'bg-store-primary-light/50 border-store-primary/30'
-                : 'border-transparent hover:bg-store-primary-light/30 hover:border-store-line/60'
+                ? 'bg-store-primary-light/60 border-store-primary/30'
+                : 'border-transparent hover:bg-store-card-subtle'
             }`}
           >
-            <div className="flex items-center gap-2 text-xs font-bold text-store-text select-none">
-              <Flame className="w-4 h-4 text-store-accent shrink-0" />
+            <div className="flex items-center gap-2 caption-3 text-store-text select-none">
+              <Flame className="w-4 h-4 text-store-primary shrink-0" strokeWidth={1.75} />
               <span>عروض وتخفيضات فقط</span>
             </div>
             <ToggleSwitch
@@ -131,7 +133,6 @@ export const DesktopSidebar: React.FC<Props> = ({
             />
           </div>
 
-          {/* In Stock Filter */}
           <div
             role="button"
             tabIndex={0}
@@ -142,14 +143,14 @@ export const DesktopSidebar: React.FC<Props> = ({
                 onToggleInStock();
               }
             }}
-            className={`flex items-center justify-between p-2.5 rounded-2xl cursor-pointer transition-all border ${
+            className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors duration-300 ease-rafiq border ${
               inStockOnly
-                ? 'bg-store-primary-light/50 border-store-primary/30'
-                : 'border-transparent hover:bg-store-primary-light/30 hover:border-store-line/60'
+                ? 'bg-store-primary-light/60 border-store-primary/30'
+                : 'border-transparent hover:bg-store-card-subtle'
             }`}
           >
-            <div className="flex items-center gap-2 text-xs font-bold text-store-text select-none">
-              <CheckCircle2 className="w-4 h-4 text-store-primary shrink-0" />
+            <div className="flex items-center gap-2 caption-3 text-store-text select-none">
+              <CheckCircle2 className="w-4 h-4 text-store-primary shrink-0" strokeWidth={1.75} />
               <span>المتوفر بالمخزن فقط</span>
             </div>
             <ToggleSwitch
@@ -160,7 +161,6 @@ export const DesktopSidebar: React.FC<Props> = ({
             />
           </div>
 
-          {/* Wishlist Filter */}
           {onToggleWishlistOnly && (
             <div
               role="button"
@@ -172,17 +172,20 @@ export const DesktopSidebar: React.FC<Props> = ({
                   onToggleWishlistOnly();
                 }
               }}
-              className={`flex items-center justify-between p-2.5 rounded-2xl cursor-pointer transition-all border ${
+              className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors duration-300 ease-rafiq border ${
                 wishlistOnly
                   ? 'bg-rose-50 border-rose-300'
-                  : 'border-transparent hover:bg-store-primary-light/30 hover:border-store-line/60'
+                  : 'border-transparent hover:bg-store-card-subtle'
               }`}
             >
-              <div className="flex items-center gap-2 text-xs font-bold text-store-text select-none">
-                <Heart className={`w-4 h-4 shrink-0 ${wishlistOnly ? 'fill-rose-500 text-rose-500' : 'text-slate-400'}`} />
+              <div className="flex items-center gap-2 caption-3 text-store-text select-none">
+                <Heart
+                  strokeWidth={1.75}
+                  className={`w-4 h-4 shrink-0 ${wishlistOnly ? 'fill-rose-500 text-rose-500' : 'text-store-muted'}`}
+                />
                 <span>المفضلة فقط</span>
                 {wishlistCount !== undefined && wishlistCount > 0 && (
-                  <span className="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.2 rounded-full">
+                  <span className="caption-4 bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full tabular-nums">
                     {wishlistCount}
                   </span>
                 )}
@@ -199,36 +202,39 @@ export const DesktopSidebar: React.FC<Props> = ({
       </div>
 
       {/* Store Info Widget */}
-      <div className="bg-store-card rounded-3xl border border-store-line p-5 shadow-sm space-y-3.5 transition-colors">
-        <h4 className="text-xs font-black text-store-text pb-2 border-b border-store-line/60 flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-store-primary" />
+      <div className="bg-store-card rounded-2xl border border-store-line p-4 space-y-3">
+        <h4 className="title-4 font-semibold text-store-text pb-3 border-b border-store-line/60 flex items-center gap-2">
+          <Clock className="w-4 h-4 text-store-primary" strokeWidth={1.75} />
           <span>مواعيد العمل والتوصيل</span>
         </h4>
 
         {store.working_hours ? (
-          <div className="space-y-2 text-xs text-store-muted">
+          <div className="space-y-2 caption-2 text-store-muted">
             {Object.entries(store.working_hours).map(([day, hrs]) => (
-              <div key={day} className="flex justify-between border-b border-store-line/50 pb-1.5">
-                <span className="text-store-muted font-medium">{day}:</span>
-                <span className="font-bold text-store-text">{hrs}</span>
+              <div key={day} className="flex flex-col gap-1 pb-2">
+                <div className="flex justify-between">
+                  <span className="text-store-muted">{day}:</span>
+                  <span className="font-semibold text-store-text">{hrs}</span>
+                </div>
+                <div className="h-px w-full bg-store-line/50" aria-hidden="true" />
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-xs text-store-muted font-medium">مفتوح يومياً لخدمتكم</p>
+          <p className="caption-2 text-store-muted">مفتوح يومياً لخدمتكم</p>
         )}
 
         {store.address && (
-          <div className="pt-1 flex items-start gap-2 text-xs text-store-muted">
-            <MapPin className="w-4 h-4 text-store-primary flex-shrink-0 mt-0.5" />
-            <span className="leading-snug text-store-text font-medium">{store.address}</span>
+          <div className="pt-1 flex items-start gap-2 caption-2 text-store-muted">
+            <MapPin className="w-4 h-4 text-store-primary flex-shrink-0 mt-0.5" strokeWidth={1.75} />
+            <span className="leading-snug text-store-text">{store.address.replace(/\s*[•]\s*/g, ' · ')}</span>
           </div>
         )}
 
         {store.min_order_amount > 0 && (
-          <div className="p-3 rounded-2xl bg-store-primary-light/50 border border-store-primary/20 text-xs font-bold text-store-primary flex items-center gap-2">
-            <Truck className="w-4 h-4 flex-shrink-0" />
-            <span>الحد الأدنى للطلب: {(store.min_order_amount / 100).toFixed(2)} ج.م</span>
+          <div className="p-3 rounded-xl bg-store-primary-light/60 border border-store-primary/20 caption-3 text-store-primary flex items-center gap-2">
+            <Truck className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} />
+            <span className="tabular-nums">الحد الأدنى للطلب: {(store.min_order_amount / 100).toFixed(2)} ج.م</span>
           </div>
         )}
       </div>

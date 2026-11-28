@@ -12,43 +12,41 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import type { Store } from '../types';
+import type { StoreThemeCustom } from './ThemeInjector';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 interface Props {
   store: Store;
+  themeCustom?: StoreThemeCustom | null;
   onExploreOffers?: () => void;
   onOpenDashboard?: () => void;
 }
 
 export const DesktopHero: React.FC<Props> = ({
   store,
+  themeCustom,
   onExploreOffers,
   onOpenDashboard,
 }) => {
   const isOfficialRafiqDemo = store.slug === 'rafiq';
+  const showFlagshipBanner = isOfficialRafiqDemo && themeCustom?.showHeroSlide1 !== false;
   const hasContactInfo = Boolean(
     store.address?.trim() || store.phone?.trim() || store.whatsapp?.trim()
   );
 
-  if (!isOfficialRafiqDemo && !hasContactInfo) {
+  if (!showFlagshipBanner && !hasContactInfo) {
     return null;
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 mb-3 space-y-3">
-      {/* Flagship Rafiq Brand Showcase Banner for Official Demo Store */}
-      {isOfficialRafiqDemo && (
-        <section
-          className="relative rounded-[26px] overflow-hidden text-white border border-white/15 shadow-[0_20px_50px_-20px_rgba(0,55,45,0.45)] transition-all duration-500"
-          style={{
-            background:
-              'var(--store-gradient, linear-gradient(135deg, #00372D 0%, #004D3F 52%, #006D41 100%))',
-          }}
-        >
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-2.5 sm:mt-4 mb-2 sm:mb-4 space-y-3 sm:space-y-4">
+      {/* Flagship Rafiq Brand Showcase Banner for Official Demo Store (Flat Surface, Zero Background Gradients) */}
+      {showFlagshipBanner && (
+        <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-store-primary text-store-primary-contrast border border-white/15 shadow-sm">
           {/* Architectural Barcode & Grid Motif */}
           <svg
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.11]"
+            className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.09]"
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
@@ -75,52 +73,48 @@ export const DesktopHero: React.FC<Props> = ({
             </g>
           </svg>
 
-          {/* Ambient Glow Orbs */}
-          <div className="pointer-events-none absolute -top-20 -left-16 w-72 h-72 rounded-full bg-[#CED46A]/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 right-1/3 w-64 h-64 rounded-full bg-emerald-300/15 blur-3xl" />
-
-          <div className="relative z-10 p-5 sm:p-7 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            {/* Right Editorial Brand Column */}
-            <div className="lg:col-span-7 space-y-4 text-right">
-              {/* Official Brand Pill + Full Logo */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 bg-white/12 backdrop-blur-md border border-white/20 px-3 py-1.5 rounded-2xl">
+          <div className="relative z-10 p-4 sm:p-7 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+            {/* Right Editorial Brand Column (max-w-[680px] cap per B5) */}
+            <div className="lg:col-span-7 space-y-2.5 sm:space-y-4 text-right w-full max-w-[680px]">
+              <div className="flex flex-wrap items-center justify-start gap-2 sm:gap-3">
+                <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl">
                   <img
-                    src="/rafiq_logo.png"
+                    src="/logo_white.png"
                     alt="شعار رفيق"
-                    className="w-5 h-5 object-contain"
+                    className="h-4 sm:h-5 w-auto object-contain"
                   />
-                  <span className="text-[11px] font-black text-white tracking-wide">
-                    هوية رفيق الرسمية
-                  </span>
+                  <span className="caption-4 sm:caption-3 text-white whitespace-nowrap">هوية رفيق الرسمية</span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-2xl bg-[#CED46A]/20 text-[#F7F8E8] border border-[#CED46A]/35">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#CED46A]" />
-                  <span>المتجر التجريبي المعتمد</span>
+                <span className="inline-flex items-center gap-1.5 caption-5 sm:caption-4 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-store-accent/20 text-store-accent-light border border-store-accent/35 whitespace-nowrap">
+                  <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-store-accent" strokeWidth={1.75} />
+                  <span>{themeCustom?.heroSlide1Tag?.trim() || 'توصيل خلال 60 دقيقة'}</span>
                 </span>
               </div>
 
-              <div className="space-y-2">
-                <h2 className="text-xl sm:text-3xl lg:text-[32px] font-black text-white leading-tight tracking-tight">
-                  منصة التسوّق الرقمي لمتاجر{' '}
-                  <span className="text-[#CED46A]">رفيق</span> الرسمية
-                </h2>
-                <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-xl font-medium">
-                  استعرض المنتجات، أضف للسلة، جرّب الدفع عبر كاش أو إنستاباي وفودافون كاش، وتابع حالة الطلب لحظة بلحظة — بنفس تجربة عملاء محلك المرتبطة مباشرةً بكاشير رفيق.
+              {/* Hero Heading: B5 Text Gradient (#FFFFFF -> #C8D6D0) + Meaningful Line Break */}
+              <div className="space-y-1.5 sm:space-y-3 text-right">
+                <h1 className="text-xl sm:text-4xl font-semibold leading-snug sm:leading-tight tracking-tight bg-gradient-to-l from-white to-[#C8D6D0] bg-clip-text text-transparent">
+                  {themeCustom?.heroSlide1Title?.trim()
+                    ? `${themeCustom.heroSlide1Title} ${themeCustom.heroSlide1Highlight || ''}`.trim()
+                    : 'منصة التسوّق الرقمي لمتاجر رفيق الرسمية'}
+                </h1>
+                <p className="body-6 sm:body-3 text-white/85 leading-relaxed max-w-[680px]">
+                  {themeCustom?.heroSlide1Subtitle?.trim() ||
+                    'اطلب احتياجاتك بنفس أسعار الكاشير الرسمية مع الدفع عند الاستلام أو إنستاباي والمحافظ.'}
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              {/* Action Buttons: One Primary CTA + One Secondary Action */}
+              <div className="flex flex-wrap items-center justify-start gap-2.5 sm:gap-3 pt-1">
                 {onExploreOffers && (
                   <button
                     type="button"
                     onClick={onExploreOffers}
-                    className="inline-flex items-center gap-2 bg-[#CED46A] hover:bg-[#dce17d] text-[#00372D] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-black shadow-lg shadow-black/20 transition-all btn-spring cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-store-accent hover:bg-store-accent-hover text-store-accent-contrast px-4 py-2.5 rounded-xl button-sm sm:button-md btn-spring cursor-pointer"
                   >
-                    <Flame className="w-4 h-4 text-[#00372D]" />
-                    <span>استكشف العروض المميزة</span>
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#00372D]" />
+                    <Flame className="w-4 h-4" strokeWidth={1.75} />
+                    <span>{themeCustom?.heroSlide1Cta?.trim() || 'استكشف العروض'}</span>
+                    <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
                   </button>
                 )}
 
@@ -128,63 +122,63 @@ export const DesktopHero: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={onOpenDashboard}
-                    className="inline-flex items-center gap-2 bg-white/12 hover:bg-white/20 backdrop-blur-md text-white border border-white/25 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all btn-spring cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 px-3.5 py-2.5 rounded-xl button-sm btn-spring cursor-pointer"
                   >
-                    <SlidersHorizontal className="w-4 h-4 text-[#CED46A]" />
-                    <span>جرّب لوحة التاجر والهويات</span>
+                    <SlidersHorizontal className="w-4 h-4 text-store-accent" strokeWidth={1.75} />
+                    <span>لوحة التاجر</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Left Frosted Glass Feature Pillars Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl bg-black/20 backdrop-blur-md border border-white/15 p-4 sm:p-5 space-y-3 shadow-inner">
-                <div className="flex items-center justify-between pb-2.5 border-b border-white/12">
+            {/* Left Architectural Feature Pillars Card (Desktop Only so Mobile stays Product-First!) */}
+            <div className="hidden lg:block lg:col-span-5">
+              <div className="rounded-2xl bg-black/20 border border-white/15 p-4 sm:p-5 space-y-3">
+                <div className="flex items-center justify-between pb-3 border-b border-white/15">
                   <img
                     src="/logo_full_dark.png"
-                    alt="RAFIQ رفيق"
-                    className="h-7 sm:h-8 w-auto object-contain"
+                    alt="رفيق"
+                    className="h-7 w-auto object-contain"
                   />
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-200 bg-emerald-400/15 border border-emerald-300/25 px-2.5 py-1 rounded-full">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 caption-4 text-emerald-100 bg-emerald-400/15 border border-emerald-300/25 px-2.5 py-1 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
                     متصل لحظياً
                   </span>
                 </div>
 
-                <div className="space-y-2.5">
-                  <div className="flex items-center gap-3 bg-white/8 hover:bg-white/12 transition-colors rounded-2xl p-2.5 border border-white/10">
-                    <div className="w-9 h-9 rounded-xl bg-[#CED46A]/20 text-[#CED46A] flex items-center justify-center flex-shrink-0">
-                      <Truck className="w-4 h-4" />
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+                    <div className="w-9 h-9 rounded-lg bg-store-accent/20 text-store-accent flex items-center justify-center flex-shrink-0">
+                      <Truck className="w-4 h-4" strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-white">توصيل سريع خلال 60 دقيقة</div>
-                      <div className="text-[11px] text-white/75 truncate">
+                      <div className="caption-3 text-white">توصيل سريع خلال 60 دقيقة</div>
+                      <div className="caption-5 text-white/75 leading-snug">
                         اختيار منطقة التوصيل أو الاستلام من الفرع بسهولة
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 bg-white/8 hover:bg-white/12 transition-colors rounded-2xl p-2.5 border border-white/10">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center flex-shrink-0">
-                      <CreditCard className="w-4 h-4" />
+                  <div className="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+                    <div className="w-9 h-9 rounded-lg bg-emerald-400/20 text-emerald-200 flex items-center justify-center flex-shrink-0">
+                      <CreditCard className="w-4 h-4" strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-white">طرق دفع محلية مرنة</div>
-                      <div className="text-[11px] text-white/75 truncate">
-                        كاش عند الاستلام • إنستاباي • فودافون كاش
+                      <div className="caption-3 text-white">طرق دفع محلية مرنة</div>
+                      <div className="caption-5 text-white/75 leading-snug">
+                        كاش عند الاستلام · إنستاباي · فودافون كاش
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 bg-white/8 hover:bg-white/12 transition-colors rounded-2xl p-2.5 border border-white/10">
-                    <div className="w-9 h-9 rounded-xl bg-white/15 text-white flex items-center justify-center flex-shrink-0">
-                      <RefreshCw className="w-4 h-4" />
+                  <div className="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+                    <div className="w-9 h-9 rounded-lg bg-white/15 text-white flex items-center justify-center flex-shrink-0">
+                      <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-white">مزامنة فورية مع كاشير رفيق</div>
-                      <div className="text-[11px] text-white/75 truncate">
-                        الأسعار والكميات متطابقة 100% مع مخزن المحل
+                      <div className="caption-3 text-white">مزامنة فورية مع كاشير رفيق</div>
+                      <div className="caption-5 text-white/75 leading-snug">
+                        الأسعار والكميات متطابقة تماماً مع مخزن المحل
                       </div>
                     </div>
                   </div>
@@ -195,29 +189,27 @@ export const DesktopHero: React.FC<Props> = ({
         </section>
       )}
 
-      {/* Sleek Compact Store Info Strip (only shown when store has address/phone/whatsapp) */}
+      {/* Compact Store Info Strip (Desktop & Tablet only; mobile keeps Footer + BottomNav to surface products above fold) */}
       {hasContactInfo && (
-        <div className="bg-store-card rounded-2xl border border-store-line/90 px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 transition-all">
-          {/* Physical Address */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
+        <div className="hidden sm:flex bg-store-card rounded-2xl border border-store-line px-4 py-3 flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 flex-wrap min-w-0">
             {store.address?.trim() && (
-              <div className="flex items-center gap-1.5 text-xs text-store-text font-medium truncate">
-                <MapPin className="w-3.5 h-3.5 text-store-primary flex-shrink-0" />
-                <span className="truncate">{store.address}</span>
+              <div className="flex items-center gap-2 caption-2 text-store-text truncate">
+                <MapPin className="w-4 h-4 text-store-primary flex-shrink-0" strokeWidth={1.75} />
+                <span className="truncate">{store.address.replace(/\s*[•]\s*/g, ' · ')}</span>
               </div>
             )}
           </div>
 
-          {/* Quick Contact & Action Buttons */}
           {(store.phone?.trim() || store.whatsapp?.trim()) && (
             <div className="flex items-center gap-2 flex-shrink-0">
               {store.phone?.trim() && (
                 <a
                   href={`tel:${store.phone}`}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-store-card-subtle hover:bg-store-primary-light/60 text-store-text px-3 py-1.5 rounded-xl text-xs font-bold transition-colors border border-store-line btn-spring shadow-sm"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-store-card-subtle hover:bg-store-primary-light/60 text-store-text px-3 py-2 rounded-xl button-xsm border border-store-line btn-spring"
                   title="اتصال هاتفي بالمحل"
                 >
-                  <Phone className="w-3.5 h-3.5 text-store-primary" />
+                  <Phone className="w-3.5 h-3.5 text-store-primary" strokeWidth={1.75} />
                   <span dir="ltr">{store.phone}</span>
                 </a>
               )}
@@ -227,11 +219,11 @@ export const DesktopHero: React.FC<Props> = ({
                   href={buildWhatsAppUrl(store.whatsapp)}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-store-secondary hover:opacity-90 !text-white px-3.5 py-1.5 rounded-xl text-xs font-black transition-all btn-spring shadow-sm"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-store-secondary hover:bg-store-secondary-hover text-store-secondary-contrast px-3 py-2 rounded-xl button-xsm btn-spring"
                   title="مراسلة المحل على الواتساب"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 !text-white" />
-                  <span className="!text-white">مراسلة واتساب</span>
+                  <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>مراسلة واتساب</span>
                 </a>
               )}
             </div>

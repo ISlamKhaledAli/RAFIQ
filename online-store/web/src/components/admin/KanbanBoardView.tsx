@@ -87,13 +87,13 @@ const KanbanBoardViewComponent: React.FC<Props> = ({
             {/* Column Header */}
             <div className={`p-4 border-b ${col.theme} flex items-center justify-between`}>
               <div className="flex items-center gap-2">
-                <ColIcon className="w-4 h-4" />
+                <ColIcon className="w-4 h-4" strokeWidth={1.75} />
                 <div>
-                  <h4 className="text-xs font-black">{col.title}</h4>
-                  <p className="text-[10px] opacity-75">{col.subtitle}</p>
+                  <h4 className="text-xs font-semibold">{col.title}</h4>
+                  <p className="text-xs opacity-80">{col.subtitle}</p>
                 </div>
               </div>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-black ${col.badge}`}>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums ${col.badge}`}>
                 {colOrders.length}
               </span>
             </div>
@@ -109,49 +109,50 @@ const KanbanBoardViewComponent: React.FC<Props> = ({
                   <div
                     key={ord.id}
                     onClick={() => onSelectOrder(ord)}
-                    className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs hover:border-[#004D3F]/40 transition-colors cursor-pointer space-y-2.5 text-right"
+                    className="bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-[#004D3F]/40 transition-colors cursor-pointer space-y-2.5 text-right"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-black text-slate-900">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-slate-900">
                         #ORD-{ord.order_number}
                       </span>
-                      <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                      <span className="text-xs text-slate-500 flex items-center gap-1 tabular-nums">
+                        <Clock className="w-3 h-3" strokeWidth={1.75} />
                         {ord.created_at}
                       </span>
                     </div>
 
                     <div>
-                      <div className="text-xs font-black text-slate-800 truncate">
+                      <div className="text-xs font-semibold text-slate-900 truncate">
                         {ord.customer_name}
                       </div>
-                      <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                      <div className="text-xs text-slate-500 truncate mt-0.5">
                         {ord.address_zone} • {ord.address_street}
                       </div>
                     </div>
 
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold">
+                      <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-semibold tabular-nums">
                         {ord.items.length} أصناف
                       </span>
-                      <span className="font-black text-store-primary font-mono">
+                      <span className="font-semibold text-store-primary font-mono tabular-nums">
                         {(ord.total / 100).toFixed(2)} ج.م
                       </span>
                     </div>
 
                     {/* Quick WhatsApp & Call + Advance Button */}
                     <div className="pt-1 flex items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={e => {
                             e.stopPropagation();
                             window.location.href = `tel:${ord.customer_phone}`;
                           }}
-                          className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+                          className="min-w-[34px] min-h-[34px] p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors flex items-center justify-center"
                           title="اتصال"
+                          aria-label={`اتصال بـ ${ord.customer_name}`}
                         >
-                          <Phone className="w-3 h-3 text-store-primary" />
+                          <Phone className="w-3.5 h-3.5 text-store-primary" strokeWidth={1.75} />
                         </button>
                         <button
                           type="button"
@@ -163,19 +164,20 @@ const KanbanBoardViewComponent: React.FC<Props> = ({
                             );
                             window.open(url, '_blank');
                           }}
-                          className="p-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors"
+                          className="min-w-[34px] min-h-[34px] p-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors flex items-center justify-center"
                           title="واتساب"
+                          aria-label={`واتساب ${ord.customer_name}`}
                         >
-                          <MessageSquare className="w-3 h-3" />
+                          <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
                         </button>
                       </div>
 
                       {col.id === 'accepted' ? (
                         <span
-                          className="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/60 flex items-center gap-1"
+                          className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/60 flex items-center gap-1"
                           title="يتم تسليم الطلب للدليفري وطباعة البون من برنامج الكاشير"
                         >
-                          <Printer className="w-3 h-3 text-amber-600" />
+                          <Printer className="w-3.5 h-3.5 text-amber-600" strokeWidth={1.75} />
                           <span>بانتظار فوترة الكاشير</span>
                         </span>
                       ) : col.nextStatus ? (
@@ -185,7 +187,7 @@ const KanbanBoardViewComponent: React.FC<Props> = ({
                             e.stopPropagation();
                             onUpdateStatus(ord.id, col.nextStatus!);
                           }}
-                          className="text-[10px] font-black px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1 transition-all"
+                          className="min-h-[34px] text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1 transition-colors"
                         >
                           <span>{col.nextLabel}</span>
                           <ChevronLeft className="w-3 h-3" />

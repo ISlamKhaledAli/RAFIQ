@@ -11,8 +11,9 @@ interface PromoSlide {
   subtitle: string;
   ctaText: string;
   badgeIcon: React.ReactNode;
-  bgGradient: string;
+  surfaceClass: string;
   actionType: 'offers' | 'delivery' | 'guarantee';
+  visible: boolean;
 }
 
 interface Props {
@@ -34,7 +35,7 @@ export const HeroPromoCarousel: React.FC<Props> = ({
   const [isPaused, setIsPaused] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
 
-  const slides: PromoSlide[] = [
+  const allSlides: PromoSlide[] = [
     {
       id: 'offers',
       tag: themeCustom?.heroSlide1Tag || 'عروض وتخفيضات خاصة',
@@ -45,9 +46,10 @@ export const HeroPromoCarousel: React.FC<Props> = ({
         store.welcome_message ||
         'خصومات حصرية على تشكيلة واسعة من الأصناف واحتياجات المنزل اليومية.',
       ctaText: themeCustom?.heroSlide1Cta || 'استكشف التخفيضات',
-      badgeIcon: <Flame className="w-4 h-4 text-amber-300" />,
-      bgGradient: 'var(--store-gradient, linear-gradient(135deg, #00372D 0%, #004D3F 52%, #006D41 100%))',
+      badgeIcon: <Flame className="w-4 h-4 text-store-accent" strokeWidth={1.75} />,
+      surfaceClass: 'bg-store-primary',
       actionType: 'offers',
+      visible: themeCustom?.showHeroSlide1 !== false,
     },
     {
       id: 'delivery',
@@ -58,9 +60,10 @@ export const HeroPromoCarousel: React.FC<Props> = ({
         themeCustom?.heroSlide2Subtitle ||
         'فريق دليفري محترف لتسليم طلبك طازجاً مع دعم الدفع عند الاستلام أو إلكترونياً بإنستاباي ومحافظ الكاش.',
       ctaText: themeCustom?.heroSlide2Cta || 'ابدأ طلبك الآن',
-      badgeIcon: <Zap className="w-4 h-4 text-emerald-300" />,
-      bgGradient: 'linear-gradient(135deg, #064E3B 0%, #047857 50%, #059669 100%)',
+      badgeIcon: <Zap className="w-4 h-4 text-store-accent" strokeWidth={1.75} />,
+      surfaceClass: 'bg-store-secondary',
       actionType: 'delivery',
+      visible: themeCustom?.showHeroSlide2 !== false,
     },
     {
       id: 'guarantee',
@@ -71,20 +74,29 @@ export const HeroPromoCarousel: React.FC<Props> = ({
         themeCustom?.heroSlide3Subtitle ||
         'نظام رفيق يربط المتجر لحظياً بمخزن المحل لضمان توفر البضاعة ودقة الأسعار وجودة كل صنف.',
       ctaText: themeCustom?.heroSlide3Cta || 'تصفح كافة الأصناف',
-      badgeIcon: <ShieldCheck className="w-4 h-4 text-cyan-300" />,
-      bgGradient: 'linear-gradient(135deg, #1E293B 0%, #334155 55%, #0F172A 100%)',
+      badgeIcon: <ShieldCheck className="w-4 h-4 text-store-accent" strokeWidth={1.75} />,
+      surfaceClass: 'bg-store-footer-bg',
       actionType: 'guarantee',
+      visible: themeCustom?.showHeroSlide3 !== false,
     },
   ];
 
-  // Auto-slide every 6 seconds unless user pauses or hovers
+  const slides = allSlides.filter(s => s.visible);
+
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || slides.length <= 1) return;
     const interval = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % slides.length);
     }, 6000);
     return () => clearInterval(interval);
   }, [isPaused, slides.length]);
+
+  if (slides.length === 0) {
+    return null;
+  }
+
+  const activeSlideIndex = currentSlide % slides.length;
+  const slide = slides[activeSlideIndex];
 
   const handleNext = () => {
     setCurrentSlide(prev => (prev + 1) % slides.length);
@@ -99,9 +111,8 @@ export const HeroPromoCarousel: React.FC<Props> = ({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartXRef.current === null) return;
+    if (touchStartXRef.current === null || slides.length <= 1) return;
     const diff = touchStartXRef.current - e.changedTouches[0].clientX;
-    // RTL: positive diff means swiped left (towards next in RTL or prev)
     if (Math.abs(diff) > 40) {
       if (diff > 0) {
         handlePrev();
@@ -119,108 +130,110 @@ export const HeroPromoCarousel: React.FC<Props> = ({
     else if (onExploreOffers) onExploreOffers();
   };
 
-  const slide = slides[currentSlide];
-
   return (
-    <div
-      className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-2 mb-3 select-none"
+    <section
+      aria-label="العروض الترويجية"
+      className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 mb-4 select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       <div
-        className="relative rounded-[26px] sm:rounded-[30px] overflow-hidden text-white shadow-xl transition-all duration-700 min-h-[175px] sm:min-h-[220px] flex items-center border border-white/10"
-        style={{ background: slide.bgGradient }}
+        className={`relative rounded-3xl overflow-hidden border border-white/15 transition-colors duration-500 ease-rafiq min-h-[190px] sm:min-h-[220px] flex items-center ${slide.surfaceClass} ${
+          slide.actionType === 'delivery'
+            ? 'text-store-secondary-contrast'
+            : slide.actionType === 'guarantee'
+            ? 'text-store-footer-text'
+            : 'text-store-primary-contrast'
+        }`}
       >
-        {/* Subtle Background Pattern */}
+        {/* Subtle Architectural Dot Pattern (no blur orbs or gradients) */}
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-10 pointer-events-none"
           style={{
-            backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)',
-            backgroundSize: '22px 22px',
+            backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
           }}
         />
 
-        {/* Ambient Blur Orb */}
-        <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-
         {/* Slide Content */}
-        <div className="relative z-10 p-4 sm:p-7 w-full flex flex-col justify-between h-full">
-          <div className="max-w-2xl space-y-1.5 sm:space-y-2 text-right">
+        <div className="relative z-10 p-5 sm:p-8 w-full flex flex-col justify-between gap-4">
+          <div className="max-w-[680px] space-y-2 text-right">
             {/* Tag Pill */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] font-black text-amber-300 shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 caption-3 text-store-accent">
               {slide.badgeIcon}
               <span>{slide.tag}</span>
             </div>
 
-            {/* Headline */}
-            <h2 className="text-base sm:text-2xl lg:text-3xl font-black leading-tight tracking-tight">
+            {/* Heading with B5 text gradient */}
+            <h2 className="text-xl sm:text-3xl font-semibold leading-tight tracking-tight bg-gradient-to-l from-white to-[#CBD9D4] bg-clip-text text-transparent">
               {slide.title}{' '}
-              <span className="text-amber-300 underline decoration-amber-400/40">
+              <span className="text-store-accent">
                 {slide.highlight}
               </span>
             </h2>
 
             {/* Subtitle */}
-            <p className="text-xs sm:text-sm text-white/85 line-clamp-2 max-w-xl font-medium leading-relaxed">
+            <p className="body-5 sm:body-3 text-white/85 line-clamp-2 max-w-[680px] leading-relaxed">
               {slide.subtitle}
             </p>
           </div>
 
           {/* Action Row & Navigation Controls */}
-          <div className="pt-2 sm:pt-3 flex items-center justify-between gap-3">
+          <div className="pt-1 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => handleAction(slide.actionType)}
-              className="inline-flex items-center gap-1.5 sm:gap-2 bg-white text-slate-950 hover:bg-amber-300 hover:text-slate-950 font-black px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-xs sm:text-sm shadow-md transition-all btn-spring cursor-pointer"
+              className="inline-flex items-center gap-2 bg-white text-[#0F172A] hover:bg-store-accent hover:text-store-accent-contrast px-4 py-2 rounded-xl button-sm sm:button-md btn-spring cursor-pointer"
             >
               <span>{slide.ctaText}</span>
-              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
             </button>
 
-            {/* Navigation Indicators & Arrows */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handlePrev}
-                className="hidden sm:flex w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 items-center justify-center text-white transition-colors"
-                title="السابق"
-                aria-label="السابق"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+            {slides.length > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="hidden sm:flex w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 items-center justify-center text-white transition-colors duration-300 ease-rafiq cursor-pointer"
+                  title="السابق"
+                  aria-label="الشريحة السابقة"
+                >
+                  <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+                </button>
 
-              <div className="flex items-center gap-1.5 px-1">
-                {slides.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCurrentSlide(idx)}
-                    className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
-                      idx === currentSlide
-                        ? 'w-5 sm:w-6 bg-white shadow-xs'
-                        : 'w-1.5 sm:w-2 bg-white/40 hover:bg-white/70'
-                    }`}
-                    aria-label={`الشريحة ${idx + 1}`}
-                  />
-                ))}
+                <div className="flex items-center gap-1.5 px-1">
+                  {slides.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setCurrentSlide(idx)}
+                      className={`h-2 rounded-full transition-all duration-300 ease-rafiq cursor-pointer ${
+                        idx === activeSlideIndex
+                          ? 'w-6 bg-white'
+                          : 'w-2 bg-white/40 hover:bg-white/70'
+                      }`}
+                      aria-label={`الشريحة ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="hidden sm:flex w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 items-center justify-center text-white transition-colors duration-300 ease-rafiq cursor-pointer"
+                  title="التالي"
+                  aria-label="الشريحة التالية"
+                >
+                  <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                className="hidden sm:flex w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 items-center justify-center text-white transition-colors"
-                title="التالي"
-                aria-label="التالي"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-            </div>
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

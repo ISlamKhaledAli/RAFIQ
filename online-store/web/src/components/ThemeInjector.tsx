@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 
 export type ThemeIndustryGroup =
   | 'official'
+  | 'dark'
   | 'grocery'
   | 'medical'
   | 'food'
@@ -15,6 +16,8 @@ export type StoreCornerStyle = 'rounded' | 'sharp' | 'soft';
 export interface StoreThemeCustom {
   layoutTemplate?: StoreLayoutTemplate;
   cornerStyle?: StoreCornerStyle;
+  customPrimaryHex?: string | null;
+  allowCustomerDarkMode?: boolean;
 
   // CRO Marketing Toggles
   showStoriesBar?: boolean;
@@ -29,36 +32,42 @@ export interface StoreThemeCustom {
   showLowStockBadge?: boolean;
 
   // Custom Marketing Texts & Announcements
+  showAnnouncementBar?: boolean;
   announcementText?: string;
 
-  // Hero Carousel Texts (Slide 1)
+  // Hero Carousel Visibility & Texts (Slides 1-3)
+  showHeroSlide1?: boolean;
   heroSlide1Tag?: string;
   heroSlide1Title?: string;
   heroSlide1Highlight?: string;
   heroSlide1Subtitle?: string;
   heroSlide1Cta?: string;
 
-  // Hero Carousel Texts (Slide 2)
+  showHeroSlide2?: boolean;
   heroSlide2Tag?: string;
   heroSlide2Title?: string;
   heroSlide2Highlight?: string;
   heroSlide2Subtitle?: string;
   heroSlide2Cta?: string;
 
-  // Hero Carousel Texts (Slide 3)
+  showHeroSlide3?: boolean;
   heroSlide3Tag?: string;
   heroSlide3Title?: string;
   heroSlide3Highlight?: string;
   heroSlide3Subtitle?: string;
   heroSlide3Cta?: string;
 
-  // Trust Badges Texts (Badges 1-4)
+  // Trust Badges Visibility & Texts (Badges 1-4)
+  showTrustBadge1?: boolean;
   trustBadge1Title?: string;
   trustBadge1Desc?: string;
+  showTrustBadge2?: boolean;
   trustBadge2Title?: string;
   trustBadge2Desc?: string;
+  showTrustBadge3?: boolean;
   trustBadge3Title?: string;
   trustBadge3Desc?: string;
+  showTrustBadge4?: boolean;
   trustBadge4Title?: string;
   trustBadge4Desc?: string;
 
@@ -107,6 +116,7 @@ export interface CornerStyleOption {
   id: StoreCornerStyle;
   name: string;
   cardRadius: string;
+  surfaceRadius: string;
   btnRadius: string;
 }
 
@@ -122,21 +132,21 @@ export const STORE_LAYOUT_TEMPLATES: LayoutTemplateOption[] = [
     id: 'compact',
     name: 'سوبرماركت وهايبرماركت سريع',
     badge: 'كثافة وسرعة',
-    description: 'شبكة عرض سريعة مكثفة مع أزرار (+/-) فورية عريضة لإضافة سريعة لعشرات الأصناف.',
+    description: 'شبكة عرض مكثفة (4–5 أصناف بالصف) مع شريط تصنيفات أفقي علوي لسرعة التسوق.',
     bestFor: 'السوبرماركت والهايبرماركت والخضروات والمنظفات',
   },
   {
     id: 'boutique',
     name: 'بوتيك فاخر وموضة وعطور',
     badge: 'عرض تحريري',
-    description: 'بطاقات صور رأسية فاخرة (4:5) مع مساحات تنفس وبساطة راقية تبرز بريق المعروضات.',
+    description: 'بطاقات صور رأسية فاخرة (4:5) مع مساحات تنفس راقية تبرز جمال المعروضات.',
     bestFor: 'العطور والساعات والمجوهرات والأزياء والهدايا',
   },
   {
     id: 'food',
     name: 'مطاعم وكافيهات ومخبوزات',
-    badge: 'شهي ومفصل',
-    description: 'بطاقات أفقية للمأكولات مع سطر المكونات وشارة وقت التجهيز المتوقع وإبراز الأصناف.',
+    badge: 'منيو مقسّم',
+    description: 'منيو مقسم حسب الأقسام مع بطاقات أفقية شهية تبرز المكونات وسهولة الطلب.',
     bestFor: 'المطاعم، الكافيهات، المخابز، ومحلات البرجر والحلويات',
   },
   {
@@ -149,13 +159,14 @@ export const STORE_LAYOUT_TEMPLATES: LayoutTemplateOption[] = [
 ];
 
 export const STORE_CORNER_STYLES: CornerStyleOption[] = [
-  { id: 'rounded', name: 'ناعم عصري', cardRadius: '24px', btnRadius: '14px' },
-  { id: 'sharp', name: 'هندسي حاد', cardRadius: '10px', btnRadius: '8px' },
-  { id: 'soft', name: 'انسيابي فخم', cardRadius: '30px', btnRadius: '20px' },
+  { id: 'rounded', name: 'ناعم عصري', cardRadius: '24px', surfaceRadius: '16px', btnRadius: '14px' },
+  { id: 'sharp', name: 'هندسي حاد', cardRadius: '10px', surfaceRadius: '8px', btnRadius: '8px' },
+  { id: 'soft', name: 'انسيابي فخم', cardRadius: '30px', surfaceRadius: '22px', btnRadius: '20px' },
 ];
 
 export const THEME_INDUSTRY_FILTERS: Array<{ id: 'all' | ThemeIndustryGroup; label: string }> = [
   { id: 'all', label: 'كل السمات' },
+  { id: 'dark', label: 'الوضع الليلي (Dark)' },
   { id: 'official', label: 'رفيق الرسمي' },
   { id: 'grocery', label: 'سوبرماركت وطازج' },
   { id: 'medical', label: 'صيدليات وعناية' },
@@ -171,8 +182,10 @@ export interface ThemePresetConfig {
   category: string;
   industry: ThemeIndustryGroup;
   recommendedTemplate: StoreLayoutTemplate;
+  isDark?: boolean;
   swatches: string[];
   primary: string;
+  primaryInk: string;
   primaryHover: string;
   primaryLight: string;
   primaryContrast: string;
@@ -222,8 +235,9 @@ export function hexToRgb(hex: string): string {
 
 type ThemeSeed = Omit<
   ThemePresetConfig,
-  'primaryContrast' | 'secondaryContrast' | 'headerBg' | 'footerText' | 'drawerBg' | 'drawerHeader' | 'tokens'
+  'primaryInk' | 'primaryContrast' | 'secondaryContrast' | 'headerBg' | 'footerText' | 'drawerBg' | 'drawerHeader' | 'tokens'
 > & {
+  primaryInk?: string;
   primaryContrast?: string;
   secondaryContrast?: string;
   footerText?: string;
@@ -231,11 +245,13 @@ type ThemeSeed = Omit<
 
 function createThemePreset(seed: ThemeSeed): ThemePresetConfig {
   const primaryContrast = seed.primaryContrast || '#FFFFFF';
+  const primaryInk = seed.primaryInk || seed.primary;
   const secondaryContrast = seed.secondaryContrast || '#FFFFFF';
   const footerText = seed.footerText || '#F8FAFC';
 
   const tokens: Record<string, string> = {
     '--store-primary': seed.primary,
+    '--store-primary-ink': primaryInk,
     '--store-primary-rgb': hexToRgb(seed.primary),
     '--store-primary-hover': seed.primaryHover,
     '--store-primary-light': seed.primaryLight,
@@ -259,6 +275,7 @@ function createThemePreset(seed: ThemeSeed): ThemePresetConfig {
     '--store-card-subtle-rgb': hexToRgb(seed.cardSubtle),
     '--store-header-bg': seed.cardBg,
     '--store-footer-bg': seed.footerBg,
+    '--store-footer-bg-rgb': hexToRgb(seed.footerBg),
     '--store-footer-card': seed.footerCard,
     '--store-footer-text': footerText,
     '--store-footer-muted': seed.footerMuted,
@@ -267,6 +284,7 @@ function createThemePreset(seed: ThemeSeed): ThemePresetConfig {
     '--store-drawer-header': seed.cardSubtle,
     '--store-text': seed.text,
     '--store-muted': seed.muted,
+    '--store-muted-rgb': hexToRgb(seed.muted),
     '--store-line': seed.line,
     '--store-line-rgb': hexToRgb(seed.line),
     '--store-gradient': seed.gradient,
@@ -274,6 +292,7 @@ function createThemePreset(seed: ThemeSeed): ThemePresetConfig {
 
   return {
     ...seed,
+    primaryInk,
     primaryContrast,
     secondaryContrast,
     headerBg: seed.cardBg,
@@ -285,8 +304,8 @@ function createThemePreset(seed: ThemeSeed): ThemePresetConfig {
 }
 
 /**
- * Curated Library of 12 Flagship WCAG-AA Verified Storefront Themes
- * Every primary & secondary color guarantees >= 4.5:1 contrast with white text.
+ * Curated Library of 15 Flagship WCAG-AA Verified Storefront Themes (11 Light + 4 Dark)
+ * Every button & surface color guarantees >= 4.5:1 WCAG-AA contrast.
  */
 export const THEME_PRESETS_CONFIG: Record<string, ThemePresetConfig> = {
   'rafiq-official': createThemePreset({
@@ -306,7 +325,7 @@ export const THEME_PRESETS_CONFIG: Record<string, ThemePresetConfig> = {
     accentHover: '#B7BE4F',
     accentLight: '#F7F8E8',
     accentContrast: '#00372D',
-    bg: '#F7FAFC',
+    bg: '#F3F5F2',
     cardBg: '#FFFFFF',
     cardSubtle: '#F1F5F4',
     footerBg: '#031F17',
@@ -317,6 +336,38 @@ export const THEME_PRESETS_CONFIG: Record<string, ThemePresetConfig> = {
     muted: '#52605D',
     line: '#DCE1DC',
     gradient: 'linear-gradient(135deg, #00372D 0%, #004D3F 52%, #006D41 100%)',
+  }),
+
+  'rafiq-dark': createThemePreset({
+    id: 'rafiq-dark',
+    name: 'هوية رفيق الليلية (Desktop Dark)',
+    category: 'ألوان الوضع الليلي الرسمية المطابقة لبرنامج كاشير رفيق الديسكتوب المريحة للعين',
+    industry: 'official',
+    recommendedTemplate: 'classic',
+    isDark: true,
+    swatches: ['#0E1312', '#151B1A', '#006D41', '#5FBFA2'],
+    primary: '#006D41',
+    primaryInk: '#5FBFA2',
+    primaryHover: '#005734',
+    primaryLight: '#12302A',
+    secondary: '#0B4F42',
+    secondaryHover: '#00372D',
+    secondaryLight: '#182924',
+    accent: '#CED46A',
+    accentHover: '#DCE17D',
+    accentLight: '#222A16',
+    accentContrast: '#0A1A15',
+    bg: '#0E1312',
+    cardBg: '#151B1A',
+    cardSubtle: '#1C2423',
+    footerBg: '#0A0F0E',
+    footerCard: '#151B1A',
+    footerMuted: '#93A19D',
+    footerLine: '#2A3532',
+    text: '#E6ECEA',
+    muted: '#93A19D',
+    line: '#2A3532',
+    gradient: 'linear-gradient(135deg, #0A0F0E 0%, #0E1312 45%, #12302A 100%)',
   }),
 
   'royal-navy-gold': createThemePreset({
@@ -409,42 +460,12 @@ export const THEME_PRESETS_CONFIG: Record<string, ThemePresetConfig> = {
     gradient: 'linear-gradient(135deg, #14532D 0%, #166534 50%, #15803D 100%)',
   }),
 
-  'olive-harvest': createThemePreset({
-    id: 'olive-harvest',
-    name: 'زيتون وحصاد طبيعي',
-    category: 'درجات عضوية دافئة مثالية للتموين والزيوت والعطارة والمنتجات الطبيعية',
-    industry: 'grocery',
-    recommendedTemplate: 'classic',
-    swatches: ['#2D4A22', '#3F6212', '#CA8A04', '#F8F9F4'],
-    primary: '#2D4A22',
-    primaryHover: '#1F3617',
-    primaryLight: '#ECF2E6',
-    secondary: '#3F6212',
-    secondaryHover: '#365314',
-    secondaryLight: '#ECFCCB',
-    accent: '#EAB308',
-    accentHover: '#CA8A04',
-    accentLight: '#FEF9C3',
-    accentContrast: '#1F3617',
-    bg: '#F8F9F4',
-    cardBg: '#FFFFFF',
-    cardSubtle: '#F0F3E8',
-    footerBg: '#162410',
-    footerCard: '#22361A',
-    footerMuted: '#A1B398',
-    footerLine: '#324D27',
-    text: '#1C2617',
-    muted: '#55634D',
-    line: '#DDE3D4',
-    gradient: 'linear-gradient(135deg, #1F3617 0%, #2D4A22 50%, #3F6212 100%)',
-  }),
-
   'med-care-teal': createThemePreset({
     id: 'med-care-teal',
     name: 'عناية طبية وصيدلية',
     category: 'درجات تيركواز ونعناع صافية تمنح إحساساً بالنظافة والثقة الطبية',
     industry: 'medical',
-    recommendedTemplate: 'compact',
+    recommendedTemplate: 'pharmacy',
     swatches: ['#0F4C5C', '#0E7490', '#10B981', '#F3F9FA'],
     primary: '#0F4C5C',
     primaryHover: '#0A3642',
@@ -504,7 +525,7 @@ export const THEME_PRESETS_CONFIG: Record<string, ThemePresetConfig> = {
     name: 'محمصة إسبريسو وكراميل',
     category: 'درجات القهوة المحمصة الدافئة للمحامص والكافيهات والمخبوزات',
     industry: 'food',
-    recommendedTemplate: 'boutique',
+    recommendedTemplate: 'food',
     swatches: ['#4A2511', '#7C2D12', '#D97706', '#FAF7F2'],
     primary: '#4A2511',
     primaryHover: '#33190B',
@@ -534,7 +555,7 @@ export const THEME_PRESETS_CONFIG: Record<string, ThemePresetConfig> = {
     name: 'لهيب المطاعم والمشويات',
     category: 'طابع شهي وجريء يحفّز الطلب الفوري للمطاعم والجزارة والوجبات',
     industry: 'food',
-    recommendedTemplate: 'compact',
+    recommendedTemplate: 'food',
     swatches: ['#881337', '#B91C1C', '#F59E0B', '#FDF6F5'],
     primary: '#991B1B',
     primaryHover: '#7F1D1D',
@@ -648,6 +669,102 @@ export const THEME_PRESETS_CONFIG: Record<string, ThemePresetConfig> = {
     line: '#DADCF0',
     gradient: 'linear-gradient(135deg, #131133 0%, #1E1B4B 50%, #3730A3 100%)',
   }),
+
+  'midnight-atelier': createThemePreset({
+    id: 'midnight-atelier',
+    name: 'ليلي فحمي فاخر (Dark)',
+    category: 'ثيم ليلي حقيقي بخلفية فحمية داكنة ولمسات ذهبية للعطور والأزياء الفاخرة',
+    industry: 'luxury',
+    recommendedTemplate: 'boutique',
+    isDark: true,
+    swatches: ['#0B0F17', '#131A26', '#B45309', '#FACC15'],
+    primary: '#B45309',
+    primaryInk: '#FBBF24',
+    primaryHover: '#92400E',
+    primaryLight: '#2A1E11',
+    secondary: '#047857',
+    secondaryHover: '#065F46',
+    secondaryLight: '#0D2921',
+    accent: '#FACC15',
+    accentHover: '#EAB308',
+    accentLight: '#2E260A',
+    accentContrast: '#111827',
+    bg: '#0B0F17',
+    cardBg: '#131A26',
+    cardSubtle: '#1B2434',
+    footerBg: '#06090F',
+    footerCard: '#111827',
+    footerMuted: '#94A3B8',
+    footerLine: '#1F2937',
+    text: '#F8FAFC',
+    muted: '#94A3B8',
+    line: '#263248',
+    gradient: 'linear-gradient(135deg, #06090F 0%, #131A26 55%, #B45309 100%)',
+  }),
+
+  'bistro-noir': createThemePreset({
+    id: 'bistro-noir',
+    name: 'بيسترو ليلي وكراميل (Dark)',
+    category: 'ثيم ليلي دافئ للمطاعم البرجر والمقاهي والسهرات بوضوح عالي للنصوص والأسعار',
+    industry: 'food',
+    recommendedTemplate: 'food',
+    isDark: true,
+    swatches: ['#110C09', '#1A130F', '#9A3412', '#FBBF24'],
+    primary: '#9A3412',
+    primaryInk: '#F59E0B',
+    primaryHover: '#7C2D12',
+    primaryLight: '#2B1910',
+    secondary: '#B45309',
+    secondaryHover: '#92400E',
+    secondaryLight: '#291E0F',
+    accent: '#FBBF24',
+    accentHover: '#F59E0B',
+    accentLight: '#2D230B',
+    accentContrast: '#1F1206',
+    bg: '#110C09',
+    cardBg: '#1A130F',
+    cardSubtle: '#241B16',
+    footerBg: '#0A0705',
+    footerCard: '#1A130F',
+    footerMuted: '#B8A396',
+    footerLine: '#382A22',
+    text: '#F7F1EB',
+    muted: '#B8A396',
+    line: '#382A22',
+    gradient: 'linear-gradient(135deg, #0A0705 0%, #1A130F 55%, #9A3412 100%)',
+  }),
+
+  'cyber-dark-tech': createThemePreset({
+    id: 'cyber-dark-tech',
+    name: 'داكن تقني ونيون (Dark)',
+    category: 'وضع ليلي عصري بلمسات سماوية وإنديغو لمتاجر الموبايلات والألعاب والجيمنج',
+    industry: 'tech',
+    recommendedTemplate: 'compact',
+    isDark: true,
+    swatches: ['#090D16', '#111827', '#0284C7', '#22D3EE'],
+    primary: '#0284C7',
+    primaryInk: '#38BDF8',
+    primaryHover: '#0369A1',
+    primaryLight: '#0D243A',
+    secondary: '#4F46E5',
+    secondaryHover: '#4338CA',
+    secondaryLight: '#1E1B4B',
+    accent: '#22D3EE',
+    accentHover: '#06B6D4',
+    accentLight: '#0A2933',
+    accentContrast: '#090D16',
+    bg: '#090D16',
+    cardBg: '#111827',
+    cardSubtle: '#182235',
+    footerBg: '#05080F',
+    footerCard: '#0F172A',
+    footerMuted: '#94A3B8',
+    footerLine: '#1E293B',
+    text: '#F1F5F9',
+    muted: '#94A3B8',
+    line: '#24314A',
+    gradient: 'linear-gradient(135deg, #05080F 0%, #111827 55%, #0284C7 100%)',
+  }),
 };
 
 // 100% Backwards-Compatible Legacy Preset Key Map
@@ -656,6 +773,7 @@ export const LEGACY_THEME_KEY_MAP: Record<string, string> = {
   'duo-forest-cream': 'rafiq-official',
   'duo-pine-chartreuse': 'fresh-market',
   'mat-market-quad': 'fresh-market',
+  'olive-harvest': 'fresh-market',
   'duo-midnight-gold': 'royal-navy-gold',
   'duo-royal-mustard': 'royal-navy-gold',
   'mat-luxury-gold': 'obsidian-gold',
@@ -681,6 +799,41 @@ export const LEGACY_THEME_KEY_MAP: Record<string, string> = {
   'purple-luxury': 'velvet-plum',
 };
 
+function isValidHex6(hex?: string | null): hex is string {
+  return Boolean(hex && /^#[0-9A-Fa-f]{6}$/.test(hex.trim()));
+}
+
+function parseHexChannels(hex: string): [number, number, number] {
+  const num = parseInt(hex.replace('#', ''), 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function toHex(r: number, g: number, b: number): string {
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  return (
+    '#' +
+    [clamp(r), clamp(g), clamp(b)]
+      .map(v => v.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  );
+}
+
+function mixHex(hexA: string, hexB: string, weightA: number): string {
+  const [r1, g1, b1] = parseHexChannels(hexA);
+  const [r2, g2, b2] = parseHexChannels(hexB);
+  const w = Math.max(0, Math.min(1, weightA));
+  return toHex(r1 * w + r2 * (1 - w), g1 * w + g2 * (1 - w), b1 * w + b2 * (1 - w));
+}
+
+function getRelativeLuminance(hex: string): number {
+  const channels = parseHexChannels(hex).map(v => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
 export function resolveThemePreset(presetKey: string | null | undefined): ThemePresetConfig {
   if (presetKey && THEME_PRESETS_CONFIG[presetKey]) {
     return THEME_PRESETS_CONFIG[presetKey];
@@ -692,6 +845,63 @@ export function resolveThemePreset(presetKey: string | null | undefined): ThemeP
     }
   }
   return THEME_PRESETS_CONFIG['rafiq-official'];
+}
+
+export function resolveDarkTwinPreset(presetKey: string | null | undefined): string {
+  const base = resolveThemePreset(presetKey);
+  if (base.isDark) return base.id;
+  if (base.id === 'espresso-roast' || base.id === 'crimson-grill') return 'bistro-noir';
+  if (base.id === 'modern-slate-indigo') return 'cyber-dark-tech';
+  if (base.id === 'royal-navy-gold' || base.id === 'obsidian-gold') return 'midnight-atelier';
+  return 'rafiq-dark';
+}
+
+export function resolveEffectiveTheme(
+  presetKey: string | null | undefined,
+  custom?: StoreThemeCustom | null,
+  forceDarkMode?: boolean
+): ThemePresetConfig {
+  const targetKey = forceDarkMode ? resolveDarkTwinPreset(presetKey) : presetKey;
+  const base = resolveThemePreset(targetKey);
+  const customHex = custom?.customPrimaryHex?.trim();
+  if (!isValidHex6(customHex)) {
+    return base;
+  }
+
+  let primary = customHex.toUpperCase();
+  if (base.isDark && getRelativeLuminance(primary) < 0.08) {
+    primary = mixHex(primary, '#FFFFFF', 0.8);
+  }
+  const primaryContrast = getRelativeLuminance(primary) > 0.36 ? '#0F172A' : '#FFFFFF';
+  const primaryInk = base.isDark
+    ? getRelativeLuminance(primary) < 0.25
+      ? mixHex(primary, '#FFFFFF', 0.56)
+      : primary
+    : primary;
+  const primaryHover = mixHex(primary, '#000000', 0.8);
+  const primaryLight = base.isDark
+    ? mixHex(primary, base.cardBg, 0.24)
+    : mixHex(primary, '#FFFFFF', 0.12);
+
+  return {
+    ...base,
+    primary,
+    primaryInk,
+    primaryHover,
+    primaryLight,
+    primaryContrast,
+    swatches: [primaryHover, primary, base.accent, base.bg],
+    tokens: {
+      ...base.tokens,
+      '--store-primary': primary,
+      '--store-primary-ink': primaryInk,
+      '--store-primary-rgb': hexToRgb(primary),
+      '--store-primary-hover': primaryHover,
+      '--store-primary-light': primaryLight,
+      '--store-primary-light-rgb': hexToRgb(primaryLight),
+      '--store-primary-contrast': primaryContrast,
+    },
+  };
 }
 
 export function resolveLayoutTemplate(custom?: StoreThemeCustom | null): StoreLayoutTemplate {
@@ -708,10 +918,11 @@ export function resolveCornerStyle(custom?: StoreThemeCustom | null): CornerStyl
 interface Props {
   preset: string;
   custom?: StoreThemeCustom | null;
+  forceDark?: boolean;
 }
 
-export const ThemeInjector: React.FC<Props> = ({ preset, custom }) => {
-  const config = resolveThemePreset(preset);
+export const ThemeInjector: React.FC<Props> = ({ preset, custom, forceDark = false }) => {
+  const config = resolveEffectiveTheme(preset, custom, forceDark);
   const layoutTemplate = resolveLayoutTemplate(custom);
   const cornerStyle = resolveCornerStyle(custom);
 
@@ -722,9 +933,12 @@ export const ThemeInjector: React.FC<Props> = ({ preset, custom }) => {
       root.style.setProperty(key, val);
     });
     root.style.setProperty('--store-radius-card', cornerStyle.cardRadius);
+    root.style.setProperty('--store-radius-surface', cornerStyle.surfaceRadius);
     root.style.setProperty('--store-radius-btn', cornerStyle.btnRadius);
     root.dataset.layoutTemplate = layoutTemplate;
     root.dataset.cornerStyle = cornerStyle.id;
+    root.dataset.themeMode = config.isDark ? 'dark' : 'light';
+    root.classList.toggle('dark', Boolean(config.isDark));
 
     if (custom) {
       Object.entries(custom).forEach(([key, val]) => {

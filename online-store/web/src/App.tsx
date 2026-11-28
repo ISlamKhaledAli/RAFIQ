@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, Suspense, lazy } from 'react';
 import type { Store, Category, Product, CartItem } from './types';
 import { apiClient, MOCK_STORE, MOCK_CATEGORIES, MOCK_PRODUCTS, StoreUnavailableError } from './api/client';
 import {
@@ -15,21 +15,42 @@ import { CategoryPills } from './components/CategoryPills';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer } from './components/CartDrawer';
-import { CheckoutModal } from './components/CheckoutModal';
-import { OrderSuccessModal } from './components/OrderSuccessModal';
-import { OrderTrackerModal } from './components/OrderTrackerModal';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { FloatingCartBar } from './components/FloatingCartBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Toast } from './components/Toast';
 import { RafiqBrandingCard } from './components/RafiqBrandingCard';
-import { StoreNotFoundPage } from './components/StoreNotFoundPage';
 import { StoreStoriesBar } from './components/StoreStoriesBar';
 import { HeroPromoCarousel } from './components/HeroPromoCarousel';
+import { DesktopHero } from './components/DesktopHero';
 import { TrustBadgesStrip } from './components/TrustBadgesStrip';
 import { ProductGridSkeleton } from './components/ProductGridSkeleton';
-import { InstantSearchModal } from './components/InstantSearchModal';
-import { Flame, Star, SearchX, MapPin, Clock, ShieldCheck, CheckCircle2, Loader2, Heart, Sliders } from 'lucide-react';
+import { RevealSection } from './components/RevealSection';
+import { TaglineRevealSection } from './components/TaglineRevealSection';
+import { StoreFaqSection } from './components/StoreFaqSection';
+import type { LegalDocType } from './components/LegalModal';
+import { Flame, SearchX, MapPin, Clock, ShieldCheck, CheckCircle2, Loader2, Heart, Sliders } from 'lucide-react';
+
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage }))
+);
+const CheckoutModal = lazy(() =>
+  import('./components/CheckoutModal').then(m => ({ default: m.CheckoutModal }))
+);
+const OrderSuccessModal = lazy(() =>
+  import('./components/OrderSuccessModal').then(m => ({ default: m.OrderSuccessModal }))
+);
+const OrderTrackerModal = lazy(() =>
+  import('./components/OrderTrackerModal').then(m => ({ default: m.OrderTrackerModal }))
+);
+const InstantSearchModal = lazy(() =>
+  import('./components/InstantSearchModal').then(m => ({ default: m.InstantSearchModal }))
+);
+const StoreNotFoundPage = lazy(() =>
+  import('./components/StoreNotFoundPage').then(m => ({ default: m.StoreNotFoundPage }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then(m => ({ default: m.LegalModal }))
+);
 
 const STOREFRONT_PAGE_SIZE = 48;
 
@@ -230,17 +251,111 @@ export const App: React.FC = () => {
   const showWishlist = themeCustom.showWishlist !== false;
   const showSavingsBadge = themeCustom.showSavingsBadge !== false;
   const showLowStockBadge = themeCustom.showLowStockBadge !== false;
+  const allowCustomerDarkMode = themeCustom.allowCustomerDarkMode !== false;
+
+  const [adminDarkMode, setAdminDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('rafiq_admin_dark_mode') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleAdminDarkMode = useCallback(() => {
+    setAdminDarkMode(prev => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('rafiq_admin_dark_mode', String(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const [storeDarkMode, setStoreDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(`rafiq_store_dark_pref:${storeSlug || 'rafiq'}`) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      setStoreDarkMode(
+        window.localStorage.getItem(`rafiq_store_dark_pref:${storeSlug || 'rafiq'}`) === 'true'
+      );
+    } catch {}
+  }, [storeSlug]);
+
+  const handleToggleStoreDarkMode = useCallback(() => {
+    setStoreDarkMode(prev => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(`rafiq_store_dark_pref:${storeSlug || 'rafiq'}`, String(next));
+      } catch {}
+      return next;
+    });
+  }, [storeSlug]);
+
+  const baseThemePresetObj = useMemo(
+    () => resolveThemePreset(themePreset || store.theme_preset),
+    [themePreset, store.theme_preset]
+  );
+  const effectiveForceDark = !baseThemePresetObj.isDark && allowCustomerDarkMode && storeDarkMode;
+  const showHeaderDarkToggle = !baseThemePresetObj.isDark && allowCustomerDarkMode;
+
+  const categoryNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of categories) {
+      if (c.id !== 'all' && c.id !== 'cat-1') {
+        map.set(c.id, c.name);
+      }
+    }
+    return map;
+  }, [categories]);
+
+  const deepLinkHandledRef = useRef(false);
+  useEffect(() => {
+    if (deepLinkHandledRef.current || products.length === 0 || isLoadingStore) return;
+    try {
+      const targetId = new URLSearchParams(window.location.search).get('product');
+      if (targetId) {
+        const matched = products.find(p => p.id === targetId);
+        if (matched) {
+          setSelectedProduct(matched);
+          deepLinkHandledRef.current = true;
+        }
+      }
+    } catch {}
+  }, [products, isLoadingStore]);
+
+  const handleCloseProductModal = () => {
+    setSelectedProduct(null);
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('product')) {
+        url.searchParams.delete('product');
+        window.history.replaceState({}, '', url.toString());
+      }
+    } catch {}
+  };
 
   const productsGridClass =
     activeLayoutTemplate === 'compact'
-      ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5'
+      ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5'
       : activeLayoutTemplate === 'boutique'
-      ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6'
+      ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-7'
       : activeLayoutTemplate === 'food'
       ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-3.5 sm:gap-5'
       : activeLayoutTemplate === 'pharmacy'
       ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4'
       : 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-5';
+
+  // Mobile quick filters toggle (keeps sticky mobile category bar compact!)
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Desktop quick filters
   const [featuredOnly, setFeaturedOnly] = useState(false);
@@ -263,6 +378,20 @@ export const App: React.FC = () => {
     } catch {}
     return 'store';
   });
+
+  // Scope Rafiq Desktop Admin Dark Mode attribute cleanly to admin portal only
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (currentView === 'admin' && !storeUnavailable && adminDarkMode) {
+      root.dataset.adminDark = 'true';
+    } else {
+      delete root.dataset.adminDark;
+    }
+    return () => {
+      delete root.dataset.adminDark;
+    };
+  }, [currentView, storeUnavailable, adminDarkMode]);
 
   const navigateToView = (view: 'store' | 'admin', defaultTab?: string) => {
     setCurrentView(view);
@@ -313,6 +442,7 @@ export const App: React.FC = () => {
   const [isTrackerOpen, setIsTrackerOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType>(null);
 
   // Toast Notification
   const [toast, setToast] = useState<{ visible: boolean; message: string; key: number }>({
@@ -666,10 +796,9 @@ export const App: React.FC = () => {
       const themeCfg = resolveThemePreset(themePreset || store.theme_preset || 'rafiq-official');
       const isOfficialDemo = store.slug === 'rafiq';
       const cleanName = (store.name || '').trim();
-      const displayStoreName =
-        cleanName.length > 0 && cleanName.toLowerCase() !== 'test'
-          ? cleanName
-          : (store.slug && store.slug !== 'test' ? store.slug : 'متجر رفيق');
+      const displayStoreName = isOfficialDemo
+        ? (cleanName && cleanName.toLowerCase() !== 'test' ? cleanName : 'متجر رفيق الرسمي')
+        : (cleanName || store.slug || 'متجر رفيق');
 
       const title =
         currentView === 'admin'
@@ -828,7 +957,39 @@ export const App: React.FC = () => {
     }
 
     return list;
-  }, [storefrontProducts, selectedCategoryId, featuredOnly, inStockOnly, wishlistOnly, wishlistIds, searchQuery]);
+  }, [storefrontProducts, selectedCategoryId, featuredOnly, inStockOnly, wishlistOnly, wishlistIds, searchQuery, activeStoryFilter]);
+
+  const foodGroupedSections = useMemo(() => {
+    if (
+      activeLayoutTemplate !== 'food' ||
+      Boolean(searchQuery.trim()) ||
+      featuredOnly ||
+      inStockOnly ||
+      wishlistOnly ||
+      (selectedCategoryId !== 'all' && selectedCategoryId !== 'cat-1')
+    ) {
+      return null;
+    }
+
+    const groups: Array<{ id: string; name: string; items: Product[] }> = [];
+    const groupedIds = new Set<string>();
+
+    for (const cat of storefrontCategories) {
+      if (cat.id === 'all' || cat.id === 'cat-1') continue;
+      const items = filteredProducts.filter(p => p.category_id === cat.id);
+      if (items.length > 0) {
+        groups.push({ id: cat.id, name: cat.name, items });
+        items.forEach(p => groupedIds.add(p.id));
+      }
+    }
+
+    const ungrouped = filteredProducts.filter(p => !groupedIds.has(p.id));
+    if (ungrouped.length > 0) {
+      groups.push({ id: 'other-items', name: 'أصناف متنوعة', items: ungrouped });
+    }
+
+    return groups.length > 0 ? groups : null;
+  }, [activeLayoutTemplate, searchQuery, featuredOnly, inStockOnly, wishlistOnly, selectedCategoryId, storefrontCategories, filteredProducts]);
 
   // Official Rafiq Motion Twin-Phase for Catalog Filtering & Search
   const [catalogMotionPhase, setCatalogMotionPhase] = useState<'a' | 'b'>('a');
@@ -870,20 +1031,21 @@ export const App: React.FC = () => {
     }
   };
 
-  // Branded Loading State (prevents flashing demo store on real/404 slugs)
+  // Branded Loading State (layout-matched skeleton prevents flashing demo store on real/404 slugs)
   if (isLoadingStore) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#F7FAFC] flex flex-col items-center justify-center p-6">
-        <div className="flex flex-col items-center gap-5 animate-fade-in-up">
-          <img
-            src="/logo_full.png"
-            alt="رفيق للمتاجر الإلكترونية"
-            className="h-11 sm:h-12 w-auto object-contain"
-          />
-          <div className="w-44 h-1.5 rounded-full bg-[#E6F2ED] overflow-hidden">
-            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#004D3F] to-[#006D41] animate-pulse" />
+      <div dir="rtl" className="min-h-screen bg-[#F7FAFC] p-4 sm:p-6">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="h-16 rounded-2xl bg-white border border-[#DCE1DC] px-4 flex items-center justify-between">
+            <img
+              src="/logo_full.png"
+              alt="رفيق للمتاجر الإلكترونية"
+              className="h-9 w-auto object-contain"
+            />
+            <span className="text-xs font-medium text-[#52605D]">جاري تحميل بيانات المتجر...</span>
           </div>
-          <p className="text-xs font-bold text-[#52605D]">جاري تحميل بيانات المتجر...</p>
+          <div className="h-44 rounded-3xl bg-white border border-[#DCE1DC] animate-pulse" />
+          <ProductGridSkeleton count={8} />
         </div>
       </div>
     );
@@ -892,42 +1054,63 @@ export const App: React.FC = () => {
   // Store Unavailable / Disabled Gate (404 Not Found, 403 Kill-Switch, or Network Error)
   if (storeUnavailable) {
     return (
-      <StoreNotFoundPage
-        status={storeUnavailable.status}
-        message={storeUnavailable.message}
-        code={storeUnavailable.code}
-        requestedSlug={storeSlug}
-        requestedPath={rawPathname}
-        onRetry={() => setReloadNonce(n => n + 1)}
-      />
+      <Suspense fallback={null}>
+        <StoreNotFoundPage
+          status={storeUnavailable.status}
+          message={storeUnavailable.message}
+          code={storeUnavailable.code}
+          requestedSlug={storeSlug}
+          requestedPath={rawPathname}
+          onRetry={() => setReloadNonce(n => n + 1)}
+        />
+      </Suspense>
     );
   }
 
-  // Full-Page Shopify Polaris Merchant Admin Portal
+  // Full-page Merchant Admin Portal (Code-split lazy chunk, isolated Rafiq Light/Dark Admin shell)
   if (currentView === 'admin') {
     return (
-      <div className="min-h-screen bg-[#F6F6F7]">
-        <ThemeInjector preset={themePreset} custom={store.theme_custom} />
-        <AdminDashboardPage
-          store={store}
-          categories={categories}
-          products={products}
-          currentThemePreset={themePreset}
-          onThemeChange={handleThemeChange}
-          onThemeCustomChange={handleThemeCustomChange}
-          onUpdateStore={updated => setStore(updated)}
-          onCategoriesChange={setCategories}
-          onProductsChange={setProducts}
-          onBackToStore={() => navigateToView('store')}
-        />
+      <div className={`min-h-screen ${adminDarkMode ? 'bg-[#0E1312] text-[#E6ECEA]' : 'bg-[#F4F6F8] text-slate-900'}`}>
+        <ThemeInjector preset={adminDarkMode ? 'rafiq-dark' : 'rafiq-official'} custom={null} />
+        <Suspense
+          fallback={
+            <div dir="rtl" className="min-h-screen flex flex-col items-center justify-center gap-3 p-6">
+              <Loader2 className="w-7 h-7 animate-spin text-store-primary" strokeWidth={1.75} />
+              <p className="body-5 text-store-muted">جاري تحميل لوحة تحكم التاجر...</p>
+            </div>
+          }
+        >
+          <AdminDashboardPage
+            store={store}
+            categories={categories}
+            products={products}
+            currentThemePreset={themePreset}
+            adminDarkMode={adminDarkMode}
+            onToggleAdminDarkMode={handleToggleAdminDarkMode}
+            onThemeChange={handleThemeChange}
+            onThemeCustomChange={handleThemeCustomChange}
+            onUpdateStore={updated => setStore(updated)}
+            onCategoriesChange={setCategories}
+            onProductsChange={setProducts}
+            onBackToStore={() => navigateToView('store')}
+          />
+        </Suspense>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-store-bg text-store-text pb-28 sm:pb-0">
+    <div data-storefront-root="true" className="min-h-screen flex flex-col bg-store-bg text-store-text pb-28 sm:pb-0">
+      {/* Keyboard Skip to Main Content Link (B10) */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-store-primary focus:text-white focus:button-sm focus:shadow-lg"
+      >
+        تخطي إلى المنتجات
+      </a>
+
       {/* Dynamic Theme Injector */}
-      <ThemeInjector preset={themePreset} custom={store.theme_custom} />
+      <ThemeInjector preset={themePreset} custom={store.theme_custom} forceDark={effectiveForceDark} />
 
       {/* Floating Micro-Pill Toast Notification */}
       <Toast
@@ -940,11 +1123,15 @@ export const App: React.FC = () => {
       {/* Header */}
       <Header
         store={store}
+        showAnnouncementBar={themeCustom.showAnnouncementBar !== false}
         announcementText={themeCustom.announcementText}
         cartCount={cartCount}
         cartTotalPiasters={cartTotalPiasters}
         searchQuery={searchQuery}
         selectedDeliveryZone={selectedDeliveryZone}
+        isDarkMode={Boolean(baseThemePresetObj.isDark || effectiveForceDark)}
+        showDarkModeToggle={showHeaderDarkToggle}
+        onToggleDarkMode={handleToggleStoreDarkMode}
         onSearchChange={setSearchQuery}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenTracker={() => setIsTrackerOpen(true)}
@@ -953,7 +1140,90 @@ export const App: React.FC = () => {
         onOpenSearchModal={() => setIsSearchModalOpen(true)}
       />
 
-      {/* Interactive Stories Bar (Instagram-like Stories UX) */}
+      {/* Mobile-First Discovery Order: Hero -> Quick Stories -> Compact Trust Pills */}
+      {showPromoHero && (
+        store.slug === 'rafiq' ? (
+          <DesktopHero
+            store={store}
+            themeCustom={themeCustom}
+            onExploreOffers={() => {
+              setSelectedCategoryId('all');
+              setFeaturedOnly(true);
+            }}
+            onOpenDashboard={() => navigateToView('admin', 'theme')}
+          />
+        ) : (
+          <HeroPromoCarousel
+            store={store}
+            themeCustom={themeCustom}
+            onExploreOffers={() => {
+              setSelectedCategoryId('all');
+              setFeaturedOnly(true);
+            }}
+            onExploreDelivery={() => {
+              setIsCartOpen(true);
+            }}
+            onExploreGuarantee={() => {
+              setSelectedCategoryId('all');
+              setFeaturedOnly(false);
+              setInStockOnly(false);
+            }}
+          />
+        )
+      )}
+
+      {/* Mobile-First Curated Horizontal Snap Shelf Immediately Below Hero so Products Peak Above the 844px Fold */}
+      {!searchQuery && (selectedCategoryId === 'all' || selectedCategoryId === 'cat-1') && !featuredOnly && featuredProducts.length > 0 && (
+        <section aria-label="عروض وتخفيضات حصرية" className="sm:hidden w-full mt-2.5">
+          <div className="flex items-center justify-between mb-2 px-3">
+            <div className="flex items-center gap-2">
+              <span className="p-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
+                <Flame className="w-4 h-4" strokeWidth={1.75} />
+              </span>
+              <h3 className="title-4 font-semibold text-store-text">اختيارات وعروض اليوم</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFeaturedOnly(true)}
+              className="caption-3 text-store-primary cursor-pointer"
+            >
+              عرض الكل
+            </button>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-3 pb-1">
+            {featuredProducts.slice(0, 6).map(product => {
+              const inCart = cartItems.find(i => i.product.id === product.id)?.quantity || 0;
+              return (
+                <div
+                  key={product.id}
+                  className={`flex-shrink-0 snap-start ${
+                    activeLayoutTemplate === 'food'
+                      ? 'w-[86vw] min-w-[288px] max-w-[360px]'
+                      : 'w-[46vw] min-w-[172px] max-w-[210px]'
+                  }`}
+                >
+                  <ProductCard
+                    product={product}
+                    quantityInCart={inCart}
+                    layoutTemplate={activeLayoutTemplate}
+                    categoryName={product.category_id ? categoryNameMap.get(product.category_id) : undefined}
+                    isWishlisted={wishlistIds.has(product.id)}
+                    showWishlist={showWishlist}
+                    showSavingsBadge={showSavingsBadge}
+                    showLowStockBadge={showLowStockBadge}
+                    onAddToCart={handleAddToCart}
+                    onRemoveFromCart={handleRemoveFromCart}
+                    onSelectProduct={setSelectedProduct}
+                    onToggleWishlist={showWishlist ? toggleWishlist : undefined}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {showStoriesBar && (
         <StoreStoriesBar
           activeStoryId={activeStoryFilter}
@@ -962,168 +1232,185 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Hero Promo Banner Slider / Carousel */}
-      {showPromoHero && (
-        <HeroPromoCarousel
-          store={store}
-          themeCustom={themeCustom}
-          onExploreOffers={() => {
-            setSelectedCategoryId('all');
-            setFeaturedOnly(true);
-          }}
-          onExploreDelivery={() => {
-            setIsCartOpen(true);
-          }}
-          onExploreGuarantee={() => {
-            setSelectedCategoryId('all');
-            setFeaturedOnly(false);
-            setInStockOnly(false);
-          }}
-        />
+      {showTrustBadges && (
+        <RevealSection>
+          <TrustBadgesStrip themeCustom={themeCustom} />
+        </RevealSection>
       )}
 
-      {/* Trust & Guarantee Badges Strip */}
-      {showTrustBadges && <TrustBadgesStrip themeCustom={themeCustom} />}
-
-      {/* Mobile-Only Category Pills Bar (Sticky underneath Header on Scroll) */}
-      <div ref={categoriesSectionRef} className="sm:hidden px-3 w-full mt-1 sticky top-[84px] z-20 bg-store-bg/95 backdrop-blur-md pb-1 border-b border-store-line/60 shadow-2xs transition-all">
-        <CategoryPills
-          categories={storefrontCategories}
-          selectedCategoryId={selectedCategoryId}
-          onSelectCategory={id => {
-            setSelectedCategoryId(id);
-            setMobileTab('home');
-            setActiveStoryFilter(null);
-            if (id === 'all' || id === 'cat-1') {
-              setFeaturedOnly(false);
-            }
-          }}
-        />
-
-        {/* Mobile Quick Filter Chips */}
-        <div className="mt-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
-          {selectedCategoryId !== 'all' && selectedCategoryId !== 'cat-1' && (
-            <button
-              onClick={() => setFeaturedOnly(!featuredOnly)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all flex-shrink-0 ${
-                featuredOnly
-                  ? 'bg-store-accent text-store-accent-contrast shadow-xs'
-                  : 'bg-store-card text-store-text border border-store-line hover:border-store-primary/40'
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5" />
-              <span>عروض وتخفيضات</span>
-            </button>
-          )}
+      {/* Mobile-Only Category Pills Bar (Auto-aligned under sticky Header height) */}
+      <div
+        ref={categoriesSectionRef}
+        style={{ top: 'var(--store-mobile-header-h, 102px)' }}
+        className="sm:hidden px-3 w-full mt-2 sticky z-20 glass-header pb-1.5 border-b border-store-line"
+      >
+        <div className="flex items-center gap-2">
+          <div className="flex-1 min-w-0">
+            <CategoryPills
+              categories={storefrontCategories}
+              selectedCategoryId={selectedCategoryId}
+              onSelectCategory={id => {
+                setSelectedCategoryId(id);
+                setMobileTab('home');
+                setActiveStoryFilter(null);
+                if (id === 'all' || id === 'cat-1') {
+                  setFeaturedOnly(false);
+                }
+              }}
+            />
+          </div>
 
           <button
-            onClick={() => setInStockOnly(!inStockOnly)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all flex-shrink-0 ${
-              inStockOnly
-                ? 'bg-store-primary text-store-primary-contrast shadow-xs'
-                : 'bg-store-card text-store-text border border-store-line hover:border-store-primary/40'
+            type="button"
+            onClick={() => setShowMobileFilters(prev => !prev)}
+            aria-expanded={showMobileFilters}
+            aria-label="تصفية المنتجات"
+            className={`flex items-center gap-1 px-2.5 py-2 rounded-xl border caption-4 flex-shrink-0 btn-spring cursor-pointer ${
+              showMobileFilters || featuredOnly || inStockOnly || wishlistOnly
+                ? 'bg-store-primary text-store-primary-contrast border-store-primary'
+                : 'bg-store-card text-store-text border-store-line'
             }`}
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>المتوفر بالمخزن فقط</span>
+            <Sliders className="w-3.5 h-3.5" strokeWidth={1.75} />
+            {(featuredOnly || inStockOnly || wishlistOnly) && (
+              <span className="w-1.5 h-1.5 rounded-full bg-store-accent" />
+            )}
           </button>
+        </div>
 
-          {showWishlist && wishlistIds.size > 0 && (
+        {showMobileFilters && (
+          <div className="mt-2 flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 pt-1 border-t border-store-line/60">
             <button
-              onClick={() => setWishlistOnly(!wishlistOnly)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all flex-shrink-0 ${
-                wishlistOnly
-                  ? 'bg-rose-600 text-white shadow-xs'
-                  : 'bg-store-card text-store-text border border-store-line hover:border-rose-400'
+              type="button"
+              onClick={() => setFeaturedOnly(!featuredOnly)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full caption-3 transition-colors duration-300 ease-rafiq flex-shrink-0 cursor-pointer ${
+                featuredOnly
+                  ? 'bg-store-accent text-store-accent-contrast'
+                  : 'bg-store-card text-store-text border border-store-line'
               }`}
             >
-              <Heart className={`w-3.5 h-3.5 ${wishlistOnly ? 'fill-white text-white' : 'text-rose-500'}`} />
-              <span>المفضلة ({wishlistIds.size})</span>
+              <Flame className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>العروض</span>
             </button>
-          )}
 
-          {(featuredOnly || inStockOnly || wishlistOnly || activeStoryFilter) && (
             <button
-              onClick={() => {
-                setFeaturedOnly(false);
-                setInStockOnly(false);
-                setWishlistOnly(false);
-                setActiveStoryFilter(null);
-              }}
-              className="text-[11px] font-bold text-store-muted hover:text-store-text px-2 py-1 flex-shrink-0"
+              type="button"
+              onClick={() => setInStockOnly(!inStockOnly)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full caption-3 transition-colors duration-300 ease-rafiq flex-shrink-0 cursor-pointer ${
+                inStockOnly
+                  ? 'bg-store-primary text-store-primary-contrast'
+                  : 'bg-store-card text-store-text border border-store-line'
+              }`}
             >
-              إلغاء التصفية
+              <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>المتوفر فقط</span>
             </button>
-          )}
-        </div>
+
+            {showWishlist && wishlistIds.size > 0 && (
+              <button
+                type="button"
+                onClick={() => setWishlistOnly(!wishlistOnly)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full caption-3 transition-colors duration-300 ease-rafiq flex-shrink-0 cursor-pointer ${
+                  wishlistOnly
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-store-card text-store-text border border-store-line'
+                }`}
+              >
+                <Heart className={`w-3.5 h-3.5 ${wishlistOnly ? 'fill-white text-white' : 'text-rose-500'}`} strokeWidth={1.75} />
+                <span className="tabular-nums">المفضلة ({wishlistIds.size})</span>
+              </button>
+            )}
+
+            {(featuredOnly || inStockOnly || wishlistOnly || activeStoryFilter) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFeaturedOnly(false);
+                  setInStockOnly(false);
+                  setWishlistOnly(false);
+                  setActiveStoryFilter(null);
+                }}
+                className="caption-4 text-rose-600 px-2 py-1 flex-shrink-0 cursor-pointer"
+              >
+                مسح
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Mobile-Only Featured Carousel */}
-      {!searchQuery && (selectedCategoryId === 'all' || selectedCategoryId === 'cat-1') && !featuredOnly && featuredProducts.length > 0 && (
-        <section className="sm:hidden px-3 w-full mt-4">
-          <div className="flex items-center justify-between mb-2.5 px-0.5">
-            <div className="flex items-center gap-1.5">
-              <span className="p-1 rounded-lg bg-amber-500/10 text-amber-600">
-                <Flame className="w-4 h-4" />
-              </span>
-              <h3 className="text-sm font-black text-store-text">عروض وتخفيضات حصرية</h3>
+      {/* Main Content Area (Adapts structure based on Layout Template) */}
+      <div className={`${activeLayoutTemplate === 'boutique' ? 'max-w-6xl' : 'max-w-7xl'} mx-auto px-3 sm:px-6 lg:px-8 w-full flex-1 mt-4 sm:mt-6 mb-12`}>
+        {/* Top Full-Width Category Bar for Compact & Food Templates on Desktop */}
+        {(activeLayoutTemplate === 'compact' || activeLayoutTemplate === 'food') && (
+          <div className="hidden lg:flex items-center justify-between gap-4 bg-store-card rounded-2xl border border-store-line px-4 py-2.5 mb-5">
+            <div className="flex-1 min-w-0">
+              <CategoryPills
+                categories={storefrontCategories}
+                selectedCategoryId={selectedCategoryId}
+                onSelectCategory={id => {
+                  setSelectedCategoryId(id);
+                  setActiveStoryFilter(null);
+                  if (id === 'all' || id === 'cat-1') {
+                    setFeaturedOnly(false);
+                  }
+                }}
+              />
             </div>
-            <button
-              onClick={() => setFeaturedOnly(true)}
-              className="text-[11px] font-bold text-store-primary"
-            >
-              عرض الكل
-            </button>
-          </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            {featuredProducts.slice(0, 4).map(product => {
-              const inCart = cartItems.find(i => i.product.id === product.id)?.quantity || 0;
-              return (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  quantityInCart={inCart}
-                  layoutTemplate={activeLayoutTemplate}
-                  isWishlisted={wishlistIds.has(product.id)}
-                  showWishlist={showWishlist}
-                  showSavingsBadge={showSavingsBadge}
-                  showLowStockBadge={showLowStockBadge}
-                  onAddToCart={handleAddToCart}
-                  onRemoveFromCart={handleRemoveFromCart}
-                  onSelectProduct={setSelectedProduct}
-                  onToggleWishlist={showWishlist ? toggleWishlist : undefined}
-                />
-              );
-            })}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setFeaturedOnly(!featuredOnly)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl caption-3 border transition-colors cursor-pointer ${
+                  featuredOnly
+                    ? 'bg-store-accent text-store-accent-contrast border-store-accent'
+                    : 'bg-store-card-subtle text-store-text border-store-line hover:border-store-primary/40'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>العروض</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setInStockOnly(!inStockOnly)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl caption-3 border transition-colors cursor-pointer ${
+                  inStockOnly
+                    ? 'bg-store-primary text-store-primary-contrast border-store-primary'
+                    : 'bg-store-card-subtle text-store-text border-store-line hover:border-store-primary/40'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>المتوفر فقط</span>
+              </button>
+            </div>
           </div>
-        </section>
-      )}
+        )}
 
-      {/* Main Content Area (Desktop with Sidebar, Mobile Fluid) */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex-1 mt-4 sm:mt-6 mb-12">
         <div className="flex flex-col lg:flex-row gap-8 items-start">
-          {/* Desktop Categories & Info Sidebar */}
-          <DesktopSidebar
-            categories={storefrontCategories}
-            selectedCategoryId={selectedCategoryId}
-            onSelectCategory={setSelectedCategoryId}
-            featuredOnly={featuredOnly}
-            onToggleFeatured={() => setFeaturedOnly(!featuredOnly)}
-            inStockOnly={inStockOnly}
-            onToggleInStock={() => setInStockOnly(!inStockOnly)}
-            wishlistCount={wishlistIds.size}
-            wishlistOnly={wishlistOnly}
-            onToggleWishlistOnly={() => setWishlistOnly(!wishlistOnly)}
-            store={store}
-          />
+          {/* Desktop Categories & Info Sidebar (Hidden on Compact/Food for wider showcase) */}
+          {activeLayoutTemplate !== 'compact' && activeLayoutTemplate !== 'food' && (
+            <DesktopSidebar
+              categories={storefrontCategories}
+              selectedCategoryId={selectedCategoryId}
+              onSelectCategory={setSelectedCategoryId}
+              featuredOnly={featuredOnly}
+              onToggleFeatured={() => setFeaturedOnly(!featuredOnly)}
+              inStockOnly={inStockOnly}
+              onToggleInStock={() => setInStockOnly(!inStockOnly)}
+              wishlistCount={wishlistIds.size}
+              wishlistOnly={wishlistOnly}
+              onToggleWishlistOnly={() => setWishlistOnly(!wishlistOnly)}
+              store={store}
+            />
+          )}
 
           {/* Main Product Catalog */}
-          <main className="flex-1 w-full min-w-0">
+          <main id="main-content" className="flex-1 w-full min-w-0">
             {/* Desktop Toolbar */}
-            <div className="hidden sm:flex items-center justify-between bg-store-card p-4 rounded-3xl border border-store-line shadow-2xs mb-6 transition-colors">
+            <div className="hidden sm:flex items-center justify-between bg-store-card p-4 rounded-2xl border border-store-line mb-6 transition-colors duration-300 ease-rafiq">
               <div className="flex items-center gap-3">
-                <h3 className="text-base font-black text-store-text">
+                <h2 className="title-3 font-semibold text-store-text">
                   {searchQuery
                     ? `نتائج البحث عن: "${searchQuery}"`
                     : wishlistOnly
@@ -1133,8 +1420,8 @@ export const App: React.FC = () => {
                     : selectedCategoryId === 'all' || selectedCategoryId === 'cat-1'
                     ? 'كافة المنتجات المتاحة'
                     : categories.find(c => c.id === selectedCategoryId)?.name || 'الأصناف'}
-                </h3>
-                <span className="text-xs bg-store-card-subtle text-store-muted border border-store-line px-3 py-1 rounded-full font-bold tabular-nums">
+                </h2>
+                <span className="caption-4 bg-store-card-subtle text-store-muted border border-store-line px-3 py-1 rounded-full tabular-nums">
                   {productsTotal.toLocaleString('en-US')} صنف متاح
                 </span>
               </div>
@@ -1142,25 +1429,26 @@ export const App: React.FC = () => {
               {/* Active Filter Badges */}
               <div className="flex items-center gap-2">
                 {featuredOnly && (
-                  <span className="flex items-center gap-1 text-xs bg-store-accent text-store-accent-contrast px-3 py-1 rounded-xl font-bold animate-pop shadow-2xs">
-                    <Flame className="w-3.5 h-3.5" />
+                  <span className="flex items-center gap-1 caption-3 bg-store-accent text-store-accent-contrast px-3 py-1 rounded-lg animate-pop">
+                    <Flame className="w-3.5 h-3.5" strokeWidth={1.75} />
                     عروض مميزة
                   </span>
                 )}
                 {inStockOnly && (
-                  <span className="flex items-center gap-1 text-xs bg-store-primary-light text-store-primary border border-store-primary/20 px-3 py-1 rounded-xl font-bold animate-pop">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-store-primary" />
+                  <span className="flex items-center gap-1 caption-3 bg-store-primary-light text-store-primary border border-store-primary/20 px-3 py-1 rounded-lg animate-pop">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-store-primary" strokeWidth={1.75} />
                     المتوفر فقط
                   </span>
                 )}
                 {wishlistOnly && (
-                  <span className="flex items-center gap-1 text-xs bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-xl font-bold animate-pop">
-                    <Heart className="w-3.5 h-3.5 fill-current text-rose-600" />
+                  <span className="flex items-center gap-1 caption-3 bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30 px-3 py-1 rounded-lg animate-pop">
+                    <Heart className="w-3.5 h-3.5 fill-current text-rose-600 dark:text-rose-400" strokeWidth={1.75} />
                     المفضلة ({wishlistIds.size})
                   </span>
                 )}
                 {(featuredOnly || inStockOnly || wishlistOnly || searchQuery) && (
                   <button
+                    type="button"
                     onClick={() => {
                       setFeaturedOnly(false);
                       setInStockOnly(false);
@@ -1168,7 +1456,7 @@ export const App: React.FC = () => {
                       setSearchQuery('');
                       setSelectedCategoryId('all');
                     }}
-                    className="text-xs font-bold text-rose-600 hover:underline mr-2 btn-spring"
+                    className="button-xsm text-rose-600 hover:underline mr-2 btn-spring cursor-pointer"
                   >
                     إعادة ضبط
                   </button>
@@ -1178,7 +1466,7 @@ export const App: React.FC = () => {
 
             {/* Mobile Category Title */}
             <div className="sm:hidden flex items-center justify-between mb-3 px-0.5">
-              <h3 className="text-sm font-black text-store-text">
+              <h2 className="title-4 font-semibold text-store-text">
                 {searchQuery
                   ? `نتائج البحث: "${searchQuery}"`
                   : featuredOnly
@@ -1186,35 +1474,76 @@ export const App: React.FC = () => {
                   : selectedCategoryId === 'all' || selectedCategoryId === 'cat-1'
                   ? 'كافة الأصناف والمنتجات'
                   : categories.find(c => c.id === selectedCategoryId)?.name || 'الأصناف'}
-              </h3>
-              <span className="text-[11px] font-bold text-store-muted tabular-nums">
+              </h2>
+              <span className="caption-4 text-store-muted tabular-nums">
                 {productsTotal.toLocaleString('en-US')} صنف
               </span>
             </div>
 
             {/* Products Grid */}
             {isLoadingProducts ? (
-              <ProductGridSkeleton count={8} gridClass={productsGridClass} />
+              <ProductGridSkeleton
+                count={8}
+                gridClass={productsGridClass}
+                layoutTemplate={activeLayoutTemplate}
+              />
             ) : filteredProducts.length === 0 ? (
               <div data-motion-phase={catalogMotionPhase}>
-                <div className="py-16 text-center text-store-muted bg-store-card rounded-3xl border border-store-line p-8 shadow-sm transition-colors">
-                  <div className="w-16 h-16 rounded-3xl bg-store-primary-light text-store-primary mx-auto flex items-center justify-center mb-3 shadow-inner border border-store-primary/20">
-                    <SearchX className="w-8 h-8" />
+                <div className="py-16 text-center text-store-muted bg-store-card rounded-3xl border border-store-line p-8">
+                  <div className="w-16 h-16 rounded-2xl bg-store-primary-light text-store-primary mx-auto flex items-center justify-center mb-4 border border-store-primary/20">
+                    <SearchX className="w-8 h-8" strokeWidth={1.75} />
                   </div>
-                  <h4 className="text-base font-black text-store-text">لا توجد أصناف مطابقة</h4>
-                  <p className="text-xs text-store-muted mt-1">جرب إزالة بعض الفلاتر أو البحث بكلمة أخرى</p>
+                  <h4 className="title-3 font-semibold text-store-text">لا توجد أصناف مطابقة</h4>
+                  <p className="body-6 text-store-muted mt-1">جرب إزالة بعض الفلاتر أو البحث بكلمة أخرى</p>
                   <button
+                    type="button"
                     onClick={() => {
                       setSearchQuery('');
                       setFeaturedOnly(false);
                       setInStockOnly(false);
+                      setWishlistOnly(false);
                       setSelectedCategoryId('all');
                     }}
-                    className="mt-4 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-store-primary to-store-secondary text-store-primary-contrast text-xs font-black shadow-md btn-spring"
+                    className="mt-4 px-5 py-2.5 rounded-xl bg-store-primary hover:bg-store-primary-hover text-store-primary-contrast button-sm btn-spring cursor-pointer"
                   >
                     عرض كافة المنتجات
                   </button>
                 </div>
+              </div>
+            ) : foodGroupedSections ? (
+              <div data-motion-phase={catalogMotionPhase} className="space-y-8 motion-catalog-grid">
+                {foodGroupedSections.map(section => (
+                  <section key={section.id} className="space-y-3">
+                    <div className="flex items-center justify-between border-b border-store-line pb-2">
+                      <h3 className="title-2 font-semibold text-store-text">{section.name}</h3>
+                      <span className="caption-4 bg-store-card-subtle text-store-muted border border-store-line px-2.5 py-0.5 rounded-full tabular-nums">
+                        {section.items.length} أصناف
+                      </span>
+                    </div>
+                    <div className={productsGridClass}>
+                      {section.items.map(product => {
+                        const inCart = cartItems.find(i => i.product.id === product.id)?.quantity || 0;
+                        return (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            quantityInCart={inCart}
+                            layoutTemplate={activeLayoutTemplate}
+                            categoryName={product.category_id ? categoryNameMap.get(product.category_id) : undefined}
+                            isWishlisted={wishlistIds.has(product.id)}
+                            showWishlist={showWishlist}
+                            showSavingsBadge={showSavingsBadge}
+                            showLowStockBadge={showLowStockBadge}
+                            onAddToCart={handleAddToCart}
+                            onRemoveFromCart={handleRemoveFromCart}
+                            onSelectProduct={setSelectedProduct}
+                            onToggleWishlist={showWishlist ? toggleWishlist : undefined}
+                          />
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
               </div>
             ) : (
               <div
@@ -1229,6 +1558,7 @@ export const App: React.FC = () => {
                       product={product}
                       quantityInCart={inCart}
                       layoutTemplate={activeLayoutTemplate}
+                      categoryName={product.category_id ? categoryNameMap.get(product.category_id) : undefined}
                       isWishlisted={wishlistIds.has(product.id)}
                       showWishlist={showWishlist}
                       showSavingsBadge={showSavingsBadge}
@@ -1243,22 +1573,22 @@ export const App: React.FC = () => {
               </div>
             )}
 
-            {/* Infinite Scroll Sentinel & Crisp Load More Control */}
+            {/* Infinite Scroll Sentinel & Load More Control */}
             {!isLoadingProducts && productsPage < productsTotalPages && (
               <div ref={loadMoreSentinelRef} className="mt-6 flex flex-col items-center justify-center gap-2">
                 <button
                   type="button"
                   disabled={isLoadingMoreProducts}
                   onClick={() => void handleLoadMoreProducts()}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-store-card hover:bg-store-primary-light border border-store-line hover:border-store-primary/40 text-xs font-black text-store-primary shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-store-card hover:bg-store-primary-light border border-store-line hover:border-store-primary/40 button-sm text-store-primary transition-colors duration-300 ease-rafiq disabled:opacity-60 cursor-pointer"
                 >
                   {isLoadingMoreProducts ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
                       <span>جاري تحميل المزيد...</span>
                     </>
                   ) : (
-                    <span>
+                    <span className="tabular-nums">
                       عرض المزيد ({filteredProducts.length.toLocaleString('en-US')} من{' '}
                       {productsTotal.toLocaleString('en-US')} صنف)
                     </span>
@@ -1270,110 +1600,121 @@ export const App: React.FC = () => {
         </div>
       </div>
 
+      {/* Mandatory Tagline Reveal Section (B11) */}
+      <TaglineRevealSection storeName={store.name} />
+
+      {/* Storefront FAQ & Guarantee Section (A2) */}
+      <RevealSection>
+        <StoreFaqSection store={store} onOpenTracker={() => setIsTrackerOpen(true)} />
+      </RevealSection>
+
       {/* Mobile Platform Signature & Promotional Card */}
       <RafiqBrandingCard variant="mobile-feed" />
 
-      {/* Desktop Footer - Guaranteed Deep Rich Surface & High Contrast */}
+      {/* Desktop Footer (Flat Deep Surface, Legal Links & Zero Dead Links) */}
       <footer
-        className="hidden sm:block mt-auto border-t shadow-2xl transition-colors duration-500"
+        className="hidden sm:block mt-auto border-t transition-colors duration-500 ease-rafiq"
         style={{
-          backgroundColor: 'var(--store-footer-bg, #0B131F)',
+          backgroundColor: 'var(--store-footer-bg, #031F17)',
           color: '#FFFFFF',
-          borderColor: 'var(--store-footer-line, #1E293B)',
+          borderColor: 'var(--store-footer-line, #144436)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-right">
             {/* Store Information */}
             <div className="md:col-span-2 space-y-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-sm border border-white/25 overflow-hidden p-1">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center border border-white/25 overflow-hidden p-1.5">
                   <img
                     src={store.logo_url || '/rafiq_logo.png'}
                     alt={store.name}
-                    onError={(e) => {
+                    onError={e => {
                       (e.currentTarget as HTMLImageElement).src = '/rafiq_logo.png';
                     }}
                     className="w-full h-full object-contain"
                   />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-white">{store.name}</h4>
-                  <div className="text-[11px] text-emerald-400 font-bold">متجر إلكتروني رسمي ومضمون</div>
+                  <h4 className="title-3 font-semibold text-white">{store.name}</h4>
+                  <div className="caption-4 text-emerald-300">متجر إلكتروني رسمي ومضمون</div>
                 </div>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-md font-medium">
-                {store.welcome_message || 'متجر إلكتروني رسمي متصل لحظياً بنظام كاشير رفيق لإدارة المبيعات والمخزون بأسعار رسمية وجودة مضمونة لجميع احتياجات منزلك.'}
+              <p className="body-6 text-slate-300 leading-relaxed max-w-md">
+                {(store.welcome_message || 'متجر إلكتروني رسمي متصل لحظياً بنظام كاشير رفيق لإدارة المبيعات والمخزون بأسعار رسمية وجودة مضمونة.').replace(/\s+[—-]\s+/g, ' · ')}
               </p>
               {store.address && (
-                <div className="flex items-center gap-2 text-xs text-slate-200">
-                  <MapPin className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                  <span>{store.address}</span>
+                <div className="flex items-center gap-2 caption-2 text-slate-200">
+                  <MapPin className="w-4 h-4 text-emerald-300 flex-shrink-0" strokeWidth={1.75} />
+                  <span>{store.address.replace(/\s*[•]\s*/g, ' · ')}</span>
                 </div>
               )}
             </div>
 
             {/* Working Hours */}
             <div>
-              <h5 className="text-xs font-black text-white mb-3 flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-emerald-400" />
+              <h5 className="caption-3 text-white mb-3 flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-emerald-300" strokeWidth={1.75} />
                 مواعيد العمل والتوصيل
               </h5>
               {store.working_hours ? (
-                <div className="space-y-1.5 text-xs text-slate-300">
+                <div className="space-y-2 caption-2 text-slate-300">
                   {Object.entries(store.working_hours).map(([day, hrs]) => (
-                    <div key={day} className="flex justify-between border-b border-white/10 pb-1">
-                      <span className="text-slate-400">{day}:</span>
-                      <span className="font-bold text-white">{hrs}</span>
+                    <div key={day} className="flex flex-col gap-1 pb-1.5">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">{day}:</span>
+                        <span className="font-semibold text-white">{hrs}</span>
+                      </div>
+                      <div className="h-px w-full bg-white/10" aria-hidden="true" />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">مفتوح يومياً لخدمتكم</p>
+                <p className="caption-2 text-slate-400">مفتوح يومياً لخدمتكم</p>
               )}
             </div>
 
             {/* Customer Support & Quick Access */}
             <div>
-              <h5 className="text-xs font-black text-white mb-3 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <h5 className="caption-3 text-white mb-3 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-300" strokeWidth={1.75} />
                 خدمة العملاء والطلب
               </h5>
-              <div className="space-y-2.5 text-xs text-slate-300">
+              <div className="space-y-2.5 caption-2 text-slate-300">
                 <button
                   type="button"
                   onClick={() => setIsTrackerOpen(true)}
-                  className="w-full text-right hover:text-white transition-colors flex items-center justify-between pb-1.5 border-b border-white/10 text-xs"
+                  className="w-full text-right hover:text-white transition-colors flex items-center justify-between pb-1.5 border-b border-white/10 cursor-pointer"
                 >
-                  <span>تتبع حالة الأوردر</span>
-                  <span className="text-[10px] text-emerald-400 font-bold">لحظة بلحظة</span>
+                  <span>تتبع حالة الطلب</span>
+                  <span className="caption-4 text-emerald-300">لحظة بلحظة</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsCartOpen(true)}
-                  className="w-full text-right hover:text-white transition-colors flex items-center justify-between pb-1.5 border-b border-white/10 text-xs"
+                  className="w-full text-right hover:text-white transition-colors flex items-center justify-between pb-1.5 border-b border-white/10 cursor-pointer"
                 >
                   <span>سلة المشتريات</span>
-                  <span className="text-[10px] text-slate-400 font-mono">({cartCount} صنف)</span>
+                  <span className="caption-4 text-slate-400 tabular-nums">({cartCount} صنف)</span>
                 </button>
                 {store.whatsapp && (
                   <a
                     href={buildWhatsAppUrl(store.whatsapp)}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-emerald-400 transition-colors flex items-center justify-between pb-1.5 border-b border-white/10 text-xs"
+                    className="hover:text-emerald-300 transition-colors flex items-center justify-between pb-1.5 border-b border-white/10"
                   >
                     <span>مراسلة واتساب المحل</span>
-                    <span className="text-[10px] text-emerald-400 font-bold">دعم فوري</span>
+                    <span className="caption-4 text-emerald-300">دعم فوري</span>
                   </a>
                 )}
                 {store.phone && (
                   <a
                     href={`tel:${store.phone}`}
-                    className="hover:text-white transition-colors flex items-center justify-between text-xs"
+                    className="hover:text-white transition-colors flex items-center justify-between"
                   >
                     <span>اتصال هاتفي مباشر</span>
-                    <span className="text-[10px] text-slate-300 font-mono" dir="ltr">{store.phone}</span>
+                    <span className="caption-4 text-slate-300 font-mono" dir="ltr">{store.phone}</span>
                   </a>
                 )}
               </div>
@@ -1383,21 +1724,67 @@ export const App: React.FC = () => {
           {/* Desktop Executive Platform Promotional Banner */}
           <RafiqBrandingCard variant="footer-banner" />
 
-          {/* Desktop Platform Signature Bar */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-            <div className="text-[11px] text-slate-400 font-medium">
-              جميع الحقوق محفوظة لـ <strong className="text-white">{store.name}</strong> © 2026
+          {/* Desktop Platform Signature & Legal Links Bar (B10) */}
+          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 caption-4 text-slate-400">
+            <div className="flex flex-wrap items-center gap-3">
+              <span>
+                جميع الحقوق محفوظة لـ <strong className="text-white">{store.name}</strong> 2026
+              </span>
+              <span className="text-white/25">·</span>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('privacy')}
+                className="hover:text-white transition-colors cursor-pointer"
+              >
+                سياسة الخصوصية
+              </button>
+              <span className="text-white/25">·</span>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('terms')}
+                className="hover:text-white transition-colors cursor-pointer"
+              >
+                شروط الاستخدام
+              </button>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400 font-medium">مشغّل بواسطة</span>
-              <div className="flex items-center gap-1.5 text-white font-bold text-xs bg-white/10 px-2.5 py-1 rounded-xl border border-white/10">
-                <img src="/rafiq_logo.png" alt="رفيق POS" className="w-4 h-4 object-contain rounded-md" />
-                <span>نظام كاشير رفيق الذكي • Rafiq POS</span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => navigateToView('admin', 'theme')}
+                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white px-3 py-1 rounded-lg border border-white/15 caption-4 transition-colors cursor-pointer group"
+                title="الانتقال المباشر للوحة التخصيص واستوديو الثيمات"
+              >
+                <Sliders className="w-3.5 h-3.5 text-store-accent group-hover:rotate-45 transition-transform duration-300 ease-rafiq" strokeWidth={1.75} />
+                <span>تخصيص المتجر</span>
+              </button>
+              <span className="caption-4 text-slate-400">مشغّل بواسطة</span>
+              <div className="flex items-center gap-1.5 text-white font-semibold caption-4 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10">
+                <img src="/rafiq_logo.png" alt="رفيق" className="w-4 h-4 object-contain" />
+                <span>نظام كاشير رفيق الذكي · Rafiq POS</span>
               </div>
             </div>
           </div>
         </div>
       </footer>
+
+      {/* Mobile Legal Links Row above Bottom Nav */}
+      <div className="sm:hidden px-4 pb-6 flex items-center justify-center gap-3 caption-4 text-store-muted">
+        <button
+          type="button"
+          onClick={() => setLegalDoc('privacy')}
+          className="hover:text-store-primary cursor-pointer"
+        >
+          سياسة الخصوصية
+        </button>
+        <span>·</span>
+        <button
+          type="button"
+          onClick={() => setLegalDoc('terms')}
+          className="hover:text-store-primary cursor-pointer"
+        >
+          شروط الاستخدام
+        </button>
+      </div>
 
       {/* Floating Bottom Cart Bar */}
       <FloatingCartBar
@@ -1405,18 +1792,10 @@ export const App: React.FC = () => {
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      {/* Floating Theme & Content Customizer Shortcut */}
-      <div className="fixed bottom-20 left-4 z-40 hidden sm:flex">
-        <button
-          type="button"
-          onClick={() => navigateToView('admin', 'theme')}
-          className="flex items-center gap-2 bg-slate-900/90 hover:bg-slate-900 text-white px-3.5 py-2.5 rounded-full shadow-2xl border border-white/20 backdrop-blur-md text-xs font-bold btn-spring transition-all cursor-pointer group"
-          title="الانتقال المباشر للوحة التخصيص واستوديو الثيمات"
-        >
-          <Sliders className="w-3.5 h-3.5 text-amber-400 group-hover:rotate-45 transition-transform" />
-          <span>تخصيص مكونات ونصوص المتجر</span>
-        </button>
-      </div>
+      {/* Legal Info Modal */}
+      <Suspense fallback={null}>
+        <LegalModal docType={legalDoc} storeName={store.name} onClose={() => setLegalDoc(null)} />
+      </Suspense>
 
       {/* Mobile App Bottom Nav Bar */}
       <MobileBottomNav
@@ -1432,9 +1811,10 @@ export const App: React.FC = () => {
       <ProductModal
         product={selectedProduct}
         quantityInCart={selectedProduct ? cartItems.find(i => i.product.id === selectedProduct.id)?.quantity || 0 : 0}
+        categoryName={selectedProduct?.category_id ? categoryNameMap.get(selectedProduct.category_id) : undefined}
         isWishlisted={selectedProduct ? wishlistIds.has(selectedProduct.id) : false}
         showSavingsBadge={showSavingsBadge}
-        onClose={() => setSelectedProduct(null)}
+        onClose={handleCloseProductModal}
         onAddToCart={handleAddToCart}
         onRemoveFromCart={handleRemoveFromCart}
         onOpenCart={() => setIsCartOpen(true)}
@@ -1466,69 +1846,73 @@ export const App: React.FC = () => {
         }
         showFreeShippingBar={showFreeShippingBar}
         freeShippingThresholdPiasters={freeShippingThresholdPiasters}
+        freeShippingUnlockedText={themeCustom.freeShippingUnlockedText}
         showWhatsAppQuickOrder={showWhatsAppQuickOrder}
         crossSellTitle={themeCustom.cartCrossSellTitle}
       />
 
-      <InstantSearchModal
-        isOpen={isSearchModalOpen}
-        onClose={() => setIsSearchModalOpen(false)}
-        products={products}
-        cartItems={cartItems}
-        onAddToCart={handleAddToCart}
-        onRemoveFromCart={handleRemoveFromCart}
-        onSelectProduct={setSelectedProduct}
-        onSelectQueryFilter={q => {
-          setSearchQuery(q);
-          setSelectedCategoryId('all');
-        }}
-      />
+      <Suspense fallback={null}>
+        <InstantSearchModal
+          isOpen={isSearchModalOpen}
+          onClose={() => setIsSearchModalOpen(false)}
+          products={products}
+          cartItems={cartItems}
+          activeQuery={searchQuery}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onSelectProduct={setSelectedProduct}
+          onSelectQueryFilter={q => {
+            setSearchQuery(q);
+            setSelectedCategoryId('all');
+          }}
+        />
 
-      <CheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
-        cartItems={cartItems}
-        store={store}
-        deliveryMethod={deliveryMethod}
-        selectedDeliveryZone={selectedDeliveryZone}
-        createOrderApi={orderData => apiClient.createOrder(storeSlug, orderData, isDemoRoot)}
-        onOrderCompleted={(orderNum, total, payMethod, receiptImg) => {
-          setLastOrderNumber(orderNum);
-          setLastOrderTotal(total);
-          setLastOrderPaymentMethod(payMethod || 'cash');
-          setLastOrderReceipt(receiptImg || null);
-          setCartItems([]);
-          setIsCheckoutOpen(false);
-          setIsSuccessOpen(true);
-          if (!isDemoRoot) {
-            apiClient
-              .getProducts(storeSlug, undefined, false)
-              .then(fresh => setProducts(fresh))
-              .catch(() => {});
-          }
-        }}
-      />
+        <CheckoutModal
+          isOpen={isCheckoutOpen}
+          onClose={() => setIsCheckoutOpen(false)}
+          cartItems={cartItems}
+          store={store}
+          deliveryMethod={deliveryMethod}
+          selectedDeliveryZone={selectedDeliveryZone}
+          createOrderApi={orderData => apiClient.createOrder(storeSlug, orderData, isDemoRoot)}
+          onOrderCompleted={(orderNum, total, payMethod, receiptImg) => {
+            setLastOrderNumber(orderNum);
+            setLastOrderTotal(total);
+            setLastOrderPaymentMethod(payMethod || 'cash');
+            setLastOrderReceipt(receiptImg || null);
+            setCartItems([]);
+            setIsCheckoutOpen(false);
+            setIsSuccessOpen(true);
+            if (!isDemoRoot) {
+              apiClient
+                .getProducts(storeSlug, undefined, false)
+                .then(fresh => setProducts(fresh))
+                .catch(() => {});
+            }
+          }}
+        />
 
-      <OrderSuccessModal
-        isOpen={isSuccessOpen}
-        orderNumber={lastOrderNumber}
-        totalPiasters={lastOrderTotal}
-        storePhone={store.whatsapp || store.phone}
-        storeName={store.name}
-        paymentMethod={lastOrderPaymentMethod}
-        receiptImage={lastOrderReceipt}
-        onClose={() => setIsSuccessOpen(false)}
-        onTrackOrder={() => {
-          setIsSuccessOpen(false);
-          setIsTrackerOpen(true);
-        }}
-      />
+        <OrderSuccessModal
+          isOpen={isSuccessOpen}
+          orderNumber={lastOrderNumber}
+          totalPiasters={lastOrderTotal}
+          storePhone={store.whatsapp || store.phone}
+          storeName={store.name}
+          paymentMethod={lastOrderPaymentMethod}
+          receiptImage={lastOrderReceipt}
+          onClose={() => setIsSuccessOpen(false)}
+          onTrackOrder={() => {
+            setIsSuccessOpen(false);
+            setIsTrackerOpen(true);
+          }}
+        />
 
-      <OrderTrackerModal
-        isOpen={isTrackerOpen}
-        onClose={() => setIsTrackerOpen(false)}
-        trackOrderApi={(num, ph) => apiClient.trackOrder(storeSlug, num, ph, isDemoRoot)}
-      />
+        <OrderTrackerModal
+          isOpen={isTrackerOpen}
+          onClose={() => setIsTrackerOpen(false)}
+          trackOrderApi={(num, ph) => apiClient.trackOrder(storeSlug, num, ph, isDemoRoot)}
+        />
+      </Suspense>
     </div>
   );
 };

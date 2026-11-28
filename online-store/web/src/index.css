@@ -3,11 +3,13 @@
 @tailwind utilities;
 
 :root {
-  /* Default preset: duo-forest-cream / classic-green */
+  /* Default preset: rafiq-official */
   --store-primary: #004D3F;
+  --store-primary-ink: #004D3F;
   --store-primary-rgb: 0 77 63;
   --store-primary-hover: #00372D;
   --store-primary-light: #E6F2ED;
+  --store-primary-light-rgb: 230 242 237;
   --store-primary-contrast: #FFFFFF;
   --store-secondary: #006D41;
   --store-secondary-rgb: 0 109 65;
@@ -18,25 +20,89 @@
   --store-accent-rgb: 206 212 106;
   --store-accent-hover: #B7BE4F;
   --store-accent-light: #F7F8E8;
-  --store-accent-contrast: #0F172A;
-  --store-bg: #F8FAFC;
-  --store-bg-rgb: 248 250 252;
+  --store-accent-contrast: #00372D;
+  --store-bg: #F7FAFC;
+  --store-bg-rgb: 247 250 252;
   --store-card-bg: #FFFFFF;
   --store-card-bg-rgb: 255 255 255;
   --store-card-subtle: #F1F5F4;
+  --store-card-subtle-rgb: 241 245 244;
   --store-header-bg: #FFFFFF;
   --store-footer-bg: #031F17;
-  --store-footer-card: #0A2E24;
+  --store-footer-bg-rgb: 3 31 23;
+  --store-footer-card: #082E24;
   --store-footer-text: #F8FAFC;
   --store-footer-muted: #8FB2A6;
   --store-footer-line: #144436;
   --store-drawer-bg: #FFFFFF;
   --store-drawer-header: #F1F5F4;
   --store-text: #0F172A;
-  --store-muted: #64748B;
-  --store-line: #E2E8F0;
-  --store-line-rgb: 226 232 240;
-  --store-gradient: linear-gradient(135deg, #004D3F 0%, #006D41 100%);
+  --store-muted: #52605D;
+  --store-muted-rgb: 82 96 93;
+  --store-line: #DCE1DC;
+  --store-line-rgb: 220 225 220;
+  --store-gradient: #004D3F;
+  --store-radius-card: 24px;
+  --store-radius-surface: 16px;
+  --store-radius-btn: 14px;
+  --ease-rafiq: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Global Storefront Nested Corner Styles (applies across storefront containers & buttons) */
+html[data-corner-style="sharp"] [data-storefront-root="true"] .rounded-3xl {
+  border-radius: 10px !important;
+}
+html[data-corner-style="sharp"] [data-storefront-root="true"] .rounded-2xl {
+  border-radius: 8px !important;
+}
+html[data-corner-style="sharp"] [data-storefront-root="true"] .rounded-xl {
+  border-radius: 6px !important;
+}
+
+html[data-corner-style="soft"] [data-storefront-root="true"] .rounded-3xl {
+  border-radius: 30px !important;
+}
+html[data-corner-style="soft"] [data-storefront-root="true"] .rounded-2xl {
+  border-radius: 22px !important;
+}
+html[data-corner-style="soft"] [data-storefront-root="true"] .rounded-xl {
+  border-radius: 18px !important;
+}
+
+/* =========================================================================
+   NAMED TEXT STYLES (ai-design-skills B1 Type Scale — Semibold/Bold capped)
+   ========================================================================= */
+@layer components {
+  .heading-1 { @apply text-6xl font-semibold tracking-tight; text-wrap: balance; }
+  .heading-2 { @apply text-5xl font-semibold tracking-tight; text-wrap: balance; }
+  .heading-3 { @apply text-4xl font-semibold tracking-tight; text-wrap: balance; }
+  .heading-4 { @apply text-3xl font-semibold tracking-tight; text-wrap: balance; }
+  .heading-5 { @apply text-2xl font-semibold; text-wrap: balance; }
+  .heading-6 { @apply text-xl font-semibold; text-wrap: balance; }
+
+  .title-1 { @apply text-xl font-medium; text-wrap: balance; }
+  .title-2 { @apply text-lg font-medium; text-wrap: balance; }
+  .title-3 { @apply text-base font-medium; text-wrap: balance; }
+  .title-4 { @apply text-sm font-medium; text-wrap: balance; }
+  .title-5 { @apply text-xs font-medium; text-wrap: balance; }
+
+  .body-1 { @apply text-base font-semibold; text-wrap: pretty; }
+  .body-2 { @apply text-base font-medium; text-wrap: pretty; }
+  .body-3 { @apply text-base font-normal; text-wrap: pretty; }
+  .body-4 { @apply text-sm font-semibold; text-wrap: pretty; }
+  .body-5 { @apply text-sm font-medium; text-wrap: pretty; }
+  .body-6 { @apply text-sm font-normal; text-wrap: pretty; }
+
+  .button-lg { @apply text-lg font-semibold; }
+  .button-md { @apply text-base font-semibold; }
+  .button-sm { @apply text-sm font-semibold; }
+  .button-xsm { @apply text-xs font-semibold; }
+
+  .caption-1 { @apply text-sm font-medium; }
+  .caption-2 { @apply text-sm font-normal; }
+  .caption-3 { @apply text-xs font-semibold; }
+  .caption-4 { @apply text-xs font-medium; }
+  .caption-5 { @apply text-xs font-normal; }
 }
 
 * {
@@ -59,12 +125,16 @@ input::-ms-clear {
   display: none !important;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html, body {
   margin: 0;
   padding: 0;
   direction: rtl;
   text-align: right;
-  font-family: 'Readex Pro', 'IBM Plex Sans Arabic', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Readex Pro', 'Segoe UI', 'Tahoma', sans-serif;
   background-color: var(--store-bg);
   color: var(--store-text);
   overflow-x: clip;
@@ -73,13 +143,27 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Keyboard accessibility focus ring (B9) */
+:where(button, a, input, select, textarea, [role="button"]):focus-visible {
+  outline: 2px solid var(--store-primary, #004D3F);
+  outline-offset: 2px;
+}
+
 /* High-performance Admin Scroll Pane (Zero Jank) */
 .admin-scroll-pane {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
 }
 
-/* Safe area insets for modern notched phones (iPhone X+, Galaxy Fold, etc.) */
+/* Safe area insets for modern notched phones */
 .pb-safe {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
 }
@@ -88,35 +172,48 @@ html, body {
 }
 
 /* Hide scrollbars but allow scrolling */
-.no-scrollbar::-webkit-scrollbar {
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
   display: none;
 }
-.no-scrollbar {
+.no-scrollbar,
+.scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Micro-interaction Spring Press */
+/* Weighted Micro-interaction Press (B7 base curve + B9 scale(0.98)) */
 .btn-spring {
-  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.18s ease;
+  transition: transform 300ms var(--ease-rafiq), background-color 300ms var(--ease-rafiq), border-color 300ms var(--ease-rafiq), opacity 300ms var(--ease-rafiq), box-shadow 300ms var(--ease-rafiq);
 }
 .btn-spring:active {
-  transform: scale(0.92);
+  transform: scale(0.98) translateY(1px);
 }
 
-/* Card Float & Elevation */
+/* Weighted Card Hover Elevation */
 .card-lift {
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  transition: transform 500ms var(--ease-rafiq), box-shadow 300ms var(--ease-rafiq), border-color 300ms var(--ease-rafiq);
 }
 .card-lift:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 }
 
-/* Mobile Bottom Sheet Spring Animation */
+/* Scroll Reveal Baseline (IntersectionObserver controlled) */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(32px);
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 650ms var(--ease-rafiq), transform 650ms var(--ease-rafiq);
+}
+
+/* Mobile Bottom Sheet Weighted Animation */
 @keyframes slideUpSheet {
   from {
     transform: translateY(100%);
-    opacity: 0.5;
+    opacity: 0.6;
   }
   to {
     transform: translateY(0);
@@ -125,16 +222,146 @@ html, body {
 }
 
 .animate-sheet {
-  animation: slideUpSheet 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUpSheet 400ms var(--ease-rafiq) forwards;
 }
 
-/* Crisp Solid Surfaces (Zero backdrop-filter scroll repaint lag) */
+/* Crisp Translucent Surfaces */
 .glass-header {
-  background: rgba(255, 255, 255, 0.98);
+  background: rgb(var(--store-card-bg-rgb, 255 255 255) / 0.92);
+  backdrop-filter: blur(12px);
 }
 
 .glass-nav {
-  background: rgba(255, 255, 255, 0.98);
+  background: rgb(var(--store-card-bg-rgb, 255 255 255) / 0.94);
+  backdrop-filter: blur(12px);
+}
+
+/* =========================================================================
+   STOREFRONT & ADMIN RAFIQ DESKTOP DARK MODE CONTRAST SYSTEM
+   (Matched 1:1 to frontend/tailwind.config.js: #0E1312, #151B1A, #1C2423, #2A3532, #5FBFA2)
+   ========================================================================= */
+html[data-theme-mode="dark"] [data-storefront-root="true"] .text-store-primary:not(.bg-store-primary) {
+  color: var(--store-primary-ink, var(--store-primary));
+}
+
+html[data-theme-mode="dark"] [data-storefront-root="true"] .group:hover .group-hover\:text-store-primary {
+  color: var(--store-primary-ink, var(--store-primary));
+}
+
+html[data-admin-dark="true"] body {
+  background-color: #0E1312 !important;
+  color: #E6ECEA !important;
+}
+
+/* Scrollbar match to Rafiq Desktop Dark Mode */
+html[data-admin-dark="true"] ::-webkit-scrollbar-track {
+  background: #151B1A;
+}
+html[data-admin-dark="true"] ::-webkit-scrollbar-thumb {
+  background: #2A3532;
+}
+html[data-admin-dark="true"] ::-webkit-scrollbar-thumb:hover {
+  background: #4A5A56;
+}
+
+/* Admin surfaces (strictly excluding live theme preview sandbox & print receipt) */
+html[data-admin-dark="true"] :is(.bg-white, .bg-white\/95):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *):not(#rafiq-printable-receipt):not(#rafiq-printable-receipt *) {
+  background-color: #151B1A !important;
+  color: #E6ECEA;
+}
+
+html[data-admin-dark="true"] :is(.bg-\[\#F8FAFC\], .bg-\[\#F4F6F8\], .bg-\[\#F6F6F7\], .bg-\[\#F7FAFC\], .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/60, .bg-slate-50\/50, .bg-slate-100, .bg-\[\#F1F5F4\], .bg-\[\#F1F5F4\]\/80, .bg-\[\#EBECEF\]):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *):not(#rafiq-printable-receipt):not(#rafiq-printable-receipt *) {
+  background-color: #1C2423 !important;
+}
+
+html[data-admin-dark="true"] :is(.bg-\[\#EAF5EE\], .bg-\[\#E6F2ED\], .bg-\[\#E6F2ED\]\/80, .bg-\[\#E6F2ED\]\/60, .bg-emerald-100):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  background-color: #12302A !important;
+}
+
+html[data-admin-dark="true"] :is(.bg-\[\#FDF2F2\], .bg-rose-50, .bg-rose-50\/70, .bg-rose-100):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  background-color: #3A1D1A !important;
+}
+
+html[data-admin-dark="true"] :is(.bg-amber-50, .bg-amber-50\/70, .bg-amber-50\/60, .bg-amber-50\/40, .bg-amber-50\/80, .bg-amber-100, .bg-amber-200\/90, .bg-orange-100):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  background-color: #2B200E !important;
+}
+
+html[data-admin-dark="true"] :is(.bg-slate-200, .bg-slate-200\/80):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  background-color: #243230 !important;
+}
+
+html[data-admin-dark="true"] :is(.bg-emerald-50, .bg-emerald-50\/60, .bg-emerald-50\/40):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  background-color: #12302A !important;
+}
+
+html[data-admin-dark="true"] :is(.bg-blue-50, .bg-blue-50\/70, .bg-blue-50\/40, .bg-blue-100, .bg-purple-50, .bg-purple-50\/40, .bg-purple-100):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  background-color: #172334 !important;
+}
+
+html[data-admin-dark="true"] :is(.border-\[\#DCE1DC\], .border-\[\#DCE1DC\]\/70, .border-\[\#DCE1DC\]\/60, .border-slate-200, .border-slate-200\/90, .border-slate-200\/80, .border-slate-200\/60, .border-slate-100, .border-amber-200, .border-amber-200\/80, .border-amber-200\/70, .border-amber-300, .border-emerald-200, .border-rose-200, .border-rose-100, .border-blue-200, .border-purple-200):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *):not(#rafiq-printable-receipt):not(#rafiq-printable-receipt *) {
+  border-color: #2A3532 !important;
+}
+
+html[data-admin-dark="true"] :is(.divide-slate-100, .divide-\[\#DCE1DC\]\/70, .divide-\[\#DCE1DC\]\/60):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2A3532 !important;
+}
+
+html[data-admin-dark="true"] :is(.text-\[\#0F172A\], .text-slate-900, .text-slate-800):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *):not(#rafiq-printable-receipt):not(#rafiq-printable-receipt *) {
+  color: #E6ECEA !important;
+}
+
+html[data-admin-dark="true"] :is(.text-\[\#52605D\], .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *):not(#rafiq-printable-receipt):not(#rafiq-printable-receipt *) {
+  color: #93A19D !important;
+}
+
+html[data-admin-dark="true"] :is(.text-\[\#004D3F\], .text-\[\#00372D\], .text-store-primary):not(.bg-\[\#004D3F\]):not(.bg-store-primary):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  color: #5FBFA2 !important;
+}
+
+html[data-admin-dark="true"] :is(.w-6.h-0\.5.bg-\[\#004D3F\]):not([data-preview-sandbox="true"] *) {
+  background-color: #5FBFA2 !important;
+}
+
+html[data-admin-dark="true"] :is(.hover\:bg-\[\#E6F2ED\], .hover\:bg-\[\#EAF5EE\], .hover\:bg-slate-100, .hover\:bg-slate-50, .hover\:bg-\[\#F8FAFC\]):hover:not([data-preview-sandbox="true"] *) {
+  background-color: #243230 !important;
+}
+
+html[data-admin-dark="true"] .store-logo-frame {
+  background-color: #FFFFFF !important;
+  border-color: #2A3532 !important;
+}
+
+html[data-admin-dark="true"] :is(.text-\[\#006D41\], .text-emerald-700, .text-emerald-800, .text-emerald-900):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  color: #34D399 !important;
+}
+
+html[data-admin-dark="true"] :is(.text-\[\#B23A2E\], .text-rose-700, .text-rose-800, .text-rose-900):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  color: #F87171 !important;
+}
+
+html[data-admin-dark="true"] :is(.text-amber-950, .text-amber-900, .text-amber-800, .text-amber-700, .text-orange-900):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  color: #FBBF24 !important;
+}
+
+html[data-admin-dark="true"] :is(.text-blue-700, .text-blue-800, .text-blue-900):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  color: #7DD3FC !important;
+}
+
+html[data-admin-dark="true"] :is(.text-purple-700, .text-purple-800, .text-purple-900):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  color: #C4B5FD !important;
+}
+
+html[data-admin-dark="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *),
+html[data-admin-dark="true"] textarea:not([data-preview-sandbox="true"]):not([data-preview-sandbox="true"] *) {
+  background-color: #1C2423 !important;
+  color: #E6ECEA !important;
+  border-color: #2A3532 !important;
+}
+
+html[data-admin-dark="true"] input::placeholder,
+html[data-admin-dark="true"] textarea::placeholder {
+  color: #93A19D !important;
+  opacity: 0.6;
 }
 
 /* Shimmer Effect */
@@ -156,20 +383,19 @@ html, body {
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: var(--store-card-subtle, #F1F5F4);
   }
   ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: var(--store-line, #DCE1DC);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: var(--store-muted, #52605D);
   }
 }
 
 /* =========================================================================
-   OFFICIAL RAFIQ DESKTOP MOTION SYSTEM (Ported 1:1 from frontend/src/index.css)
-   Compositor-only opacity / translate / scale transitions with reduced-motion guard.
+   OFFICIAL RAFIQ MOTION SYSTEM (Weighted cubic-bezier(0.22, 1, 0.36, 1))
    ========================================================================= */
 @keyframes enter {
   from {
@@ -189,8 +415,8 @@ html, body {
 
 .animate-in {
   animation-name: enter;
-  animation-duration: 0.15s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-rafiq);
   animation-fill-mode: both;
   --tw-enter-opacity: initial;
   --tw-enter-scale: initial;
@@ -224,38 +450,12 @@ html, body {
 
 @media screen and (prefers-reduced-motion: no-preference) {
   html[data-motion="on"] {
-    --rq-motion-duration: 240ms;
+    --rq-motion-duration: 320ms;
     --rq-motion-distance: 16px;
-    --rq-motion-scale: 0.92;
+    --rq-motion-scale: 0.96;
     --rq-motion-y: var(--rq-motion-distance);
     --rq-motion-s: 1;
     --rq-motion-dy: calc(var(--rq-motion-distance) * 0.875);
-    --rq-motion-ds: var(--rq-motion-scale);
-  }
-
-  html[data-motion="on"][data-motion-level="soft"] {
-    --rq-motion-duration: 160ms;
-    --rq-motion-distance: 8px;
-    --rq-motion-scale: 0.97;
-  }
-
-  html[data-motion="on"][data-motion-level="strong"] {
-    --rq-motion-duration: 280ms;
-    --rq-motion-distance: 22px;
-    --rq-motion-scale: 0.90;
-  }
-
-  html[data-motion="on"][data-motion-style="fade"] {
-    --rq-motion-y: 0px;
-    --rq-motion-s: 1;
-    --rq-motion-dy: 0px;
-    --rq-motion-ds: 1;
-  }
-
-  html[data-motion="on"][data-motion-style="zoom"] {
-    --rq-motion-y: 0px;
-    --rq-motion-s: calc(1 - (1 - var(--rq-motion-scale)) / 2);
-    --rq-motion-dy: 0px;
     --rq-motion-ds: var(--rq-motion-scale);
   }
 
@@ -275,13 +475,13 @@ html, body {
   }
 
   @keyframes rq-modal-panel-in {
-    from { opacity: 0; scale: var(--rq-motion-ds, 0.92); translate: 0 var(--rq-motion-dy, 14px); }
+    from { opacity: 0; scale: var(--rq-motion-ds, 0.96); translate: 0 var(--rq-motion-dy, 14px); }
     to { opacity: 1; scale: 1; translate: 0 0; }
   }
 
   @keyframes rq-toast-in {
-    from { opacity: 0; translate: 0 calc(var(--rq-motion-y, 16px) * -1); scale: var(--rq-motion-s, 1); }
-    to { opacity: 1; translate: 0 0; scale: 1; }
+    from { opacity: 0; translate: 0 calc(var(--rq-motion-y, 16px) * -1); }
+    to { opacity: 1; translate: 0 0; }
   }
 
   @keyframes rq-popup-in {
@@ -295,65 +495,65 @@ html, body {
   }
 
   @keyframes rq-badge-pop-a {
-    from { scale: calc(1 + (1 - var(--rq-motion-scale, 0.92)) * 1.9); }
+    from { scale: 1.12; }
     to { scale: 1; }
   }
 
   @keyframes rq-badge-pop-b {
-    from { scale: calc(1 + (1 - var(--rq-motion-scale, 0.92)) * 1.9); }
+    from { scale: 1.12; }
     to { scale: 1; }
   }
 
   /* Tab / View Phase Twin Switching */
   html[data-motion="on"] [data-motion-phase="a"]:not(.motion-catalog-grid) > :not(.motion-static):not([class*="animate-"]) {
-    animation: rq-panel-in-a var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-panel-in-a var(--rq-motion-duration, 320ms) var(--ease-rafiq);
   }
 
   html[data-motion="on"] [data-motion-phase="b"]:not(.motion-catalog-grid) > :not(.motion-static):not([class*="animate-"]) {
-    animation: rq-panel-in-b var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-panel-in-b var(--rq-motion-duration, 320ms) var(--ease-rafiq);
   }
 
   /* Storefront Catalog Grid Cascading Filter/Search Entrance */
   html[data-motion="on"] .motion-catalog-grid[data-motion-phase="a"] > * {
-    animation: rq-panel-in-a var(--rq-motion-duration, 240ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rq-panel-in-a var(--rq-motion-duration, 320ms) var(--ease-rafiq) both;
   }
 
   html[data-motion="on"] .motion-catalog-grid[data-motion-phase="b"] > * {
-    animation: rq-panel-in-b var(--rq-motion-duration, 240ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rq-panel-in-b var(--rq-motion-duration, 320ms) var(--ease-rafiq) both;
   }
 
   html[data-motion="on"] .motion-catalog-grid > *:nth-child(1) { animation-delay: 0ms; }
-  html[data-motion="on"] .motion-catalog-grid > *:nth-child(2) { animation-delay: 28ms; }
-  html[data-motion="on"] .motion-catalog-grid > *:nth-child(3) { animation-delay: 56ms; }
-  html[data-motion="on"] .motion-catalog-grid > *:nth-child(4) { animation-delay: 84ms; }
-  html[data-motion="on"] .motion-catalog-grid > *:nth-child(5) { animation-delay: 112ms; }
-  html[data-motion="on"] .motion-catalog-grid > *:nth-child(6) { animation-delay: 140ms; }
-  html[data-motion="on"] .motion-catalog-grid > *:nth-child(n+7) { animation-delay: 160ms; }
+  html[data-motion="on"] .motion-catalog-grid > *:nth-child(2) { animation-delay: 30ms; }
+  html[data-motion="on"] .motion-catalog-grid > *:nth-child(3) { animation-delay: 60ms; }
+  html[data-motion="on"] .motion-catalog-grid > *:nth-child(4) { animation-delay: 90ms; }
+  html[data-motion="on"] .motion-catalog-grid > *:nth-child(5) { animation-delay: 120ms; }
+  html[data-motion="on"] .motion-catalog-grid > *:nth-child(6) { animation-delay: 150ms; }
+  html[data-motion="on"] .motion-catalog-grid > *:nth-child(n+7) { animation-delay: 180ms; }
 
   html[data-motion="on"] .motion-panel {
-    animation: rq-panel-in-a var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-panel-in-a var(--rq-motion-duration, 320ms) var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-modal-backdrop {
-    animation: rq-modal-backdrop-in var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-modal-backdrop-in 300ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-modal-panel {
-    animation: rq-modal-panel-in var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-modal-panel-in 360ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-toast {
-    animation: rq-toast-in var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-toast-in 300ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-popup {
-    animation: rq-popup-in var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-popup-in 300ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-nav-group {
     display: grid;
     grid-template-rows: 1fr;
-    animation: rq-collapse-in var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-collapse-in 300ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-nav-group > * {
@@ -362,30 +562,46 @@ html, body {
   }
 
   html[data-motion="on"] .motion-chevron {
-    transition: transform var(--rq-motion-duration, 240ms) ease-out;
+    transition: transform 300ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-sidebar {
     transition-property: width;
-    transition-duration: var(--rq-motion-duration, 240ms);
-    transition-timing-function: ease-out;
+    transition-duration: 300ms;
+    transition-timing-function: var(--ease-rafiq);
   }
 
   html[data-motion="on"] .motion-sidebar-label {
-    animation: rq-modal-backdrop-in var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-modal-backdrop-in 300ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] [data-pop="a"] {
-    animation: rq-badge-pop-a var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-badge-pop-a 300ms var(--ease-rafiq);
   }
 
   html[data-motion="on"] [data-pop="b"] {
-    animation: rq-badge-pop-b var(--rq-motion-duration, 240ms) ease-out;
+    animation: rq-badge-pop-b 300ms var(--ease-rafiq);
   }
+}
 
-  html[data-motion="on"] :is(.animate-in, .animate-fade-in, .animate-fadeIn) {
-    animation-duration: var(--rq-motion-duration, 240ms);
-    animation-timing-function: ease-out;
+/* Accessibility: prefers-reduced-motion replaces movement with plain opacity fade */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn-spring,
+  .card-lift,
+  .reveal-hidden,
+  .reveal-visible,
+  .animate-sheet,
+  .animate-in {
+    transition: opacity 250ms ease !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .reveal-hidden {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -409,4 +625,3 @@ html, body {
     color: #000000 !important;
   }
 }
-
