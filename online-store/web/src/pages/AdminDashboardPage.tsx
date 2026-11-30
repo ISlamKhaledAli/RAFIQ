@@ -1727,7 +1727,7 @@ export const AdminDashboardPage: React.FC<Props> = ({
       >
         {/* Sidebar Brand Header */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between gap-2">
-          <div className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'justify-center w-full' : ''}`}>
+          <div className={`flex items-center min-w-0 ${sidebarCollapsed ? 'justify-center w-full' : 'gap-2.5'}`}>
             <div className="store-logo-frame w-10 h-10 rounded-xl bg-white border border-white/25 p-1 flex items-center justify-center flex-shrink-0 overflow-hidden">
               <img
                 src={store.logo_url || '/rafiq_logo.png'}
@@ -1774,7 +1774,7 @@ export const AdminDashboardPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(false)}
-              className="w-full p-2.5 rounded-xl text-emerald-100/75 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors duration-300 ease-rafiq cursor-pointer"
+              className="w-11 h-11 mx-auto rounded-xl text-emerald-100/75 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors duration-300 ease-rafiq cursor-pointer"
               title="توسيع القائمة الجانبية"
               aria-label="توسيع القائمة الجانبية"
             >
@@ -1798,13 +1798,13 @@ export const AdminDashboardPage: React.FC<Props> = ({
                     type="button"
                     onClick={() => setActiveTab(item.id)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl caption-3 btn-spring cursor-pointer ${
+                    className={`flex items-center rounded-xl caption-3 btn-spring cursor-pointer ${
                       isActive
                         ? 'bg-white text-[#00372D] font-semibold shadow-sm'
                         : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
-                    } ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
+                    } ${sidebarCollapsed ? 'w-11 h-11 mx-auto justify-center p-0' : 'w-full justify-between gap-2.5 px-3 py-2.5'}`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={sidebarCollapsed ? 'flex items-center justify-center' : 'flex items-center gap-2.5 min-w-0'}>
                       <Icon
                         className={`w-4 h-4 flex-shrink-0 ${
                           isActive ? 'text-[#004D3F]' : 'text-emerald-200/80'
@@ -1847,8 +1847,8 @@ export const AdminDashboardPage: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => clearOwnerSession()}
-            className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl caption-3 text-rose-200 hover:text-white hover:bg-rose-500/20 transition-colors duration-300 ease-rafiq cursor-pointer ${
-              sidebarCollapsed ? 'justify-center' : ''
+            className={`flex items-center rounded-xl caption-3 text-rose-200 hover:text-white hover:bg-rose-500/20 transition-colors duration-300 ease-rafiq cursor-pointer ${
+              sidebarCollapsed ? 'w-11 h-11 mx-auto justify-center p-0' : 'w-full justify-start gap-2 px-3 py-2'
             }`}
             title="قفل وتسجيل الخروج"
           >

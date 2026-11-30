@@ -24,6 +24,7 @@ import { HeroPromoCarousel } from './components/HeroPromoCarousel';
 import { DesktopHero } from './components/DesktopHero';
 import { TrustBadgesStrip } from './components/TrustBadgesStrip';
 import { ProductGridSkeleton } from './components/ProductGridSkeleton';
+import { StoreLoaderSplash } from './components/StoreLoaderSplash';
 import { RevealSection } from './components/RevealSection';
 import { TaglineRevealSection } from './components/TaglineRevealSection';
 import { StoreFaqSection } from './components/StoreFaqSection';
@@ -379,6 +380,48 @@ export const App: React.FC = () => {
     return 'store';
   });
 
+  // Calm Branded Loading Splash Lifecycle (Storefront + Admin boot & first Admin entry; 1200ms dwell)
+  const hasEnteredAdminRef = useRef(currentView === 'admin');
+  const [splashRunKey, setSplashRunKey] = useState(0);
+  const [minSplashDone, setMinSplashDone] = useState<boolean>(() => invalidRoute);
+  const [splashMounted, setSplashMounted] = useState<boolean>(() => !invalidRoute);
+  const [splashExiting, setSplashExiting] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (invalidRoute) {
+      setMinSplashDone(true);
+      setSplashMounted(false);
+      setSplashExiting(false);
+      return;
+    }
+    setMinSplashDone(false);
+    setSplashMounted(true);
+    setSplashExiting(false);
+    const holdDuration = splashRunKey > 0 ? 1000 : 1200;
+    const minHoldTimer = window.setTimeout(() => {
+      setMinSplashDone(true);
+    }, holdDuration);
+    return () => window.clearTimeout(minHoldTimer);
+  }, [storeSlug, reloadNonce, invalidRoute, splashRunKey]);
+
+  // Preload AdminDashboardPage chunk cleanly during the calm splash when on Admin view
+  useEffect(() => {
+    if (currentView === 'admin') {
+      void import('./pages/AdminDashboardPage');
+    }
+  }, [currentView]);
+
+  const isSplashBlocking = splashMounted && (isLoadingStore || !minSplashDone);
+
+  useEffect(() => {
+    if (!splashMounted || isSplashBlocking) return;
+    setSplashExiting(true);
+    const exitTimer = window.setTimeout(() => {
+      setSplashMounted(false);
+    }, 380);
+    return () => window.clearTimeout(exitTimer);
+  }, [splashMounted, isSplashBlocking]);
+
   // Scope Rafiq Desktop Admin Dark Mode attribute cleanly to admin portal only
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -394,6 +437,10 @@ export const App: React.FC = () => {
   }, [currentView, storeUnavailable, adminDarkMode]);
 
   const navigateToView = (view: 'store' | 'admin', defaultTab?: string) => {
+    if (view === 'admin' && !hasEnteredAdminRef.current) {
+      hasEnteredAdminRef.current = true;
+      setSplashRunKey(k => k + 1);
+    }
     setCurrentView(view);
     try {
       const url = new URL(window.location.href);
@@ -1031,75 +1078,60 @@ export const App: React.FC = () => {
     }
   };
 
-  // Branded Loading State (layout-matched skeleton prevents flashing demo store on real/404 slugs)
-  if (isLoadingStore) {
-    return (
-      <div dir="rtl" className="min-h-screen bg-[#F7FAFC] p-4 sm:p-6">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="h-16 rounded-2xl bg-white border border-[#DCE1DC] px-4 flex items-center justify-between">
-            <img
-              src="/logo_full.png"
-              alt="رفيق للمتاجر الإلكترونية"
-              className="h-9 w-auto object-contain"
-            />
-            <span className="text-xs font-medium text-[#52605D]">جاري تحميل بيانات المتجر...</span>
-          </div>
-          <div className="h-44 rounded-3xl bg-white border border-[#DCE1DC] animate-pulse" />
-          <ProductGridSkeleton count={8} />
-        </div>
-      </div>
-    );
-  }
+  const prefersSystemDark =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const storeSplashIsDark = isDemoRoot
+    ? Boolean(baseThemePresetObj.isDark || effectiveForceDark)
+    : Boolean(storeDarkMode || (!isLoadingStore ? (baseThemePresetObj.isDark || effectiveForceDark) : prefersSystemDark));
+  const splashIsDark = currentView === 'admin' ? adminDarkMode : storeSplashIsDark;
 
-  // Store Unavailable / Disabled Gate (404 Not Found, 403 Kill-Switch, or Network Error)
-  if (storeUnavailable) {
-    return (
-      <Suspense fallback={null}>
-        <StoreNotFoundPage
-          status={storeUnavailable.status}
-          message={storeUnavailable.message}
-          code={storeUnavailable.code}
-          requestedSlug={storeSlug}
-          requestedPath={rawPathname}
-          onRetry={() => setReloadNonce(n => n + 1)}
+  // Keep splash mounted in consistent tree position; block MOCK_STORE reveal while isSplashBlocking is true
+  const mainContentNode = isSplashBlocking ? null : storeUnavailable ? (
+    <Suspense fallback={null}>
+      <StoreNotFoundPage
+        status={storeUnavailable.status}
+        message={storeUnavailable.message}
+        code={storeUnavailable.code}
+        requestedSlug={storeSlug}
+        requestedPath={rawPathname}
+        onRetry={() => setReloadNonce(n => n + 1)}
+      />
+    </Suspense>
+  ) : currentView === 'admin' ? (
+    <div className={`min-h-screen ${adminDarkMode ? 'bg-[#0E1312] text-[#E6ECEA]' : 'bg-[#F4F6F8] text-slate-900'}`}>
+      <ThemeInjector preset={adminDarkMode ? 'rafiq-dark' : 'rafiq-official'} custom={null} />
+      <Suspense
+        fallback={
+          splashMounted ? null : (
+            <StoreLoaderSplash
+              isVisible
+              isExiting={false}
+              isDarkSurface={adminDarkMode}
+              storeSlug={storeSlug}
+              variant="admin"
+              storeNameHint={!isLoadingStore ? store.name : undefined}
+            />
+          )
+        }
+      >
+        <AdminDashboardPage
+          store={store}
+          categories={categories}
+          products={products}
+          currentThemePreset={themePreset}
+          adminDarkMode={adminDarkMode}
+          onToggleAdminDarkMode={handleToggleAdminDarkMode}
+          onThemeChange={handleThemeChange}
+          onThemeCustomChange={handleThemeCustomChange}
+          onUpdateStore={updated => setStore(updated)}
+          onCategoriesChange={setCategories}
+          onProductsChange={setProducts}
+          onBackToStore={() => navigateToView('store')}
         />
       </Suspense>
-    );
-  }
-
-  // Full-page Merchant Admin Portal (Code-split lazy chunk, isolated Rafiq Light/Dark Admin shell)
-  if (currentView === 'admin') {
-    return (
-      <div className={`min-h-screen ${adminDarkMode ? 'bg-[#0E1312] text-[#E6ECEA]' : 'bg-[#F4F6F8] text-slate-900'}`}>
-        <ThemeInjector preset={adminDarkMode ? 'rafiq-dark' : 'rafiq-official'} custom={null} />
-        <Suspense
-          fallback={
-            <div dir="rtl" className="min-h-screen flex flex-col items-center justify-center gap-3 p-6">
-              <Loader2 className="w-7 h-7 animate-spin text-store-primary" strokeWidth={1.75} />
-              <p className="body-5 text-store-muted">جاري تحميل لوحة تحكم التاجر...</p>
-            </div>
-          }
-        >
-          <AdminDashboardPage
-            store={store}
-            categories={categories}
-            products={products}
-            currentThemePreset={themePreset}
-            adminDarkMode={adminDarkMode}
-            onToggleAdminDarkMode={handleToggleAdminDarkMode}
-            onThemeChange={handleThemeChange}
-            onThemeCustomChange={handleThemeCustomChange}
-            onUpdateStore={updated => setStore(updated)}
-            onCategoriesChange={setCategories}
-            onProductsChange={setProducts}
-            onBackToStore={() => navigateToView('store')}
-          />
-        </Suspense>
-      </div>
-    );
-  }
-
-  return (
+    </div>
+  ) : (
     <div data-storefront-root="true" className="min-h-screen flex flex-col bg-store-bg text-store-text pb-28 sm:pb-0">
       {/* Keyboard Skip to Main Content Link (B10) */}
       <a
@@ -1914,6 +1946,20 @@ export const App: React.FC = () => {
         />
       </Suspense>
     </div>
+  );
+
+  return (
+    <>
+      <StoreLoaderSplash
+        isVisible={splashMounted}
+        isExiting={splashExiting}
+        isDarkSurface={splashIsDark}
+        storeSlug={storeSlug}
+        variant={currentView === 'admin' ? 'admin' : 'store'}
+        storeNameHint={!isLoadingStore ? store.name : undefined}
+      />
+      {mainContentNode}
+    </>
   );
 };
 

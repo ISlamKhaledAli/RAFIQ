@@ -603,6 +603,109 @@ html[data-admin-dark="true"] textarea::placeholder {
     opacity: 1;
     transform: none;
   }
+  .splash-emblem-enter,
+  .splash-copy-enter,
+  .splash-rail-enter,
+  .splash-halo-ring,
+  .splash-rail-shimmer {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .splash-rail-fill {
+    animation: none !important;
+    transform: scaleX(0.75) !important;
+  }
+  .splash-rail-fill-done {
+    transform: scaleX(1) !important;
+  }
+}
+
+/* =========================================================================
+   CALM LUXURY BRANDED SPLASH CHOREOGRAPHY (GPU transform + opacity only)
+   ========================================================================= */
+@keyframes rq-splash-emblem {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rq-splash-copy {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rq-splash-halo {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes rq-splash-rail-progress {
+  0% {
+    transform: scaleX(0.08);
+  }
+  65% {
+    transform: scaleX(0.68);
+  }
+  100% {
+    transform: scaleX(0.84);
+  }
+}
+
+@keyframes rq-splash-shimmer {
+  0% {
+    transform: translateX(160%);
+  }
+  100% {
+    transform: translateX(-220%);
+  }
+}
+
+.splash-emblem-enter {
+  animation: rq-splash-emblem 520ms var(--ease-rafiq) both;
+}
+
+.splash-copy-enter {
+  animation: rq-splash-copy 480ms var(--ease-rafiq) 120ms both;
+}
+
+.splash-rail-enter {
+  animation: rq-splash-copy 420ms var(--ease-rafiq) 180ms both;
+}
+
+.splash-halo-ring {
+  animation: rq-splash-halo 3.2s ease-in-out 450ms infinite;
+}
+
+.splash-rail-fill {
+  animation: rq-splash-rail-progress 1150ms var(--ease-rafiq) forwards;
+  transition: transform 280ms var(--ease-rafiq);
+}
+
+.splash-rail-fill-done {
+  animation: none !important;
+  transform: scaleX(1) !important;
+}
+
+.splash-rail-shimmer {
+  animation: rq-splash-shimmer 1.85s ease-in-out 400ms infinite;
 }
 
 /* Print Thermal Receipt Isolation */
