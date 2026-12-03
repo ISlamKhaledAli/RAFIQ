@@ -25,6 +25,7 @@ import { DesktopHero } from './components/DesktopHero';
 import { TrustBadgesStrip } from './components/TrustBadgesStrip';
 import { ProductGridSkeleton } from './components/ProductGridSkeleton';
 import { StoreLoaderSplash } from './components/StoreLoaderSplash';
+import { LandingLoaderSplash } from './components/landing/LandingLoaderSplash';
 import { RevealSection } from './components/RevealSection';
 import { TaglineRevealSection } from './components/TaglineRevealSection';
 import { StoreFaqSection } from './components/StoreFaqSection';
@@ -51,6 +52,9 @@ const StoreNotFoundPage = lazy(() =>
 );
 const LegalModal = lazy(() =>
   import('./components/LegalModal').then(m => ({ default: m.LegalModal }))
+);
+const LandingPage = lazy(() =>
+  import('./pages/LandingPage').then(m => ({ default: m.LandingPage }))
 );
 
 const STOREFRONT_PAGE_SIZE = 48;
@@ -114,7 +118,7 @@ function safeDecodeSegment(seg: string): string {
   }
 }
 
-export const App: React.FC = () => {
+const StorefrontApp: React.FC = () => {
   const { storeSlug, isDemoRoot, invalidRoute, rawPathname } = useMemo(() => {
     const rawPath = window.location.pathname || '/';
     const segments = rawPath
@@ -1961,6 +1965,144 @@ export const App: React.FC = () => {
       {mainContentNode}
     </>
   );
+};
+
+const LANDING_MIN_DWELL_MS = 1950;
+const LANDING_SAFETY_TIMEOUT_MS = 2850;
+const LANDING_READY_HOLD_MS = 380;
+const LANDING_EXIT_DURATION_MS = 500;
+
+const LandingRootExperience: React.FC = () => {
+  const prefersReducedMotion = useMemo(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }, []);
+
+  const bootStartedAtRef = useRef<number>(Date.now());
+  const [chunkMounted, setChunkMounted] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [minDwellDone, setMinDwellDone] = useState(() => prefersReducedMotion);
+  const [safetyTimedOut, setSafetyTimedOut] = useState(false);
+  const [progress, setProgress] = useState(() => (prefersReducedMotion ? 100 : 12));
+  const [stage, setStage] = useState<'boot' | 'scene' | 'ready'>(() =>
+    prefersReducedMotion ? 'ready' : 'boot'
+  );
+  const [splashVisible, setSplashVisible] = useState(true);
+  const [splashExiting, setSplashExiting] = useState(false);
+  const [heroRevealReady, setHeroRevealReady] = useState(() => prefersReducedMotion);
+
+  const handleChunkMounted = useCallback(() => {
+    setChunkMounted(true);
+  }, []);
+
+  const handleSceneReady = useCallback(() => {
+    setSceneReady(true);
+  }, []);
+
+  useEffect(() => {
+    const safetyTimer = window.setTimeout(
+      () => setSafetyTimedOut(true),
+      LANDING_SAFETY_TIMEOUT_MS
+    );
+    if (prefersReducedMotion) {
+      return () => window.clearTimeout(safetyTimer);
+    }
+    const dwellTimer = window.setTimeout(() => setMinDwellDone(true), LANDING_MIN_DWELL_MS);
+    return () => {
+      window.clearTimeout(dwellTimer);
+      window.clearTimeout(safetyTimer);
+    };
+  }, [prefersReducedMotion]);
+
+  const readyToReveal = minDwellDone && (sceneReady || safetyTimedOut);
+
+  useEffect(() => {
+    if (readyToReveal) {
+      setProgress(100);
+      setStage('ready');
+      return;
+    }
+
+    const updateCurve = () => {
+      const elapsed = Date.now() - bootStartedAtRef.current;
+      const ratio = Math.max(0, Math.min(1, elapsed / LANDING_MIN_DWELL_MS));
+      const easedTarget = Math.round(12 + 85 * (1 - Math.pow(1 - ratio, 1.9)));
+      const cap = sceneReady ? 97 : chunkMounted ? 84 : 48;
+      const clamped = Math.min(cap, easedTarget);
+      setProgress(prev => Math.max(prev, clamped));
+      if (chunkMounted && clamped >= 44) {
+        setStage('scene');
+      } else {
+        setStage('boot');
+      }
+    };
+
+    updateCurve();
+    const tickTimer = window.setInterval(updateCurve, 45);
+    return () => window.clearInterval(tickTimer);
+  }, [readyToReveal, chunkMounted, sceneReady]);
+
+  useEffect(() => {
+    if (!readyToReveal || !splashVisible) return;
+    const holdMs = prefersReducedMotion ? 40 : LANDING_READY_HOLD_MS;
+    const exitMs = prefersReducedMotion ? 220 : LANDING_EXIT_DURATION_MS;
+    let unmountTimer: number | null = null;
+    const holdTimer = window.setTimeout(() => {
+      setSplashExiting(true);
+      setHeroRevealReady(true);
+      unmountTimer = window.setTimeout(() => {
+        setSplashVisible(false);
+      }, exitMs);
+    }, holdMs);
+    return () => {
+      window.clearTimeout(holdTimer);
+      if (unmountTimer !== null) window.clearTimeout(unmountTimer);
+    };
+  }, [readyToReveal, splashVisible, prefersReducedMotion]);
+
+  return (
+    <>
+      <LandingLoaderSplash
+        isVisible={splashVisible}
+        isExiting={splashExiting}
+        progress={progress}
+        stage={stage}
+      />
+      <Suspense fallback={null}>
+        <LandingPage
+          onChunkMounted={handleChunkMounted}
+          onSceneReady={handleSceneReady}
+          revealReady={heroRevealReady}
+        />
+      </Suspense>
+    </>
+  );
+};
+
+export const App: React.FC = () => {
+  const isLandingRoot = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const segments = (window.location.pathname || '/')
+      .replace(/^\/+|\/+$/g, '')
+      .split('/')
+      .filter(Boolean);
+    if (segments.length > 0) return false;
+    const params = new URLSearchParams(window.location.search);
+    if (
+      params.get('admin') === '1' ||
+      params.get('view') === 'admin' ||
+      params.has('product')
+    ) {
+      return false;
+    }
+    return true;
+  }, []);
+
+  if (isLandingRoot) {
+    return <LandingRootExperience />;
+  }
+
+  return <StorefrontApp />;
 };
 
 export default App;

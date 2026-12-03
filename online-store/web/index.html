@@ -3,23 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#004D3F" />
+    <meta name="theme-color" content="#04110D" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>متجر رفيق الرسمي | تسوق أونلاين</title>
-    <meta name="description" content="المتجر التجريبي الرسمي لنظام كاشير رفيق. تصفح المنتجات، اطلب أونلاين بأسعار المحل الرسمية، وتابع طلبك لحظة بلحظة." />
+    <title>رفيق | كاشير محلك بدون نت ومتجرك الإلكتروني الأونلاين</title>
+    <meta name="description" content="برنامج كاشير سريع يشتغل بدون إنترنت في محلك مع متجر إلكتروني باسمك يستقبل طلبات الزباين بنفس أسعارك بدون عمولات." />
     <!-- Open Graph / WhatsApp / Social Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="منصة رفيق للمتاجر الإلكترونية" />
+    <meta property="og:site_name" content="رفيق للأنظمة والحلول البرمجية" />
     <meta property="og:locale" content="ar_EG" />
-    <meta property="og:title" content="متجر رفيق الرسمي | تسوق أونلاين" />
-    <meta property="og:description" content="المتجر التجريبي الرسمي لنظام كاشير رفيق. تصفح المنتجات، اطلب أونلاين بأسعار المحل الرسمية، وتابع طلبك لحظة بلحظة." />
+    <meta property="og:title" content="رفيق | كاشير محلك بدون نت ومتجرك الإلكتروني الأونلاين" />
+    <meta property="og:description" content="برنامج كاشير سريع يشتغل بدون إنترنت في محلك مع متجر إلكتروني باسمك يستقبل طلبات الزباين بنفس أسعارك بدون عمولات." />
     <meta property="og:image" content="https://store.rafiqpos.workers.dev/app_icon_512.png" />
-    <meta property="og:url" content="https://store.rafiqpos.workers.dev/rafiq" />
+    <meta property="og:url" content="https://store.rafiqpos.workers.dev/" />
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="متجر رفيق الرسمي | تسوق أونلاين" />
-    <meta name="twitter:description" content="المتجر التجريبي الرسمي لنظام كاشير رفيق. تصفح المنتجات، اطلب أونلاين بأسعار المحل الرسمية، وتابع طلبك لحظة بلحظة." />
+    <meta name="twitter:title" content="رفيق | كاشير محلك بدون نت ومتجرك الإلكتروني الأونلاين" />
+    <meta name="twitter:description" content="برنامج كاشير سريع يشتغل بدون إنترنت في محلك مع متجر إلكتروني باسمك يستقبل طلبات الزباين بنفس أسعارك بدون عمولات." />
     <meta name="twitter:image" content="https://store.rafiqpos.workers.dev/app_icon_512.png" />
     <!-- Official Rafiq Branding Icons -->
     <link rel="icon" type="image/png" sizes="512x512" href="/app_icon_512.png" />
@@ -29,6 +29,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Zero light flash on the obsidian landing page before React + CSS hydrate */
+      html:has(meta[name="theme-color"][content="#04110D"]),
+      html:has(meta[name="theme-color"][content="#04110D"]) body {
+        background-color: #04110D;
+        color: #EDF4F1;
+      }
+    </style>
   </head>
   <body class="bg-store-bg text-store-text font-sans antialiased min-h-screen selection:bg-store-primary selection:text-white">
     <div id="root"></div>

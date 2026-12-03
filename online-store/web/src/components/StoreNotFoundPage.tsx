@@ -133,9 +133,9 @@ export const StoreNotFoundPage: React.FC<StoreNotFoundPageProps> = ({
       <header className="relative z-20 bg-white/95 backdrop-blur-md border-b border-[#DCE1DC]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a
-            href="/rafiq"
+            href="/"
             className="flex items-center gap-3 group"
-            title="منصة رفيق للمتاجر الإلكترونية"
+            title="منصة رفيق لنظام الكاشير والمتاجر الإلكترونية"
           >
             <img
               src="/logo_full.png"

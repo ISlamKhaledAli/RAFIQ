@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rafiq POS — نظام رفيق لنقاط البيع | 15s Launch Ad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070A09; --stage: #0E1312; --surface: #151B1A; --red: #F87171;
+      --forest: #00372D; --green: #006D41; --mint: #34D399; --ink: #F3F5F2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+      font-family: 'Cairo', sans-serif; user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    #viewport { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+    #stage {
+      position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+      background: var(--stage); overflow: hidden; transform-origin: center center;
+      box-shadow: 0 30px 120px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(52, 211, 153, 0.14);
+    }
+    .layer { position: absolute; inset: 0; pointer-events: none; will-change: transform, opacity; }
+    .num { font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif; font-variant-numeric: tabular-nums; }
+    /* Scene 1: Pain Hook */
+    #chaos-vignette {
+      background: radial-gradient(circle at 50% 48%, rgba(248, 113, 113, 0.18) 0%, rgba(14, 19, 18, 0) 66%);
+    }
+    .alert-pill {
+      position: absolute; display: inline-flex; align-items: center; gap: 12px;
+      padding: 14px 26px; border-radius: 999px; background: rgba(248, 113, 113, 0.12);
+      border: 1.5px solid rgba(248, 113, 113, 0.58); color: var(--red);
+      font-size: 26px; font-weight: 800; box-shadow: 0 12px 32px rgba(248, 113, 113, 0.16);
+      backdrop-filter: blur(8px);
+    }
+    .alert-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 14px var(--red); }
+    #pain-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 38px; text-align: center; padding: 0 120px;
+    }
+    #pain-headline {
+      font-size: 92px; font-weight: 900; line-height: 1.24; color: var(--ink);
+      text-shadow: 0 14px 44px rgba(0, 0, 0, 0.72);
+    }
+    #pain-counter-box {
+      display: inline-flex; align-items: center; gap: 22px; padding: 20px 44px; border-radius: 24px;
+      background: rgba(21, 27, 26, 0.92); border: 2px solid rgba(248, 113, 113, 0.68);
+      box-shadow: 0 0 55px rgba(248, 113, 113, 0.24), inset 0 0 24px rgba(248, 113, 113, 0.08);
+    }
+    #pain-counter-label { font-size: 30px; font-weight: 800; color: rgba(243, 245, 242, 0.78); }
+    #pain-counter {
+      font-size: 68px; font-weight: 800; color: var(--red); direction: ltr;
+      text-shadow: 0 0 28px rgba(248, 113, 113, 0.55); min-width: 310px; text-align: center;
+    }
+    /* Scene 2: Laser Cut & Order */
+    #order-aura {
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 46%, rgba(0, 109, 65, 0.26) 0%, rgba(0, 55, 45, 0.1) 48%, rgba(14, 19, 18, 0) 78%),
+        radial-gradient(circle at 50% 100%, rgba(52, 211, 153, 0.12) 0%, rgba(14, 19, 18, 0) 50%);
+    }
+    #order-headline-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 0 90px;
+    }
+    #order-kicker {
+      font-size: 24px; font-weight: 800; letter-spacing: 0.14em; color: var(--mint);
+      margin-bottom: 22px; padding: 8px 26px; border-radius: 999px;
+      background: rgba(0, 55, 45, 0.72); border: 1px solid rgba(52, 211, 153, 0.42);
+    }
+    #order-headline {
+      font-size: 86px; font-weight: 900; line-height: 1.24; color: var(--ink);
+      text-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); white-space: nowrap;
+    }
+    #order-headline .accent { color: var(--mint); }
+    /* Scene 3: Z-Report Proof */
+    #proof-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 44px; padding: 0 110px;
+    }
+    #proof-header { display: flex; align-items: center; gap: 18px; font-size: 36px; font-weight: 800; color: rgba(243, 245, 242, 0.9); }
+    #proof-header .tag {
+      padding: 8px 22px; border-radius: 12px; background: var(--forest);
+      border: 1px solid rgba(52, 211, 153, 0.45); color: var(--mint); font-size: 24px;
+    }
+    #cards-row { display: grid; grid-template-columns: repeat(3, 520px); gap: 36px; width: 1632px; }
+    .z-card {
+      position: relative; background: var(--surface); border-radius: 28px;
+      padding: 40px 38px 36px; border: 1.5px solid rgba(52, 211, 153, 0.24);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(243, 245, 242, 0.06);
+      display: flex; flex-direction: column; gap: 26px; overflow: hidden; will-change: transform, opacity;
+    }
+    .z-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--green), var(--mint));
+    }
+    .z-card-top { display: flex; align-items: center; justify-content: space-between; }
+    .z-icon {
+      width: 64px; height: 64px; border-radius: 18px; background: var(--forest);
+      border: 1px solid rgba(52, 211, 153, 0.35); color: var(--mint);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .z-check {
+      width: 44px; height: 44px; border-radius: 50%; background: rgba(52, 211, 153, 0.14);
+      border: 1.5px solid var(--mint); color: var(--mint);
+      display: flex; align-items: center; justify-content: center; transform: scale(0); opacity: 0;
+    }
+    .z-title { font-size: 36px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+    .z-val { font-size: 56px; font-weight: 800; color: var(--mint); direction: ltr; text-align: right; letter-spacing: -0.02em; }
+    .z-sub {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 22px; font-weight: 700; color: rgba(243, 245, 242, 0.56);
+      padding-top: 16px; border-top: 1px solid rgba(243, 245, 242, 0.08);
+    }
+    #z-summary {
+      display: inline-flex; align-items: center; gap: 20px; padding: 22px 48px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(0, 55, 45, 0.92), rgba(0, 109, 65, 0.72));
+      border: 2px solid var(--mint); box-shadow: 0 0 50px rgba(52, 211, 153, 0.24);
+      font-size: 36px; font-weight: 900; color: var(--ink);
+    }
+    #z-summary .z-badge-dot {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--mint);
+      color: var(--forest); display: inline-flex; align-items: center; justify-content: center;
+    }
+    /* Scene 4: Finale */
+    #finale-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 32px; text-align: center;
+    }
+    #logo-stage { width: 320px; height: 320px; display: flex; align-items: center; justify-content: center; }
+    #brand-lockup {
+      display: flex; align-items: baseline; justify-content: center; gap: 28px;
+      font-size: 86px; font-weight: 900; color: var(--ink); line-height: 1.1;
+    }
+    #brand-lockup .dash { color: var(--mint); font-weight: 700; }
+    #brand-lockup .en { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: 0.06em; font-size: 76px; }
+    #cta-pill {
+      margin-top: 8px; display: inline-flex; align-items: center; gap: 18px;
+      padding: 22px 54px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--forest) 0%, var(--green) 100%);
+      border: 2px solid var(--mint);
+      box-shadow: 0 18px 54px rgba(0, 109, 65, 0.45), 0 0 36px rgba(52, 211, 153, 0.25);
+      font-size: 40px; font-weight: 900; color: var(--ink);
+    }
+    #cta-pill .cta-arrow { color: var(--mint); font-size: 34px; }
+    /* Mini Auto-Hiding HUD Pill */
+    #hud {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(14, 19, 18, 0.88); border: 1px solid rgba(52, 211, 153, 0.34);
+      backdrop-filter: blur(12px); color: var(--ink); font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      font-size: 13px; font-weight: 700; z-index: 50;
+      transition: opacity 0.28s ease, transform 0.28s ease; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+    #hud.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 10px); }
+    #hud.ui-muted { display: none; }
+    #hud button {
+      background: rgba(243, 245, 242, 0.08); color: var(--ink); border: 1px solid rgba(243, 245, 242, 0.14);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    #hud button:hover { background: rgba(52, 211, 153, 0.22); border-color: var(--mint); }
+    #hud-bar { width: 92px; height: 4px; border-radius: 4px; background: rgba(243, 245, 242, 0.16); overflow: hidden; }
+    #hud-fill { width: 0%; height: 100%; background: var(--mint); }
+    #hud-time { min-width: 46px; text-align: center; color: var(--mint); }
+  </style>
+
+<style id='render-mode-css'>html.is-render #hud { display: none !important; opacity: 0 !important; }</style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <!-- Vector Background: Emerald Grid, Chaotic Receipts, Laser Beam, Morph Bars -->
+      <svg id="bg-svg" class="layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="emeraldGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+            <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#34D399" stroke-opacity="0.14" stroke-width="1" />
+          </pattern>
+          <linearGradient id="laserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#34D399" stop-opacity="0" />
+            <stop offset="48%" stop-color="#34D399" stop-opacity="0.88" />
+            <stop offset="50%" stop-color="#F3F5F2" stop-opacity="1" />
+            <stop offset="52%" stop-color="#34D399" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+          </linearGradient>
+          <filter id="mintGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="12" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <g id="receipt-tpl">
+            <path d="M0 0 H156 V206 L143 196 L130 206 L117 196 L104 206 L91 196 L78 206 L65 196 L52 206 L39 196 L26 206 L13 196 L0 206 Z"
+                  fill="#151B1A" stroke="#F87171" stroke-opacity="0.5" stroke-width="2" />
+            <rect x="20" y="24" width="76" height="8" rx="4" fill="#F3F5F2" fill-opacity="0.28" />
+            <rect x="20" y="48" width="116" height="6" rx="3" fill="#F3F5F2" fill-opacity="0.16" />
+            <rect x="20" y="68" width="96" height="6" rx="3" fill="#F3F5F2" fill-opacity="0.16" />
+            <rect x="20" y="88" width="110" height="6" rx="3" fill="#F3F5F2" fill-opacity="0.16" />
+            <line x1="20" y1="116" x2="136" y2="116" stroke="#F87171" stroke-opacity="0.38" stroke-dasharray="6 5" stroke-width="2" />
+            <rect x="20" y="134" width="64" height="10" rx="4" fill="#F87171" fill-opacity="0.72" />
+            <circle cx="118" cy="146" r="18" fill="none" stroke="#F87171" stroke-opacity="0.58" stroke-width="2.5" />
+            <path d="M111 139 L125 153 M125 139 L111 153" stroke="#F87171" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        </defs>
+        <g id="grid-layer" opacity="0">
+          <rect width="1920" height="1080" fill="url(#emeraldGrid)" />
+          <line x1="960" y1="0" x2="960" y2="1080" stroke="#34D399" stroke-opacity="0.18" stroke-width="1" />
+          <line x1="0" y1="540" x2="1920" y2="540" stroke="#34D399" stroke-opacity="0.18" stroke-width="1" />
+        </g>
+        <g id="receipts-group">
+          <use href="#receipt-tpl" id="rc0" x="80" y="90" opacity="0.55" /><use href="#receipt-tpl" id="rc1" x="1680" y="80" opacity="0.55" />
+          <use href="#receipt-tpl" id="rc2" x="95" y="760" opacity="0.55" /><use href="#receipt-tpl" id="rc3" x="1660" y="750" opacity="0.55" />
+          <use href="#receipt-tpl" id="rc4" x="885" y="65" /><use href="#receipt-tpl" id="rc5" x="880" y="795" />
+        </g>
+        <g id="morph-bars" opacity="0" filter="url(#mintGlow)">
+          <rect id="mb0" x="954" y="340" width="12" height="180" rx="4" fill="#F3F5F2" />
+          <rect id="mb1" x="954" y="340" width="10" height="180" rx="4" fill="#34D399" />
+          <rect id="mb2" x="954" y="340" width="14" height="180" rx="4" fill="#006D41" />
+          <rect id="mb3" x="954" y="340" width="8" height="180" rx="4" fill="#F3F5F2" />
+          <rect id="mb4" x="954" y="340" width="12" height="180" rx="4" fill="#34D399" />
+        </g>
+        <g id="laser-beam" opacity="0" filter="url(#mintGlow)">
+          <rect x="-120" y="-420" width="240" height="1920" fill="url(#laserGrad)" />
+          <line x1="0" y1="-420" x2="0" y2="1500" stroke="#F3F5F2" stroke-width="5" />
+        </g>
+      </svg>
+
+      <!-- Scene 1: Pain Hook (0.0s - 3.5s) -->
+      <div id="chaos-vignette" class="layer"></div>
+      <div id="alerts-layer" class="layer">
+        <div class="alert-pill" id="ap0" style="top:160px; right:260px;"><span class="alert-dot"></span>عجز نقدي غير مبرر</div>
+        <div class="alert-pill" id="ap1" style="top:210px; left:240px;"><span class="alert-dot"></span>فرق في تقفيل الوردية</div>
+        <div class="alert-pill" id="ap2" style="bottom:185px; right:280px;"><span class="alert-dot"></span>فاتورة ورقية ضايعة</div>
+        <div class="alert-pill" id="ap3" style="bottom:165px; left:270px;"><span class="alert-dot"></span>تضارب كاش ومحافظ</div>
+      </div>
+      <div id="pain-wrap" class="layer">
+        <h1 id="pain-headline">كل يوم عجز في الدُرج<br />ومش عارف السبب؟</h1>
+        <div id="pain-counter-box">
+          <span id="pain-counter-label">عجز الوردية الآن</span>
+          <span id="pain-counter" class="num" style="display:inline-flex;align-items:center;justify-content:center;gap:12px;direction:rtl;"><span id="pain-num" dir="ltr" style="unicode-bidi:isolate;">-340</span><span>ج.م</span></span>
+        </div>
+      </div>
+
+      <!-- Scene 2: Laser Cut & Order (3.5s - 6.5s) -->
+      <div id="order-aura" class="layer" style="opacity:0;"></div>
+      <div id="order-headline-wrap" class="layer" style="opacity:0;">
+        <div id="order-kicker" class="num">RAFIQ POS • ZERO DISCREPANCY</div>
+        <h2 id="order-headline">مع <span class="accent">رفيق</span>… كل قرش محسوب بالمليم</h2>
+      </div>
+
+      <!-- Scene 3: Z-Report Proof (6.5s - 11.0s) -->
+      <div id="proof-wrap" class="layer" style="opacity:0;">
+        <div id="proof-header">
+          <span class="tag num">Z-REPORT LIVE</span>
+          <span>مطابقة فورية لكل وسائل الدفع</span>
+        </div>
+        <div id="cards-row">
+          <div class="z-card" id="card0">
+            <div class="z-card-top">
+              <div class="z-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></svg></div>
+              <div class="z-check" id="chk0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></div>
+            </div>
+            <div class="z-title">كاش</div>
+            <div class="z-val num" id="val0">0.00 ج.م</div>
+            <div class="z-sub"><span>درج النقدية</span><span class="num">100% MATCH</span></div>
+          </div>
+          <div class="z-card" id="card1">
+            <div class="z-card-top">
+              <div class="z-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /><line x1="6" y1="15" x2="10" y2="15" /></svg></div>
+              <div class="z-check" id="chk1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></div>
+            </div>
+            <div class="z-title">فيزا</div>
+            <div class="z-val num" id="val1">0.00 ج.م</div>
+            <div class="z-sub"><span>ماكينات الدفع</span><span class="num">100% MATCH</span></div>
+          </div>
+          <div class="z-card" id="card2">
+            <div class="z-card-top">
+              <div class="z-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3" /><path d="M9 12l2 2 4-4" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg></div>
+              <div class="z-check" id="chk2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></div>
+            </div>
+            <div class="z-title">إنستاباي وفودافون كاش</div>
+            <div class="z-val num" id="val2">0.00 ج.م</div>
+            <div class="z-sub"><span>تحويلات ومحافظ</span><span class="num">100% MATCH</span></div>
+          </div>
+        </div>
+        <div id="z-summary" style="opacity:0;">
+          <span class="z-badge-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+          <span class="num">عجز: 0.00 ج.م &nbsp;•&nbsp; تطابق Z-Report 100%</span>
+        </div>
+      </div>
+
+      <!-- Scene 4: Official Rafiq Logo Finale (11.0s - 15.0s) -->
+      <div id="finale-wrap" class="layer" style="opacity:0;">
+        <div id="logo-stage">
+          <svg id="rafiq-emblem" viewBox="0 0 260 260" width="310" height="310" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="rafiqMintGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#006D41" />
+                <stop offset="55%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#34D399" />
+              </linearGradient>
+              <filter id="logoGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="6" result="g" />
+                <feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <!-- Geometric "R" Frame -->
+            <g id="logo-r-frame" fill="#F3F5F2">
+              <path d="M22 22 H140 C172 22 195 34 210 52 L195 66 C182 51 164 42 138 42 H44 V108 C35 112 28 119 22 127 Z" />
+              <path d="M22 178 C28 186 35 192 44 196 V220 H56 V199 C61 200 66 200 72 199 V240 H22 Z" />
+              <path d="M222 72 C233 90 238 112 234 136 C227 177 192 204 150 204 C131 204 114 198 100 187 L115 172 C125 180 137 184 150 184 C182 184 208 164 214 132 C217 115 214 98 206 85 Z" />
+              <path d="M168 124 C178 134 183 148 180 163 C172 169 162 172 152 173 C161 159 160 144 151 135 Z" />
+            </g>
+            <!-- Vertical Barcode Bars -->
+            <g id="logo-barcode">
+              <rect x="52" y="54" width="5" height="44" fill="#F3F5F2" />
+              <rect x="62" y="54" width="11" height="47" fill="#F3F5F2" />
+              <rect x="78" y="54" width="6" height="53" fill="#F3F5F2" />
+              <rect x="89" y="54" width="5" height="60" fill="#F3F5F2" />
+              <rect x="99" y="54" width="10" height="66" fill="#F3F5F2" />
+              <rect x="114" y="54" width="6" height="58" fill="#006D41" />
+              <rect x="125" y="54" width="6" height="49" fill="#10B981" />
+              <rect x="136" y="54" width="6" height="41" fill="#34D399" />
+              <rect x="147" y="54" width="5" height="33" fill="#F3F5F2" />
+              <rect x="157" y="54" width="11" height="27" fill="#10B981" />
+              <rect x="173" y="54" width="5" height="18" fill="#F3F5F2" />
+            </g>
+            <!-- Hollow Emerald Right Leg -->
+            <path id="logo-r-leg" fill="url(#rafiqMintGrad)" d="M126 208 L153 210 L177 240 H198 L168 197 L190 190 L232 246 H162 Z" />
+            <!-- Upward Emerald Growth Arrow with Infinity Loop -->
+            <g id="logo-arrow" filter="url(#logoGlow)">
+              <path fill="url(#rafiqMintGrad)" stroke="#0E1312" stroke-width="5" stroke-linejoin="round"
+                    d="M198 28 L248 20 L240 70 L226 57 L166 116 C158 124 148 126 138 127 C131 128 125 131 120 136 L82 175 C67 190 42 190 27 174 C12 158 13 132 29 117 C45 102 70 103 85 119 L92 126 L77 141 L70 134 C63 127 51 127 44 134 C37 141 37 153 44 160 C51 167 63 167 70 160 L108 121 C116 113 126 109 137 108 C143 107 148 105 152 101 L212 42 Z" />
+            </g>
+          </svg>
+        </div>
+        <div id="brand-lockup">
+          <span>رفيق</span><span class="dash">—</span><span class="en">RAFIQ POS</span>
+        </div>
+        <div id="cta-pill">
+          <span>امسك حسابات محلك صح</span><svg class="cta-arrow" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hover-Only Auto-Hiding Playback Pill -->
+    <div id="hud" class="hidden" dir="ltr">
+      <button id="btn-play" type="button" aria-label="Play or Pause">Pause</button>
+      <div id="hud-bar"><div id="hud-fill"></div></div>
+      <span id="hud-time" class="num">00.0s</span>
+      <button id="btn-hide" type="button" aria-label="Hide Controls">Hide UI</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const DURATION = 15000;
+      const $ = id => document.getElementById(id);
+      const stage = $('stage'), hud = $('hud'), btnPlay = $('btn-play'), btnHide = $('btn-hide');
+      const hudFill = $('hud-fill'), hudTime = $('hud-time');
+      const gridLayer = $('grid-layer'), receiptsGroup = $('receipts-group');
+      const receipts = [0, 1, 2, 3, 4, 5].map(i => $('rc' + i));
+      const alertsLayer = $('alerts-layer'), alerts = [0, 1, 2, 3].map(i => $('ap' + i));
+      const chaosVig = $('chaos-vignette'), painWrap = $('pain-wrap');
+      const painHeadline = $('pain-headline'), painCounterBox = $('pain-counter-box'), painCounter = $('pain-counter'), painNum = $('pain-num');
+      const laserBeam = $('laser-beam'), orderAura = $('order-aura'), orderWrap = $('order-headline-wrap');
+      const orderKicker = $('order-kicker'), orderHeadline = $('order-headline');
+      const proofWrap = $('proof-wrap'), proofHeader = $('proof-header'), zSummary = $('z-summary');
+      const cards = [0, 1, 2].map(i => $('card' + i)), checks = [0, 1, 2].map(i => $('chk' + i)), vals = [0, 1, 2].map(i => $('val' + i));
+      const morphBars = $('morph-bars'), mbs = [0, 1, 2, 3, 4].map(i => $('mb' + i));
+      const finaleWrap = $('finale-wrap'), logoRFrame = $('logo-r-frame'), logoBarcode = $('logo-barcode');
+      const logoRLeg = $('logo-r-leg'), logoArrow = $('logo-arrow'), brandLockup = $('brand-lockup'), ctaPill = $('cta-pill');
+
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const norm = (t, a, b) => clamp((t - a) / (b - a));
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const easeOutExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+      const easeInOutCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const easeOutBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+      const fmtMoney = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+
+      const receiptCfg = [
+        { rx: -18, dx: 24, dy: -16, sp: 1.7 }, { rx: 14, dx: -22, dy: 18, sp: 2.1 },
+        { rx: 11, dx: 26, dy: 14, sp: 1.9 },  { rx: -15, dx: -20, dy: -18, sp: 2.3 },
+        { rx: -9, dx: 18, dy: 20, sp: 1.5 },  { rx: 16, dx: -16, dy: -14, sp: 2.0 }
+      ];
+      const unstableVals = [-285, -340, -415, -310, -340, -390, -340, -265, -340];
+      const targets = [14850.0, 9420.5, 6280.0];
+
+      function resize() {
+        const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      let hideTimer = null, uiMuted = false;
+      function showHud() {
+        if (uiMuted) return;
+        hud.classList.remove('hidden');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => hud.classList.add('hidden'), 1500);
+      }
+      window.addEventListener('mousemove', showHud, { passive: true });
+      window.addEventListener('touchstart', showHud, { passive: true });
+      stage.addEventListener('dblclick', () => { uiMuted = false; hud.classList.remove('ui-muted'); showHud(); });
+
+      let paused = false, elapsed = 0, lastTs = null, rafId = 0;
+      btnPlay.addEventListener('click', () => {
+        paused = !paused;
+        btnPlay.textContent = paused ? 'Play' : 'Pause';
+        if (!paused) lastTs = performance.now();
+        showHud();
+      });
+      btnHide.addEventListener('click', () => { uiMuted = true; hud.classList.add('ui-muted'); });
+      window.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); } });
+
+      const __isRenderMode = new URLSearchParams(location.search).has('render');
+if (__isRenderMode) document.documentElement.classList.add('is-render');
+function render(t) {
+  window.__renderAt = render;
+        hudFill.style.width = ((t / DURATION) * 100).toFixed(2) + '%';
+        hudTime.textContent = (t / 1000).toFixed(1).padStart(4, '0') + 's';
+
+        // 0.0s - 3.5s: The Pain Hook (+ 14.3s - 15.0s Seamless Seed)
+        const seedIn = t >= 14300 ? easeInOutCubic(norm(t, 14300, 15000)) : 0;
+        const cutWipe = easeInOutCubic(norm(t, 3550, 4150));
+        const chaosVis = t < 4250 ? 1 - cutWipe : seedIn;
+        receiptsGroup.setAttribute('opacity', (chaosVis * 0.92).toFixed(3));
+        receipts.forEach((el, i) => {
+          const c = receiptCfg[i], ph = (t / 1000) * c.sp + i * 1.3;
+          const ox = Math.sin(ph) * c.dx + cutWipe * (i % 2 === 0 ? -160 : 160);
+          const oy = Math.cos(ph * 0.9) * c.dy;
+          el.setAttribute('transform', `translate(${ox.toFixed(1)}, ${oy.toFixed(1)}) rotate(${(c.rx + Math.sin(ph * 1.2) * 5).toFixed(1)} 78 103)`);
+        });
+
+        const painIn = easeOutExpo(norm(t, 0, 620)), painOp = t < 4200 ? (1 - cutWipe) : 0;
+        chaosVig.style.opacity = (t < 4200 ? (0.85 + 0.15 * Math.sin(t * 0.015)) * (1 - cutWipe) : seedIn * 0.4).toFixed(3);
+        painWrap.style.opacity = painOp.toFixed(3);
+        painHeadline.style.transform = `translateY(${lerp(56, 0, painIn).toFixed(1)}px) scale(${lerp(1.08, 1, painIn).toFixed(3)})`;
+        painCounterBox.style.transform = `translateY(${lerp(42, 0, easeOutExpo(norm(t, 260, 880))).toFixed(1)}px)`;
+        if (t < 4200) {
+          painNum.textContent = String(t > 2200 ? -340 : unstableVals[Math.floor(t / 240) % unstableVals.length]);
+          painCounter.style.opacity = (0.72 + 0.28 * Math.abs(Math.sin(t * 0.022))).toFixed(3);
+        }
+        alertsLayer.style.opacity = painOp.toFixed(3);
+        alerts.forEach((el, i) => {
+          const aIn = easeOutExpo(norm(t, 200 + i * 110, 750 + i * 110));
+          el.style.opacity = (aIn * (0.68 + 0.32 * Math.sin(t * 0.016 + i * 2.1))).toFixed(3);
+          el.style.transform = `translateY(${(lerp(24, 0, aIn) + Math.sin(t * 0.004 + i) * 7).toFixed(1)}px) rotate(${i % 2 ? -3 : 3}deg)`;
+        });
+
+        // 3.5s - 6.5s: The Laser Cut
+        const laserP = norm(t, 3500, 4350);
+        if (laserP > 0 && laserP < 1) {
+          const lop = laserP < 0.15 ? laserP / 0.15 : (laserP > 0.8 ? (1 - laserP) / 0.2 : 1);
+          laserBeam.setAttribute('opacity', lop.toFixed(3));
+          laserBeam.setAttribute('transform', `translate(${lerp(2220, -320, easeInOutCubic(laserP)).toFixed(1)}, 0) rotate(24 0 540)`);
+        } else {
+          laserBeam.setAttribute('opacity', '0');
+        }
+        const gridIn = easeOutExpo(norm(t, 3650, 4400)), endFade = 1 - easeInOutCubic(norm(t, 14250, 14950));
+        gridLayer.setAttribute('opacity', (gridIn * endFade).toFixed(3));
+        orderAura.style.opacity = (gridIn * endFade).toFixed(3);
+
+        const ordIn = easeOutExpo(norm(t, 3950, 4800)), ordOut = easeInOutCubic(norm(t, 6050, 6550));
+        orderWrap.style.opacity = (t >= 3900 && t <= 6650 ? ordIn * (1 - ordOut) : 0).toFixed(3);
+        orderKicker.style.transform = `translateY(${lerp(26, 0, ordIn).toFixed(1)}px)`;
+        orderHeadline.style.transform = `translateY(${(lerp(44, 0, ordIn) - ordOut * 36).toFixed(1)}px) scale(${lerp(0.96, 1, ordIn).toFixed(3)})`;
+
+        // 6.5s - 11.0s: The Proof — Z-Report Match
+        const proofIn = easeOutExpo(norm(t, 6500, 7100)), mergeP = easeInOutCubic(norm(t, 10850, 11450));
+        proofWrap.style.opacity = (t >= 6450 && t <= 11500 ? proofIn * (1 - mergeP) : 0).toFixed(3);
+        proofHeader.style.transform = `translateY(${lerp(-24, 0, proofIn).toFixed(1)}px)`;
+        const mergeOffsets = [-556, 0, 556];
+        cards.forEach((card, i) => {
+          const cIn = easeOutExpo(norm(t, 6600 + i * 60, 7300 + i * 60));
+          const tickP = easeOutExpo(norm(t, 6850 + i * 80, 8350 + i * 80));
+          const lockP = easeOutBack(norm(t, 8350 + i * 80, 8800 + i * 80));
+          card.style.opacity = (cIn * (1 - mergeP * 0.95)).toFixed(3);
+          card.style.transform = `translate(${(mergeOffsets[i] * mergeP).toFixed(1)}px, ${(lerp(70, 0, cIn) - mergeP * 40).toFixed(1)}px) scale(${lerp(1, 0.08, mergeP).toFixed(3)}, ${(lerp(0.94, 1, cIn) * lerp(1, 0.72, mergeP)).toFixed(3)})`;
+          vals[i].textContent = fmtMoney(targets[i] * tickP);
+          checks[i].style.opacity = clamp(lockP).toFixed(3);
+          checks[i].style.transform = `scale(${clamp(lockP, 0, 1.15).toFixed(3)})`;
+        });
+        const sumIn = easeOutExpo(norm(t, 9150, 9750));
+        zSummary.style.opacity = (sumIn * (1 - mergeP)).toFixed(3);
+        zSummary.style.transform = `translateY(${lerp(32, 0, sumIn).toFixed(1)}px) scale(${lerp(0.94, 1, sumIn).toFixed(3)})`;
+
+        // 11.0s - 15.0s: Logo Finale & Seamless Loop
+        const barP = norm(t, 11050, 11850);
+        if (barP > 0 && barP < 1) {
+          morphBars.setAttribute('opacity', (barP < 0.4 ? barP / 0.4 : (1 - barP) / 0.6).toFixed(3));
+          mbs.forEach((b, i) => b.setAttribute('transform', `translate(${((i - 2) * lerp(140, 22, easeOutExpo(barP))).toFixed(1)}, 0) scale(1, ${lerp(1.4, 0.75, barP).toFixed(3)})`));
+        } else {
+          morphBars.setAttribute('opacity', '0');
+        }
+        const finIn = easeOutExpo(norm(t, 11400, 12250)), finOut = easeInOutCubic(norm(t, 14300, 14980));
+        finaleWrap.style.opacity = (t >= 11350 ? finIn * (1 - finOut) : 0).toFixed(3);
+        finaleWrap.style.transform = `scale(${lerp(0.92, 1, finIn).toFixed(3)})`;
+
+        const rFrameP = easeOutExpo(norm(t, 11400, 12150)), bCodeP = easeOutExpo(norm(t, 11550, 12250)), arrowP = easeOutBack(norm(t, 11750, 12550));
+        logoRFrame.setAttribute('opacity', rFrameP.toFixed(3));
+        logoBarcode.setAttribute('opacity', bCodeP.toFixed(3));
+        logoRLeg.setAttribute('opacity', rFrameP.toFixed(3));
+        logoArrow.setAttribute('opacity', clamp(arrowP).toFixed(3));
+        logoArrow.setAttribute('transform', `translate(${lerp(-24, 0, clamp(arrowP)).toFixed(1)}, ${lerp(24, 0, clamp(arrowP)).toFixed(1)})`);
+
+        const textP = easeOutExpo(norm(t, 12050, 12800)), ctaP = easeOutExpo(norm(t, 12450, 13200));
+        brandLockup.style.opacity = textP.toFixed(3);
+        brandLockup.style.transform = `translateY(${lerp(28, 0, textP).toFixed(1)}px)`;
+        ctaPill.style.opacity = ctaP.toFixed(3);
+        ctaPill.style.transform = `translateY(${lerp(24, 0, ctaP).toFixed(1)}px) scale(${lerp(0.95, 1, ctaP).toFixed(3)})`;
+      }
+
+      function tick(ts) {
+  if (__isRenderMode) return;
+        if (lastTs === null) lastTs = ts;
+        if (!paused) elapsed = (elapsed + (ts - lastTs)) % DURATION;
+        lastTs = ts;
+        render(elapsed);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      cancelAnimationFrame(rafId);
+      render(0);
+      rafId = requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -133,6 +133,19 @@ async function resolvePageMeta(url: URL, env: Env): Promise<PageMeta> {
   const origin = url.origin;
   const defaultIcon = `${origin}/app_icon_512.png`;
 
+  const landingMeta: PageMeta = {
+    title: 'رفيق | كاشير محلك بدون نت ومتجرك الإلكتروني الأونلاين',
+    description:
+      'برنامج كاشير سريع يشتغل بدون إنترنت في محلك مع متجر إلكتروني باسمك يستقبل طلبات الزباين بنفس أسعارك بدون عمولات.',
+    siteName: 'رفيق للأنظمة والحلول البرمجية',
+    ogImage: defaultIcon,
+    faviconHref: '/app_icon_512.png',
+    faviconType: 'image/png',
+    appleTouchIconHref: '/app_icon_512.png',
+    themeColor: '#04110D',
+    canonicalUrl: `${origin}/`,
+  };
+
   const demoMeta: PageMeta = {
     title: 'متجر رفيق الرسمي | تسوق أونلاين',
     description:
@@ -165,7 +178,11 @@ async function resolvePageMeta(url: URL, env: Env): Promise<PageMeta> {
     .filter(Boolean);
 
   if (segments.length === 0) {
-    return demoMeta;
+    const isLegacyQuery =
+      url.searchParams.get('admin') === '1' ||
+      url.searchParams.get('view') === 'admin' ||
+      url.searchParams.has('product');
+    return isLegacyQuery ? demoMeta : landingMeta;
   }
 
   const first = safeDecodeSegment(segments[0]).toLowerCase();

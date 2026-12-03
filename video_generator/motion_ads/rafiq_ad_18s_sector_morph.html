@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>رفيق POS — Motion Design Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --canvas: #F3F5F2;
+    --card: #FFFFFF;
+    --border: #DCE1DC;
+    --forest: #00372D;
+    --brand: #004D3F;
+    --emerald: #006D41;
+    --mint: #5FBFA2;
+    --ink: #0F172A;
+    --amber: #B3720E;
+    --letterbox: #0B100F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--letterbox);
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+    user-select: none; -webkit-font-smoothing: antialiased;
+  }
+  .stage {
+    position: fixed; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    background: radial-gradient(920px 640px at 50% 45%, #FAFCFA 0%, var(--canvas) 72%);
+    overflow: hidden; transform-origin: center center;
+    box-shadow: 0 32px 120px rgba(0,0,0,0.65);
+  }
+  .en { font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif; font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+  .grid-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Top minimalist telemetry rail */
+  .topbar {
+    position: absolute; top: 44px; left: 76px; right: 76px;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none; z-index: 4;
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 10px 20px; border-radius: 999px;
+    background: rgba(255,255,255,0.86); border: 1.5px solid var(--border);
+    color: var(--forest); font-size: 18px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(0,55,45,0.05);
+  }
+  .dot-live {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--emerald);
+    box-shadow: 0 0 0 5px rgba(95,191,162,0.28);
+  }
+  .phase-code {
+    display: inline-flex; align-items: center; gap: 14px; direction: ltr;
+    padding: 10px 22px; border-radius: 999px;
+    background: rgba(255,255,255,0.82); border: 1.5px solid var(--border);
+    color: var(--brand); font-size: 15px; font-weight: 800; letter-spacing: 0.08em;
+  }
+  /* Central elevated studio card */
+  .center-wrap {
+    position: absolute; left: 50%; top: 430px;
+    width: 470px; height: 470px; transform: translate(-50%, -50%);
+    z-index: 5;
+  }
+  .hero-card {
+    position: absolute; inset: 0; border-radius: 48px;
+    background: var(--card); border: 2px solid var(--border);
+    box-shadow: 0 36px 90px -24px rgba(0,55,45,0.14), 0 8px 24px -6px rgba(15,23,42,0.06);
+    will-change: transform, opacity;
+  }
+  .hero-card::after {
+    content: ""; position: absolute; inset: 14px; border-radius: 36px;
+    border: 1px dashed rgba(0,77,63,0.12); pointer-events: none;
+  }
+  .hero-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: visible; z-index: 6;
+  }
+  /* Flanking contextual POS UI micro-chips */
+  .pos-chip {
+    position: absolute; top: 50%; z-index: 4;
+    display: flex; align-items: center; gap: 14px;
+    padding: 15px 22px; border-radius: 20px;
+    background: var(--card); border: 1.5px solid var(--border);
+    box-shadow: 0 18px 42px -12px rgba(0,55,45,0.12);
+    white-space: nowrap; will-change: transform, opacity;
+  }
+  .pos-chip.right { left: calc(100% + 56px); }
+  .pos-chip.left  { right: calc(100% + 56px); }
+  .chip-badge {
+    padding: 6px 14px; border-radius: 10px; font-size: 18px; font-weight: 800;
+    background: #E8F4EE; color: var(--emerald);
+  }
+  .chip-badge.forest { background: var(--forest); color: #FFF; }
+  .chip-badge.amber  { background: #FEF4E4; color: var(--amber); }
+  .chip-label { font-size: 19px; font-weight: 800; color: var(--ink); }
+  /* Masked Typography Showcase Zone */
+  .typo-zone {
+    position: absolute; left: 120px; right: 120px; top: 696px; height: 240px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; z-index: 6;
+  }
+  .slot {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    pointer-events: none; will-change: clip-path, transform, opacity;
+  }
+  .headline-main {
+    font-size: 64px; font-weight: 900; line-height: 1.24; color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .headline-main .accent { color: var(--emerald); }
+  .tag-pill {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 12px 32px; border-radius: 999px;
+    background: var(--forest); color: #FFF;
+    font-size: 38px; font-weight: 900; line-height: 1.2;
+    box-shadow: 0 16px 36px -10px rgba(0,55,45,0.34);
+  }
+  .tag-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--mint); flex-shrink: 0; }
+  .tag-pill.unified {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--emerald) 100%);
+    padding: 16px 40px; font-size: 42px;
+    box-shadow: 0 22px 48px -12px rgba(0,109,65,0.42);
+  }
+  .tag-pill.unified .tag-dot { background: #F8C46A; box-shadow: 0 0 0 5px rgba(248,196,106,0.28); }
+  .specs {
+    display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 20px;
+    font-size: 27px; font-weight: 800; color: var(--brand);
+    padding: 10px 28px; border-radius: 16px;
+    background: rgba(255,255,255,0.78); border: 1.5px solid var(--border);
+  }
+  .specs .sep { color: var(--mint); font-size: 22px; }
+  /* Official Rafiq Lockup */
+  .brand-lockup {
+    display: flex; align-items: center; justify-content: center; gap: 34px;
+  }
+  .brand-ar {
+    font-size: 82px; font-weight: 900; color: var(--forest); line-height: 1;
+  }
+  .brand-div { width: 2.5px; height: 64px; background: var(--border); border-radius: 2px; }
+  .brand-en-wrap { display: inline-flex; align-items: center; gap: 14px; direction: ltr; }
+  .brand-en {
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 74px; font-weight: 800;
+    color: var(--forest); letter-spacing: 0.04em; line-height: 1;
+  }
+  .brand-pos {
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800;
+    background: var(--emerald); color: #FFF; padding: 8px 18px; border-radius: 12px;
+    letter-spacing: 0.06em;
+  }
+  .brand-sub {
+    font-size: 26px; font-weight: 800; color: var(--brand);
+    display: inline-flex; align-items: center; gap: 16px;
+  }
+  /* Bottom chapter progression indicator */
+  .chapters {
+    position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; z-index: 4; pointer-events: none;
+  }
+  .ch-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+    font-size: 15px; font-weight: 800; color: #64748B;
+    background: rgba(255,255,255,0.55); border: 1px solid transparent;
+    transition: color 0.25s, background 0.25s, border-color 0.25s;
+  }
+  .ch-item.active { color: var(--forest); background: #FFF; border-color: var(--border); }
+  .ch-bar { width: 22px; height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; }
+  .ch-fill { height: 100%; width: 0%; background: var(--emerald); border-radius: 99px; }
+  /* Auto-hiding hover control pill */
+  .ctrl-pill {
+    position: absolute; bottom: 26px; left: 50%; transform: translate(-50%, 14px);
+    display: flex; align-items: center; gap: 14px; direction: ltr;
+    padding: 10px 20px; border-radius: 999px; z-index: 20;
+    background: rgba(11,16,15,0.88); backdrop-filter: blur(14px);
+    border: 1px solid rgba(95,191,162,0.28); color: #F3F5F2;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.34);
+    opacity: 0; pointer-events: none; transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .ctrl-pill.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .ctrl-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,0.1); color: #FFF;
+    display: grid; place-items: center; transition: background 0.2s;
+  }
+  .ctrl-btn:hover { background: var(--emerald); }
+  .scrub {
+    position: relative; width: 280px; height: 22px; cursor: pointer;
+    display: flex; align-items: center;
+  }
+  .scrub-track {
+    position: relative; width: 100%; height: 6px; border-radius: 99px;
+    background: rgba(255,255,255,0.18); overflow: hidden;
+  }
+  .scrub-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--mint), #8FE8CB); border-radius: 99px; }
+  .scrub-tick {
+    position: absolute; top: 50%; width: 2px; height: 10px; transform: translateY(-50%);
+    background: rgba(255,255,255,0.35); pointer-events: none;
+  }
+  .timecode {
+    font-family: 'Plus Jakarta Sans', monospace; font-size: 13px; font-weight: 800;
+    font-variant-numeric: tabular-nums; color: var(--mint); min-width: 96px; text-align: right;
+  }
+
+  .unify-top-pill {
+    position: absolute; left: 50%; top: 108px; transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 14px; padding: 10px 30px;
+    border-radius: 999px; background: #FFFFFF; border: 2px solid var(--mint);
+    color: var(--forest); font-size: 28px; font-weight: 900; z-index: 6; pointer-events: none;
+    box-shadow: 0 14px 36px rgba(0, 109, 65, 0.14); opacity: 0;
+  }
+  .unify-top-pill .unify-num {
+    font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
+    background: var(--emerald); color: #fff; padding: 2px 14px; border-radius: 999px; font-size: 24px;
+  }
+
+</style>
+
+<style id='render-mode-css'>html.is-render #ctrl-pill, .ctrl-pill { display: none !important; opacity: 0 !important; }</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- Architectural Daylight Drafting Grid (homage to Rafiq brand construction guidelines) -->
+  <svg class="grid-svg" viewBox="0 0 1920 1080" fill="none">
+    <g id="draft-grid" stroke="#DCE1DC" stroke-width="1.2">
+      <line x1="725" y1="70" x2="725" y2="960" /><line x1="1195" y1="70" x2="1195" y2="960" />
+      <line x1="560" y1="120" x2="560" y2="910" stroke-dasharray="6 8" opacity="0.7" />
+      <line x1="1360" y1="120" x2="1360" y2="910" stroke-dasharray="6 8" opacity="0.7" />
+      <line x1="260" y1="195" x2="1660" y2="195" /><line x1="260" y1="665" x2="1660" y2="665" />
+      <line x1="360" y1="430" x2="1560" y2="430" stroke-dasharray="6 8" opacity="0.6" />
+      <line x1="480" y1="900" x2="1440" y2="900" opacity="0.7" />
+    </g>
+    <g id="logo-guides" stroke="#5FBFA2" stroke-width="1.4" opacity="0">
+      <line x1="775" y1="150" x2="775" y2="710" /><line x1="1145" y1="150" x2="1145" y2="710" />
+      <line x1="680" y1="245" x2="1240" y2="245" /><line x1="680" y1="615" x2="1240" y2="615" />
+    </g>
+    <g stroke="#B8C5BE" stroke-width="1.5">
+      <path d="M725,186v18M716,195h18 M1195,186v18M1186,195h18 M725,656v18M716,665h18 M1195,656v18M1186,665h18" />
+    </g>
+  </svg>
+
+  <!-- Minimal Top Telemetry Bar -->
+  <div class="topbar">
+    <div class="status-pill"><span class="dot-live"></span><span>نظام رفيق لنقاط البيع وإدارة المتاجر</span></div>
+    <div class="phase-code en"><span id="phase-tag">01 / CORE</span><span style="color:#DCE1DC">|</span><span>RAFIQ POS</span></div>
+  </div>
+
+  <!-- Central Architectural Stage & Hero Shape-Shifter SVG -->
+  <div class="unify-top-pill" id="unifyTopPill"><span class="unify-num">11</span><span>نشاط جاهز بضغطة زر</span></div>
+  <div class="center-wrap">
+    <div class="hero-card" id="hero-card"></div>
+
+    <!-- Contextual POS UI Flank Chips -->
+    <div class="pos-chip right" id="chip-r">
+      <span class="chip-badge" id="chip-r-val">74.29 ج.م</span>
+      <span class="chip-label" id="chip-r-lbl">مسح باركود فوري</span>
+    </div>
+    <div class="pos-chip left" id="chip-l">
+      <span class="chip-badge forest en" id="chip-l-val">F2</span>
+      <span class="chip-label" id="chip-l-lbl">ميزان متصل</span>
+    </div>
+
+    <svg class="hero-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="rafiq-bc-clip">
+          <path d="M118,104 H260 V142 L208,176 L192,184 L152,182 C136,166 122,166 118,180 Z" />
+        </clipPath>
+        <clipPath id="arrow-sheen-clip">
+          <path d="M84,60 H345 V345 H84 Z" />
+        </clipPath>
+        <linearGradient id="laser-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#5FBFA2" stop-opacity="0" />
+          <stop offset="50%" stop-color="#00B871" stop-opacity="1" />
+          <stop offset="100%" stop-color="#5FBFA2" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <!-- Opening Seed Radar Pulse -->
+      <rect id="seed-ring" x="148" y="148" width="104" height="104" rx="24" fill="none" stroke="#5FBFA2" stroke-width="5" opacity="0" />
+
+      <!-- Master Shape-Shifter Morphing Group -->
+      <g id="morph-stage">
+        <path id="morph-a" fill="#006D41" />
+        <path id="morph-b" fill="#006D41" opacity="0" />
+      </g>
+
+      <!-- 0.0-3.0s Architectural Frame Inner Accents -->
+      <g id="g-frame" opacity="0">
+        <rect x="122" y="122" width="156" height="156" rx="26" fill="#FFFFFF" />
+        <rect x="146" y="146" width="108" height="108" rx="20" fill="#F3F5F2" stroke="#DCE1DC" stroke-width="2.5" />
+        <path d="M174,200 L200,174 L226,200 L200,226 Z" fill="#006D41" />
+        <circle cx="200" cy="200" r="8" fill="#FFFFFF" />
+      </g>
+
+      <!-- 3.0-7.0s Morph 1: Supermarket Barcode & Electronic Scale Details -->
+      <g id="g-market" opacity="0">
+        <rect x="128" y="112" width="144" height="96" rx="14" fill="#FFFFFF" />
+        <g id="mkt-bars" fill="#00372D">
+          <rect x="144" y="126" width="6" height="62" rx="1.5" />
+          <rect x="155" y="126" width="12" height="62" rx="1.5" />
+          <rect x="172" y="126" width="5" height="62" rx="1.5" />
+          <rect x="182" y="126" width="9" height="62" rx="1.5" fill="#006D41" />
+          <rect x="196" y="126" width="5" height="62" rx="1.5" />
+          <rect x="206" y="126" width="13" height="62" rx="1.5" fill="#006D41" />
+          <rect x="224" y="126" width="5" height="62" rx="1.5" />
+          <rect x="234" y="126" width="10" height="62" rx="1.5" />
+          <rect x="249" y="126" width="6" height="62" rx="1.5" />
+        </g>
+        <rect id="mkt-laser" x="132" y="152" width="136" height="4.5" rx="2.2" fill="url(#laser-grad)" />
+        <rect x="132" y="256" width="136" height="30" rx="8" fill="#00261F" opacity="0.4" />
+        <text id="mkt-weight" x="200" y="277" text-anchor="middle" direction="ltr" unicode-bidi="bidi-override" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-weight="800" font-size="19" letter-spacing="0.04em">1.45 kg</text>
+      </g>
+
+      <!-- 7.0-11.0s Morph 2: Clinical Pharmacy Cross & Capsule Details -->
+      <g id="g-pharma" opacity="0">
+        <path id="pharma-ecg" d="M104,196 H148 L160,164 L178,228 L194,178 L206,196 H266" fill="none" stroke="#5FBFA2" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="260" />
+        <g id="pharma-cap">
+          <g transform="translate(262 252) rotate(-40)">
+            <rect x="-54" y="-24" width="108" height="48" rx="24" fill="#FFFFFF" stroke="#00372D" stroke-width="5" />
+            <path d="M0,-24 H30 A24,24 0 0 1 30,24 H0 Z" fill="#006D41" />
+            <path d="M-32,-11 H-8" stroke="#5FBFA2" stroke-width="5" stroke-linecap="round" />
+            <path d="M10,-11 H28" stroke="#8CE4C6" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+        </g>
+        <circle cx="184" cy="128" r="7" fill="#5FBFA2" />
+      </g>
+
+      <!-- 11.0-14.5s Morph 3: Cafe Cup, Dining Table & KOT Details -->
+      <g id="g-cafe" opacity="0">
+        <path d="M224,190 H244 A22,22 0 0 1 244,238 H220" fill="none" stroke="#00372D" stroke-width="14" stroke-linecap="round" />
+        <line x1="78" y1="304" x2="236" y2="304" stroke="#00372D" stroke-width="13" stroke-linecap="round" />
+        <ellipse cx="156" cy="176" rx="52" ry="7" fill="#5FBFA2" opacity="0.45" />
+        <g id="cafe-steam" fill="none" stroke="#5FBFA2" stroke-width="5.5" stroke-linecap="round">
+          <path d="M126,148 C118,132 134,122 126,104" stroke-dasharray="60" />
+          <path d="M156,144 C148,126 164,116 156,96" stroke-dasharray="64" />
+          <path d="M186,148 C178,132 194,122 186,104" stroke-dasharray="60" />
+        </g>
+        <g id="cafe-kot">
+          <path d="M250,94 H304 V108 H250 Z" fill="#FFFFFF" opacity="0.92" />
+          <line id="kot-l1" x1="252" y1="126" x2="302" y2="126" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+          <line id="kot-l2" x1="252" y1="142" x2="292" y2="142" stroke="#8CE4C6" stroke-width="5" stroke-linecap="round" />
+          <line id="kot-l3" x1="252" y1="158" x2="298" y2="158" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+        </g>
+      </g>
+
+      <!-- 14.5-15.6s Unification Orbiting Sector Outlines -->
+      <g id="g-orbit" opacity="0">
+        <circle id="orbit-ring" cx="200" cy="200" r="126" fill="none" stroke="#DCE1DC" stroke-width="2" stroke-dasharray="6 8" />
+        <g id="orb-0">
+          <circle r="28" fill="#FFFFFF" stroke="#00372D" stroke-width="3.5" />
+          <path d="M-12,-9v18M-5,-9v18M2,-9v18M9,-9v18" stroke="#006D41" stroke-width="3" stroke-linecap="round" />
+        </g>
+        <g id="orb-1">
+          <circle r="28" fill="#FFFFFF" stroke="#00372D" stroke-width="3.5" />
+          <path d="M-11,0h22M0,-11v22" stroke="#006D41" stroke-width="5.5" stroke-linecap="round" />
+        </g>
+        <g id="orb-2">
+          <circle r="28" fill="#FFFFFF" stroke="#00372D" stroke-width="3.5" />
+          <path d="M-11,-5h18v10a9,9 0 0 1-18,0z M7,-2h4a4,4 0 0 1 0,8h-4 M-12,13h24" fill="none" stroke="#006D41" stroke-width="3" stroke-linecap="round" />
+        </g>
+        <g id="unified-mark" opacity="0">
+          <text x="200" y="214" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-weight="800" font-size="44">11</text>
+        </g>
+      </g>
+
+      <!-- 15.6-17.4s Official Precision Vector Rafiq Emblem (Pure inline SVG paths) -->
+      <g id="g-rafiq" opacity="0">
+        <!-- Inner bowl cavity cutout -->
+        <path d="M112,96 H208 A76,76 0 0 1 284,172 A76,76 0 0 1 208,248 A76,76 0 0 1 142,210 L112,210 Z" fill="#FFFFFF" />
+        <!-- Inner right infinity-echo dark arc inside bowl -->
+        <path d="M236,162 A46,46 0 0 1 232,226" fill="none" stroke="#00372D" stroke-width="19" stroke-linecap="butt" />
+        <!-- Hollow bottom-left foot cutout -->
+        <rect x="106" y="256" width="16" height="58" fill="#FFFFFF" />
+        <!-- Nested Barcode Lines (alternating widths + forest/emerald split, contoured above arrow) -->
+        <g id="rafiq-bars" clip-path="url(#rafiq-bc-clip)">
+          <rect x="123" y="106" width="5"  height="94" fill="#00372D" />
+          <rect x="133" y="106" width="11" height="94" fill="#00372D" />
+          <rect x="149" y="106" width="5"  height="94" fill="#00372D" />
+          <rect x="160" y="106" width="5"  height="94" fill="#00372D" />
+          <rect x="171" y="106" width="12" height="94" fill="#00372D" />
+          <rect x="189" y="106" width="6"  height="94" fill="#006D41" />
+          <rect x="200" y="106" width="6"  height="94" fill="#006D41" />
+          <rect x="211" y="106" width="6"  height="94" fill="#006D41" />
+          <rect x="223" y="106" width="5"  height="94" fill="#00372D" />
+          <rect x="233" y="106" width="12" height="94" fill="#006D41" />
+          <rect x="250" y="106" width="5"  height="94" fill="#00372D" />
+        </g>
+        <!-- Emerald Hollow Diagonal Right Leg of R -->
+        <path id="rafiq-leg" d="M198,287 L237,336 H316 L268,270 L246,280 L276,316 H248 L224,285 Z" fill="#006D41" />
+        <!-- Crisp White Knockout Separation Behind Emerald Infinity Growth Arrow -->
+        <g id="rafiq-arrow-wrap">
+          <path d="M150,196 A34,34 0 1 0 148,242 L196,194 Q206,184 222,184 L302,104" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="butt" stroke-linejoin="round" />
+          <polygon points="336,70 278,80 326,128" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="miter" />
+          <!-- Official Emerald Infinity-Loop Growth Arrow -->
+          <path id="rafiq-arrow-line" d="M150,196 A34,34 0 1 0 148,242 L196,194 Q206,184 222,184 L302,104" fill="none" stroke="#006D41" stroke-width="23" stroke-linecap="butt" stroke-linejoin="round" />
+          <polygon id="rafiq-arrow-head" points="336,70 278,80 326,128" fill="#006D41" />
+          <!-- Specular Mint Sweep along Growth Arrow -->
+          <path id="rafiq-sheen" d="M150,196 A34,34 0 1 0 148,242 L196,194 Q206,184 222,184 L302,104" fill="none" stroke="#8CF0CE" stroke-width="10" stroke-linecap="round" stroke-dasharray="58 460" opacity="0.85" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Masked Kinetic Typography Stage -->
+  <div class="typo-zone">
+    <div class="slot" id="slot-0">
+      <div class="headline-main">مهما كان نشاطك… <span class="accent">رفيق</span> متفصل على مقاسك</div>
+    </div>
+    <div class="slot" id="slot-1">
+      <div class="tag-pill"><span class="tag-dot"></span><span>سوبرماركت وتجزئة</span></div>
+      <div class="specs">
+        <span>باركود سريع</span><span class="sep">•</span>
+        <span>ميزان إلكتروني</span><span class="sep">•</span>
+        <span class="en" dir="ltr">F1–F12</span>
+      </div>
+    </div>
+    <div class="slot" id="slot-2">
+      <div class="tag-pill"><span class="tag-dot"></span><span>صيدليات ورقابة سريرية</span></div>
+      <div class="specs">
+        <span><span class="en" dir="ltr">26,000+</span> دواء</span><span class="sep">•</span>
+        <span><span class="en" dir="ltr">127</span> تفاعل دوائي</span><span class="sep">•</span>
+        <span>صلاحية <span class="en" dir="ltr">FEFO</span></span>
+      </div>
+    </div>
+    <div class="slot" id="slot-3">
+      <div class="tag-pill"><span class="tag-dot"></span><span>مطاعم وكافيهات</span></div>
+      <div class="specs">
+        <span>خريطة طاولات</span><span class="sep">•</span>
+        <span>تذاكر مطبخ <span class="en" dir="ltr">KOT</span></span><span class="sep">•</span>
+        <span>دليفري</span>
+      </div>
+    </div>
+    <div class="slot" id="slot-4">
+      <div class="tag-pill unified"><span class="tag-dot"></span><span><span class="en" dir="ltr">11</span> نشاط جاهز بضغطة زر</span></div>
+    </div>
+    <div class="slot" id="slot-5">
+      <div class="brand-lockup">
+        <span class="brand-ar">رفيق</span>
+        <span class="brand-div"></span>
+        <span class="brand-en-wrap"><span class="brand-en">RAFIQ</span><span class="brand-pos">POS</span></span>
+      </div>
+      <div class="brand-sub">
+        <span>نظام إدارة نقاط البيع والتجزئة</span>
+        <span style="color:#5FBFA2">•</span>
+        <span class="en" dir="ltr">POS System</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist 5-Chapter Progression Rail -->
+  <div class="chapters" id="chapters">
+    <div class="ch-item" data-ch="0"><span>التأسيس</span><div class="ch-bar"><div class="ch-fill"></div></div></div>
+    <div class="ch-item" data-ch="1"><span>سوبرماركت</span><div class="ch-bar"><div class="ch-fill"></div></div></div>
+    <div class="ch-item" data-ch="2"><span>صيدليات</span><div class="ch-bar"><div class="ch-fill"></div></div></div>
+    <div class="ch-item" data-ch="3"><span>مطاعم</span><div class="ch-bar"><div class="ch-fill"></div></div></div>
+    <div class="ch-item" data-ch="4"><span>رفيق POS</span><div class="ch-bar"><div class="ch-fill"></div></div></div>
+  </div>
+
+  <!-- Auto-Hiding Hover Playback Control Pill -->
+  <div class="ctrl-pill" id="ctrl-pill">
+    <button class="ctrl-btn" id="btn-play" aria-label="Play or Pause">
+      <svg id="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.8" height="12" rx="1"/><rect x="9.2" y="2" width="3.8" height="12" rx="1"/></svg>
+    </button>
+    <button class="ctrl-btn" id="btn-rst" aria-label="Restart">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 2.5V6h3.5"/></svg>
+    </button>
+    <div class="scrub" id="scrub">
+      <div class="scrub-track"><div class="scrub-fill" id="scrub-fill"></div></div>
+      <span class="scrub-tick" style="left:16.67%"></span>
+      <span class="scrub-tick" style="left:38.89%"></span>
+      <span class="scrub-tick" style="left:61.11%"></span>
+      <span class="scrub-tick" style="left:80.56%"></span>
+    </div>
+    <div class="timecode" id="timecode">00.0s / 18.0s</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DUR = 18000;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+
+  // Strict 16:9 letterbox fit
+  const fit = () => {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  };
+  fit(); addEventListener('resize', fit);
+
+  // Pure deterministic easing & interpolation helpers
+  const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const eOut = p => 1 - Math.pow(1 - clamp(p), 4);
+  const eInOut = p => { p = clamp(p); return p < .5 ? 8*p*p*p*p : 1 - Math.pow(-2*p + 2, 4)/2; };
+  const eBack = p => { p = clamp(p); const c = 1.45; return 1 + (c + 1)*Math.pow(p - 1, 3) + c*Math.pow(p - 1, 2); };
+  const mixHex = (h1, h2, p) => {
+    const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+    const r = Math.round(lerp(a >> 16, b >> 16, p));
+    const g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, p));
+    const bl = Math.round(lerp(a & 255, b & 255, p));
+    return `rgb(${r},${g},${bl})`;
+  };
+
+  // Arc-length uniform SVG path resampler with optimal zero-twist cyclic alignment
+  const NS = 'http://www.w3.org/2000/svg';
+  const N = 84;
+  function samplePath(d) {
+    const el = document.createElementNS(NS, 'path');
+    el.setAttribute('d', d);
+    const L = el.getTotalLength(), pts = [];
+    for (let i = 0; i < N; i++) {
+      const pt = el.getPointAtLength((i / N) * L);
+      pts.push([pt.x, pt.y]);
+    }
+    let area = 0;
+    for (let i = 0; i < N; i++) area += pts[i][0]*pts[(i+1)%N][1] - pts[(i+1)%N][0]*pts[i][1];
+    if (area < 0) pts.reverse();
+    return { d, pts };
+  }
+  function alignTo(ref, shape) {
+    let best = 0, bestD = Infinity;
+    for (let s = 0; s < N; s++) {
+      let sum = 0;
+      for (let i = 0; i < N; i++) {
+        const a = ref.pts[i], b = shape.pts[(i + s) % N];
+        sum += (a[0]-b[0])**2 + (a[1]-b[1])**2;
+      }
+      if (sum < bestD) { bestD = sum; best = s; }
+    }
+    shape.pts = shape.pts.map((_, i) => shape.pts[(i + best) % N]);
+    return shape;
+  }
+  function morphD(A, B, p) {
+    if (p <= 0.002) return A.d;
+    if (p >= 0.998) return B.d;
+    let out = 'M';
+    for (let i = 0; i < N; i++) {
+      out += lerp(A.pts[i][0], B.pts[i][0], p).toFixed(1) + ',' +
+             lerp(A.pts[i][1], B.pts[i][1], p).toFixed(1) + (i < N - 1 ? 'L' : 'Z');
+    }
+    return out;
+  }
+
+  // Hero Primary Contour Bank (morphs smoothly across all 5 chapters + seamless loop)
+  const RAW_A = {
+    seed:    'M172,148 H228 A24,24 0 0 1 252,172 V228 A24,24 0 0 1 228,252 H172 A24,24 0 0 1 148,228 V172 A24,24 0 0 1 172,148 Z',
+    frame:   'M136,96 H264 A40,40 0 0 1 304,136 V264 A40,40 0 0 1 264,304 H136 A40,40 0 0 1 96,264 V136 A40,40 0 0 1 136,96 Z',
+    scale:   'M136,96 H264 A24,24 0 0 1 288,120 V198 Q288,218 302,232 L312,244 A22,22 0 0 1 316,258 V292 A20,20 0 0 1 296,312 H104 A20,20 0 0 1 84,292 V258 A22,22 0 0 1 88,244 L98,232 Q112,218 112,198 V120 A24,24 0 0 1 136,96 Z',
+    cross:   'M164,92 H204 A18,18 0 0 1 222,110 V158 H270 A18,18 0 0 1 288,176 V216 A18,18 0 0 1 270,234 H222 V282 A18,18 0 0 1 204,300 H164 A18,18 0 0 1 146,282 V234 H98 A18,18 0 0 1 80,216 V176 A18,18 0 0 1 98,158 H146 V110 A18,18 0 0 1 164,92 Z',
+    cup:     'M98,166 H214 A12,12 0 0 1 226,178 V214 C226,264 198,288 156,288 C114,288 86,264 86,214 V178 A12,12 0 0 1 98,166 Z',
+    unified: 'M182,108 Q200,98 218,108 L274,140 Q292,150 292,170 V230 Q292,250 274,260 L218,292 Q200,302 182,292 L126,260 Q108,250 108,230 V170 Q108,150 126,140 Z',
+    rafiq:   'M84,68 H208 A104,104 0 0 1 312,172 A104,104 0 0 1 208,276 A104,104 0 0 1 144,254 V336 H84 Z'
+  };
+  const RAW_B = {
+    seed:    'M184,184 H216 A8,8 0 0 1 224,192 V208 A8,8 0 0 1 216,216 H184 A8,8 0 0 1 176,208 V192 A8,8 0 0 1 184,184 Z',
+    scale:   'M124,246 H276 A12,12 0 0 1 288,258 V284 A12,12 0 0 1 276,296 H124 A12,12 0 0 1 112,284 V258 A12,12 0 0 1 124,246 Z',
+    capsule: 'M242,208 L296,254 A24,24 0 0 1 264,290 L210,244 A24,24 0 0 1 242,208 Z',
+    kot:     'M246,84 H308 A10,10 0 0 1 318,94 V178 L306,170 L294,178 L282,170 L270,178 L258,170 L246,178 L236,170 V94 A10,10 0 0 1 246,84 Z',
+    unified: 'M172,158 H228 A18,18 0 0 1 246,176 V224 A18,18 0 0 1 228,242 H172 A18,18 0 0 1 154,224 V176 A18,18 0 0 1 172,158 Z'
+  };
+
+  const A = {}, B = {};
+  const refA = samplePath(RAW_A.seed), refB = samplePath(RAW_B.seed);
+  for (const k in RAW_A) A[k] = k === 'seed' ? refA : alignTo(refA, samplePath(RAW_A[k]));
+  for (const k in RAW_B) B[k] = k === 'seed' ? refB : alignTo(refB, samplePath(RAW_B[k]));
+
+  // Cached DOM references
+  const el = {
+    card: $('hero-card'), morphStage: $('morph-stage'), morphA: $('morph-a'), morphB: $('morph-b'),
+    seedRing: $('seed-ring'), gFrame: $('g-frame'), gMarket: $('g-market'), gPharma: $('g-pharma'),
+    gCafe: $('g-cafe'), gOrbit: $('g-orbit'), gRafiq: $('g-rafiq'),
+    mktLaser: $('mkt-laser'), mktWeight: $('mkt-weight'), mktBars: [...$('mkt-bars').children],
+    pharmaEcg: $('pharma-ecg'), pharmaCap: $('pharma-cap'),
+    cafeSteam: [...$('cafe-steam').children], kotLines: [$('kot-l1'), $('kot-l2'), $('kot-l3')],
+    orbs: [$('orb-0'), $('orb-1'), $('orb-2')], orbitRing: $('orbit-ring'), uniMark: $('unified-mark'),
+    rafiqBars: [...$('rafiq-bars').children], rafiqLeg: $('rafiq-leg'),
+    rafiqArrow: $('rafiq-arrow-wrap'), rafiqSheen: $('rafiq-sheen'), logoGuides: $('logo-guides'),
+    chipR: $('chip-r'), chipL: $('chip-l'), chipRV: $('chip-r-val'), chipRL: $('chip-r-lbl'),
+    chipLV: $('chip-l-val'), chipLL: $('chip-l-lbl'),
+    slots: [0,1,2,3,4,5].map(i => $('slot-' + i)),
+    phaseTag: $('phase-tag'), chapters: [...document.querySelectorAll('.ch-item')],
+    scrubFill: $('scrub-fill'), timecode: $('timecode'), unifyTopPill: $('unifyTopPill')
+  };
+
+  // Masked clip-path typography helper
+  function setSlot(node, t, inA, inB, outA, outB) {
+    if (t < inA || t > outB) {
+      node.style.opacity = '0';
+      node.style.clipPath = 'inset(0 0 100% 0)';
+      return;
+    }
+    const pIn = eOut(seg(t, inA, inB));
+    const pOut = eInOut(seg(t, outA, outB));
+    node.style.opacity = String(pIn * (1 - pOut));
+    const topClip = (pOut * 100).toFixed(1);
+    const botClip = ((1 - pIn) * 100).toFixed(1);
+    node.style.clipPath = `inset(${topClip}% 0 ${botClip}% 0)`;
+    const ty = lerp(34, 0, pIn) + lerp(0, -24, pOut);
+    node.style.transform = `translateY(${ty.toFixed(1)}px)`;
+  }
+
+  // Flanking POS UI chips configuration per sector
+  const CHIPS = [
+    { a: 3250, b: 6750, rv: '74.29 ج.م', rl: 'مسح باركود فوري', rc: 'chip-badge', lv: 'F2', ll: 'ميزان إلكتروني', lc: 'chip-badge forest en' },
+    { a: 7250, b: 10750, rv: 'FEFO ✓', rl: 'رقابة الصلاحية', rc: 'chip-badge en', lv: '127', ll: 'فحص تفاعلات', lc: 'chip-badge amber en' },
+    { a: 11250, b: 14250, rv: 'KOT #18', rl: 'تذكرة للمطبخ', rc: 'chip-badge forest en', lv: 'طاولة 04', ll: 'خريطة الصالة', lc: 'chip-badge' }
+  ];
+  let activeChipIdx = -1;
+
+  // Deterministic Master Render Function: t in [0, 18000)
+  const __isRenderMode = new URLSearchParams(location.search).has('render');
+if (__isRenderMode) document.documentElement.classList.add('is-render');
+function render(t) {
+  window.__renderAt = render;
+    // 1. Studio Card Expansion (0.85–1.55s) & Seamless Retract (17.45–17.96s)
+    const cardIn = eBack(seg(t, 820, 1520));
+    const cardOut = eInOut(seg(t, 17420, 17960));
+    const cardVis = cardIn * (1 - cardOut);
+    const cardScale = lerp(0.24, 1, cardIn) - 0.76 * cardOut;
+    el.card.style.opacity = clamp(cardVis * 1.15).toFixed(3);
+    el.card.style.transform = `scale(${Math.max(0.22, cardScale).toFixed(4)})`;
+
+    // 2. Opening Emerald Seed Pulse (0.12–0.88s)
+    const pPulse = seg(t, 120, 880);
+    const seedBump = pPulse > 0 && pPulse < 1 ? 1 + 0.16 * Math.sin(pPulse * Math.PI) : 1;
+    el.seedRing.style.opacity = (pPulse > 0 && pPulse < 1 ? (1 - pPulse) * 0.7 : 0).toFixed(3);
+    el.seedRing.setAttribute('transform', `translate(200 200) scale(${lerp(1, 1.95, eOut(pPulse)).toFixed(3)}) translate(-200 -200)`);
+
+    // 3. Primary Morph Path (#morph-a) & Secondary Morph Path (#morph-b)
+    let dA = A.seed.d, dB = B.seed.d, opB = 0, fillA = '#006D41', stageScale = seedBump, stageRot = 0;
+
+    if (t < 820) {
+      dA = A.seed.d; fillA = '#006D41';
+    } else if (t < 2850) {
+      const p = eInOut(seg(t, 820, 1550));
+      dA = morphD(A.seed, A.frame, p);
+      fillA = mixHex('#006D41', '#00372D', p);
+    } else if (t < 6720) {
+      const p = eInOut(seg(t, 2850, 3520));
+      dA = morphD(A.frame, A.scale, p);
+      dB = morphD(B.seed, B.scale, p);
+      opB = eOut(seg(t, 3000, 3480));
+      fillA = '#00372D';
+    } else if (t < 10720) {
+      const p = eInOut(seg(t, 6720, 7450));
+      dA = morphD(A.scale, A.cross, p);
+      dB = morphD(B.scale, B.capsule, p);
+      opB = 1 - eOut(seg(t, 7280, 7520)); // seamless handoff to crisp two-tone capsule
+      fillA = '#00372D';
+    } else if (t < 14220) {
+      const p = eInOut(seg(t, 10720, 11450));
+      dA = morphD(A.cross, A.cup, p);
+      dB = morphD(B.capsule, B.kot, p);
+      opB = eOut(seg(t, 10850, 11350));
+      fillA = '#00372D';
+    } else if (t < 15420) {
+      const p = eInOut(seg(t, 14220, 14950));
+      dA = morphD(A.cup, A.unified, p);
+      dB = morphD(B.kot, B.unified, p);
+      opB = 1 - eInOut(seg(t, 14950, 15380));
+      fillA = '#00372D';
+      const pop = seg(t, 14920, 15400);
+      stageScale = 1 + 0.08 * Math.sin(pop * Math.PI);
+    } else if (t < 17260) {
+      const p = eInOut(seg(t, 15420, 16080));
+      dA = morphD(A.unified, A.rafiq, p);
+      fillA = '#00372D';
+    } else {
+      const p = eInOut(seg(t, 17260, 17960));
+      dA = morphD(A.rafiq, A.seed, p);
+      fillA = mixHex('#00372D', '#006D41', p);
+    }
+
+    el.morphA.setAttribute('d', dA);
+    el.morphA.setAttribute('fill', fillA);
+    el.morphB.setAttribute('d', dB);
+    el.morphB.style.opacity = clamp(opB).toFixed(3);
+    el.morphStage.setAttribute('transform', `translate(200 200) scale(${stageScale.toFixed(4)}) rotate(${stageRot.toFixed(2)}) translate(-200 -200)`);
+
+    // 4. Chapter-Specific Living Secondary Animations
+    // 4a. Architectural Core Frame (1.25–2.95s)
+    const frIn = eOut(seg(t, 1220, 1650)) * (1 - eInOut(seg(t, 2780, 3080)));
+    el.gFrame.style.opacity = frIn.toFixed(3);
+    const frScale = lerp(0.86, 1, eOut(seg(t, 1220, 1650)));
+    el.gFrame.setAttribute('transform', `translate(200 200) scale(${frScale.toFixed(3)}) translate(-200 -200)`);
+
+    // 4b. Supermarket: Barcode Cascade + Laser Scan + Live Weight (3.3–6.8s)
+    const mkVis = eOut(seg(t, 3300, 3680)) * (1 - eInOut(seg(t, 6620, 6920)));
+    el.gMarket.style.opacity = mkVis.toFixed(3);
+    if (mkVis > 0.01) {
+      const scanT = seg(t, 3550, 6600);
+      const laserY = 128 + 56 * (0.5 - 0.5 * Math.cos(scanT * Math.PI * 4));
+      el.mktLaser.setAttribute('y', laserY.toFixed(1));
+      el.mktBars.forEach((b, i) => {
+        const bp = eOut(seg(t, 3320 + i * 32, 3660 + i * 32));
+        b.setAttribute('height', (62 * bp).toFixed(1));
+      });
+      const wt = lerp(0.00, 1.45, eOut(seg(t, 3550, 4450)));
+      el.mktWeight.textContent = wt.toFixed(2) + ' kg';
+    }
+
+    // 4c. Clinical Pharmacy: ECG Pulse + Floating Two-Tone Capsule (7.2–10.8s)
+    const phVis = eOut(seg(t, 7220, 7580)) * (1 - eInOut(seg(t, 10620, 10920)));
+    el.gPharma.style.opacity = phVis.toFixed(3);
+    if (phVis > 0.01) {
+      const ecgP = seg(t, 7350, 9100);
+      el.pharmaEcg.style.strokeDashoffset = (260 * (1 - eOut(ecgP))).toFixed(1);
+      const bob = Math.sin((t - 7400) / 380) * 4.5;
+      el.pharmaCap.setAttribute('transform', `translate(0 ${bob.toFixed(1)})`);
+    }
+
+    // 4d. Cafe & Restaurant: Rising Steam Ribbons + Sequential KOT Lines (11.2–14.3s)
+    const cfVis = eOut(seg(t, 11200, 11580)) * (1 - eInOut(seg(t, 14120, 14400)));
+    el.gCafe.style.opacity = cfVis.toFixed(3);
+    if (cfVis > 0.01) {
+      el.cafeSteam.forEach((s, i) => {
+        const drift = ((t - 11200) * 0.055 + i * 20) % 64;
+        s.style.strokeDashoffset = (64 - drift).toFixed(1);
+      });
+      el.kotLines.forEach((l, i) => {
+        const lp = eOut(seg(t, 11420 + i * 190, 11780 + i * 190));
+        l.style.opacity = lp.toFixed(3);
+      });
+    }
+
+    // 4e. Unification: 3 Sector Outlines Orbit, Accelerate & Compress Inward (14.25–15.48s)
+    const obIn = eOut(seg(t, 14250, 14550)) * (1 - eInOut(seg(t, 15250, 15460)));
+    el.gOrbit.style.opacity = obIn.toFixed(3);
+    if (obIn > 0.01) {
+      const comp = eInOut(seg(t, 14520, 15320));
+      const rad = lerp(136, 0, comp);
+      const ang0 = -Math.PI / 2 + comp * Math.PI * 1.45;
+      el.orbitRing.setAttribute('r', Math.max(2, rad).toFixed(1));
+      el.orbitRing.style.opacity = (1 - comp).toFixed(3);
+      el.orbs.forEach((o, i) => {
+        const a = ang0 + (i * 2 * Math.PI) / 3;
+        const ox = 200 + Math.cos(a) * rad, oy = 200 + Math.sin(a) * rad;
+        const sc = lerp(1, 0.25, comp);
+        o.setAttribute('transform', `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${sc.toFixed(3)})`);
+      });
+      el.uniMark.style.opacity = (eOut(seg(t, 14950, 15180)) * (1 - eInOut(seg(t, 15320, 15480)))).toFixed(3);
+    }
+
+    // 4f. Official Rafiq Emblem Reveal + Barcode Cascade + Arrow Sheen + Seamless Retract (15.55–17.55s)
+    const rfIn = eOut(seg(t, 15680, 16060));
+    const rfOut = eInOut(seg(t, 17180, 17460));
+    const rfVis = rfIn * (1 - rfOut);
+    el.gRafiq.style.opacity = rfVis.toFixed(3);
+    el.logoGuides.style.opacity = (rfVis * 0.55).toFixed(3);
+    if (rfVis > 0.01) {
+      el.rafiqBars.forEach((b, i) => {
+        const bp = eOut(seg(t, 15820 + i * 24, 16140 + i * 24));
+        b.setAttribute('height', (94 * bp).toFixed(1));
+      });
+      const legP = eBack(seg(t, 15780, 16220));
+      el.rafiqLeg.setAttribute('transform', `translate(256 305) scale(${lerp(0.65, 1, legP).toFixed(3)}) translate(-256 -305)`);
+      const arrP = eOut(seg(t, 15800, 16260));
+      el.rafiqArrow.setAttribute('transform', `translate(${lerp(-24, 0, arrP).toFixed(1)} ${lerp(24, 0, arrP).toFixed(1)})`);
+      const shP = seg(t, 16320, 17080);
+      el.rafiqSheen.style.opacity = (shP > 0 && shP < 1 ? Math.sin(shP * Math.PI) * 0.9 : 0).toFixed(3);
+      el.rafiqSheen.style.strokeDashoffset = lerp(80, -340, eInOut(shP)).toFixed(1);
+    }
+
+    // 5. Flanking POS Micro-UI Chips
+    let chipIdx = -1;
+    for (let i = 0; i < CHIPS.length; i++) if (t >= CHIPS[i].a && t <= CHIPS[i].b) { chipIdx = i; break; }
+    if (chipIdx !== -1) {
+      const c = CHIPS[chipIdx];
+      if (activeChipIdx !== chipIdx) {
+        activeChipIdx = chipIdx;
+        el.chipRV.textContent = c.rv; el.chipRV.className = c.rc; el.chipRL.textContent = c.rl;
+        el.chipLV.textContent = c.lv; el.chipLV.className = c.lc; el.chipLL.textContent = c.ll;
+      }
+      const cp = eOut(seg(t, c.a, c.a + 380)) * (1 - eInOut(seg(t, c.b - 320, c.b)));
+      const floatY = Math.sin(t / 520) * 6;
+      el.chipR.style.opacity = cp.toFixed(3);
+      el.chipL.style.opacity = cp.toFixed(3);
+      el.chipR.style.transform = `translate(${lerp(-26, 0, cp).toFixed(1)}px, calc(-50% + ${(floatY - 24).toFixed(1)}px))`;
+      el.chipL.style.transform = `translate(${lerp(26, 0, cp).toFixed(1)}px, calc(-50% + ${(-floatY + 24).toFixed(1)}px))`;
+    } else {
+      el.chipR.style.opacity = '0'; el.chipL.style.opacity = '0';
+    }
+
+    // 6. Kinetic Masked Typography Slots
+    setSlot(el.slots[0], t,   950, 1480,  2750,  3040);
+    setSlot(el.slots[1], t,  3120, 3520,  6680,  6960);
+    setSlot(el.slots[2], t,  7080, 7480, 10680, 10960);
+    setSlot(el.slots[3], t, 11080, 11480, 14180, 14450);
+    setSlot(el.slots[4], t, 14560, 14900, 15380, 15640);
+    setSlot(el.slots[5], t, 15740, 16180, 17120, 17460);
+    const utP = eOut(seg(t, 15740, 16220)) * (1 - eInOut(seg(t, 17120, 17460)));
+    el.unifyTopPill.style.opacity = utP.toFixed(3);
+    el.unifyTopPill.style.transform = `translate(-50%, ${lerp(-18, 0, eOut(seg(t, 15740, 16220))).toFixed(1)}px)`;
+
+    // 7. Top Phase Readout, Bottom Chapter Bars & Control Pill Readout
+    const bounds = [[0,3000,'01 / CORE'],[3000,7000,'02 / RETAIL'],[7000,11000,'03 / PHARMA'],[11000,14500,'04 / F&B'],[14500,18000,'05 / RAFIQ']];
+    bounds.forEach(([a, b, tag], i) => {
+      const act = t >= a && t < b;
+      if (act) el.phaseTag.textContent = tag;
+      el.chapters[i].classList.toggle('active', act);
+      const fill = el.chapters[i].querySelector('.ch-fill');
+      fill.style.width = (t < a ? 0 : t >= b ? 100 : ((t - a) / (b - a)) * 100).toFixed(1) + '%';
+    });
+    el.scrubFill.style.width = ((t / DUR) * 100).toFixed(2) + '%';
+    el.timecode.textContent = `${(t / 1000).toFixed(1).padStart(4, '0')}s / 18.0s`;
+  }
+
+  // Single Deterministic requestAnimationFrame Loop + Auto-Hiding Interactive Controls
+  let playing = true, elapsed = 0, lastNow = performance.now(), dragging = false, hideT = 0;
+  const ctrl = $('ctrl-pill'), btnPlay = $('btn-play'), icPlay = $('ic-play'), scrub = $('scrub');
+
+  const syncPlayIcon = () => {
+    icPlay.innerHTML = playing
+      ? '<rect x="3" y="2" width="3.8" height="12" rx="1"/><rect x="9.2" y="2" width="3.8" height="12" rx="1"/>'
+      : '<polygon points="4,2 14,8 4,14"/>';
+  };
+  const showCtrl = () => {
+    ctrl.classList.add('show');
+    clearTimeout(hideT);
+    hideT = setTimeout(() => { if (!ctrl.matches(':hover') && !dragging) ctrl.classList.remove('show'); }, 2200);
+  };
+  addEventListener('mousemove', showCtrl);
+  ctrl.addEventListener('mouseenter', () => clearTimeout(hideT));
+  ctrl.addEventListener('mouseleave', showCtrl);
+
+  btnPlay.onclick = () => { playing = !playing; lastNow = performance.now(); syncPlayIcon(); };
+  $('btn-rst').onclick = () => { elapsed = 0; lastNow = performance.now(); render(0); };
+
+  const seekFromEvent = e => {
+    const r = scrub.getBoundingClientRect();
+    elapsed = clamp((e.clientX - r.left) / r.width) * DUR;
+    render(elapsed % DUR);
+  };
+  scrub.addEventListener('pointerdown', e => { dragging = true; scrub.setPointerCapture(e.pointerId); seekFromEvent(e); });
+  scrub.addEventListener('pointermove', e => { if (dragging) seekFromEvent(e); });
+  scrub.addEventListener('pointerup', () => { dragging = false; lastNow = performance.now(); });
+
+  addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); showCtrl(); }
+    else if (e.key === 'r' || e.key === 'R') { $('btn-rst').click(); showCtrl(); }
+    else if (e.key === 'ArrowRight') { elapsed = (elapsed + 500) % DUR; render(elapsed); showCtrl(); }
+    else if (e.key === 'ArrowLeft')  { elapsed = (elapsed - 500 + DUR) % DUR; render(elapsed); showCtrl(); }
+  });
+
+  function tick(now) {
+  if (__isRenderMode) return;
+    if (playing && !dragging) elapsed = (elapsed + (now - lastNow)) % DUR;
+    lastNow = now;
+    render(elapsed % DUR);
+    requestAnimationFrame(tick);
+  }
+  render(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

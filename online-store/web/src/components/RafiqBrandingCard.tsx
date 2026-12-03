@@ -48,15 +48,25 @@ export const RafiqBrandingCard: React.FC<Props> = ({
           </div>
         </div>
 
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="w-full flex items-center justify-center gap-1.5 bg-store-primary hover:bg-store-primary-hover text-white py-2.5 px-3 rounded-xl button-xsm btn-spring"
-        >
-          <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
-          <span>اطلب نسختك لمحلك</span>
-        </a>
+        <div className="space-y-2">
+          <a
+            href="/"
+            className="w-full flex items-center justify-center gap-1.5 bg-store-primary-light hover:bg-store-primary text-store-primary hover:text-store-primary-contrast py-2 px-3 rounded-xl button-xsm border border-store-primary/20 btn-spring"
+          >
+            <Monitor className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>تعرف على برنامج رفيق POS</span>
+          </a>
+
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full flex items-center justify-center gap-1.5 bg-store-primary hover:bg-store-primary-hover text-white py-2.5 px-3 rounded-xl button-xsm btn-spring"
+          >
+            <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>اطلب نسختك لمحلك</span>
+          </a>
+        </div>
 
         <div className="text-center pt-1 caption-5 text-store-muted">
           م. إسلام خالد · <span dir="ltr">01097782965</span>
@@ -92,16 +102,25 @@ export const RafiqBrandingCard: React.FC<Props> = ({
         </div>
 
         <div className="flex flex-col items-start md:items-end gap-2 flex-shrink-0">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl button-sm btn-spring"
-          >
-            <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
-            <span>طلب البرنامج أو تجربة مجانية</span>
-            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/"
+              className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3.5 py-2.5 rounded-xl button-sm btn-spring"
+            >
+              <Monitor className="w-4 h-4 text-emerald-300" strokeWidth={1.75} />
+              <span>تعرّف على رفيق POS</span>
+            </a>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl button-sm btn-spring"
+            >
+              <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
+              <span>طلب البرنامج أو تجربة مجانية</span>
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
+            </a>
+          </div>
           <span className="caption-4 text-slate-300">
             م. إسلام خالد · <strong className="text-emerald-300 font-mono" dir="ltr">01097782965</strong>
           </span>
@@ -156,16 +175,25 @@ export const RafiqBrandingCard: React.FC<Props> = ({
           </div>
         </div>
 
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white py-3 px-4 rounded-xl button-sm btn-spring"
-        >
-          <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
-          <span>تواصل لطلب وتجربة النظام لمحلك</span>
-          <ArrowLeft className="w-4 h-4 mr-auto" strokeWidth={1.75} />
-        </a>
+        <div className="space-y-2">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white py-3 px-4 rounded-xl button-sm btn-spring"
+          >
+            <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
+            <span>تواصل لطلب وتجربة النظام لمحلك</span>
+            <ArrowLeft className="w-4 h-4 mr-auto" strokeWidth={1.75} />
+          </a>
+          <a
+            href="/"
+            className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/20 py-2.5 px-4 rounded-xl button-xsm btn-spring"
+          >
+            <Monitor className="w-3.5 h-3.5 text-emerald-300" strokeWidth={1.75} />
+            <span>استعرض نظام الكاشير والمزايا</span>
+          </a>
+        </div>
 
         <div className="text-center pt-2 border-t border-white/10 space-y-0.5">
           <div className="caption-5 text-slate-300">

@@ -70,7 +70,7 @@ html[data-corner-style="soft"] [data-storefront-root="true"] .rounded-xl {
 }
 
 /* =========================================================================
-   NAMED TEXT STYLES (ai-design-skills B1 Type Scale — Semibold/Bold capped)
+   NAMED TEXT STYLES (Rafiq Typography Scale — Semibold/Bold capped)
    ========================================================================= */
 @layer components {
   .heading-1 { @apply text-6xl font-semibold tracking-tight; text-wrap: balance; }
@@ -607,7 +607,10 @@ html[data-admin-dark="true"] textarea::placeholder {
   .splash-copy-enter,
   .splash-rail-enter,
   .splash-halo-ring,
-  .splash-rail-shimmer {
+  .splash-rail-shimmer,
+  .rq-loader-orbit-cw,
+  .rq-loader-orbit-ccw,
+  .rq-loader-signal-runner {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -706,6 +709,57 @@ html[data-admin-dark="true"] textarea::placeholder {
 
 .splash-rail-shimmer {
   animation: rq-splash-shimmer 1.85s ease-in-out 400ms infinite;
+}
+
+@keyframes rq-loader-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rq-loader-orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rq-loader-signal-travel {
+  0% {
+    opacity: 0;
+    transform: translateX(4%);
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-102%);
+  }
+}
+
+.rq-loader-orbit-cw {
+  animation: rq-loader-orbit-spin 7.5s linear infinite;
+}
+
+.rq-loader-orbit-ccw {
+  animation: rq-loader-orbit-reverse 5.2s linear infinite;
+}
+
+.rq-loader-signal-runner {
+  animation: rq-loader-signal-travel 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.rq-loader-signal-runner-delay {
+  animation-delay: 0.72s;
 }
 
 /* Print Thermal Receipt Isolation */

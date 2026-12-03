@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rafiq POS — نظام رفيق لنقاط البيع وإدارة المتاجر | Product Launch Film</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-letterbox: #060908;
+      --bg-canvas: #0E1312;
+      --bg-canvas-deep: #0A0F0E;
+      --surface-card: #151B1A;
+      --border-hairline: #2A3532;
+      --forest-deep: #00372D;
+      --forest-mid: #004D3F;
+      --emerald-brand: #006D41;
+      --mint-highlight: #5FBFA2;
+      --laser-emerald: #34D399;
+      --ink-primary: #F3F5F2;
+      --ink-soft: #E6ECEA;
+      --ink-muted: #93A19D;
+      --gold-accent: #FBBF24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-letterbox);
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    .viewport-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #09100E 0%, #060908 75%);
+    }
+
+    /* Strict 16:9 Stage Container */
+    .stage-frame {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      background: var(--bg-canvas);
+      overflow: hidden;
+      box-shadow: 0 32px 100px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(42, 53, 50, 0.45);
+    }
+
+    /* Fixed 1920x1080 internal coordinate plane scaled uniformly */
+    .stage-plane {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: top left;
+      overflow: hidden;
+      background: radial-gradient(ellipse 85% 85% at 50% 48%, #101917 0%, #0E1312 52%, #0A0F0E 100%);
+    }
+
+    svg#vector-stage {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Overlaid 1920x1080 Kinetic Typography & UI Layer */
+    .dom-layer {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      direction: rtl;
+    }
+
+    .en-font {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle film telemetry */
+    .telemetry-top {
+      position: absolute;
+      top: 46px;
+      left: 64px;
+      right: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      direction: ltr;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: rgba(147, 161, 157, 0.42);
+      text-transform: uppercase;
+    }
+
+    .telemetry-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--laser-emerald);
+      margin-right: 10px;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+      vertical-align: middle;
+    }
+
+    /* Mask container for kinetic Arabic reveals */
+    .reveal-mask {
+      overflow: hidden;
+      display: block;
+    }
+
+    .reveal-line {
+      display: block;
+      will-change: transform, opacity;
+    }
+
+    /* Beat 1 Typography (Right side RTL) */
+    .beat1-copy {
+      position: absolute;
+      top: 390px;
+      right: 140px;
+      width: 780px;
+      text-align: right;
+    }
+
+    .beat1-eyebrow {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--mint-highlight);
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .beat1-eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--laser-emerald);
+      display: inline-block;
+    }
+
+    .beat1-line1 {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.24;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+    }
+
+    .beat1-line2 {
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.18;
+      color: var(--ink-primary);
+    }
+
+    .beat1-line2 .accent {
+      color: var(--laser-emerald);
+      text-shadow: 0 0 36px rgba(52, 211, 153, 0.25);
+    }
+
+    .beat1-badge {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(0, 77, 63, 0.34);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--mint-highlight);
+    }
+
+    .spark-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-accent);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+    }
+
+    /* Beat 2 POS Glass Card + Copy */
+    .beat2-card-wrap {
+      position: absolute;
+      top: 196px;
+      left: 136px;
+      width: 790px;
+      height: 676px;
+      will-change: transform, opacity;
+    }
+
+    .pos-card {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(24, 32, 30, 0.96) 0%, rgba(21, 27, 26, 0.98) 100%);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(95, 191, 162, 0.08) inset;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .pos-card-accent {
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--forest-deep) 0%, var(--emerald-brand) 38%, var(--laser-emerald) 100%);
+    }
+
+    .pos-header {
+      padding: 28px 34px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(42, 53, 50, 0.85);
+    }
+
+    .pos-header-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pos-live-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--laser-emerald);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.85);
+    }
+
+    .pos-title-text {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .pos-invoice-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--mint-highlight);
+      background: rgba(0, 55, 45, 0.72);
+      border: 1px solid rgba(95, 191, 162, 0.25);
+      padding: 7px 16px;
+      border-radius: 10px;
+      direction: ltr;
+    }
+
+    .pos-items {
+      padding: 24px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .pos-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      background: rgba(14, 19, 18, 0.68);
+      border: 1px solid rgba(42, 53, 50, 0.72);
+      border-radius: 15px;
+      will-change: transform, opacity;
+    }
+
+    .pos-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pos-item-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .pos-item-meta {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .pos-item-price {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pos-total-bar {
+      margin: 0 34px 28px;
+      padding: 26px 30px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 55, 45, 0.92) 0%, rgba(0, 77, 63, 0.85) 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 12px 32px rgba(0, 55, 45, 0.45);
+    }
+
+    .pos-total-label {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .pos-total-sub {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--mint-highlight);
+      margin-top: 2px;
+    }
+
+    .pos-total-value {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      direction: rtl;
+    }
+
+    .pos-total-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 54px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 28px rgba(52, 211, 153, 0.28);
+    }
+
+    .pos-total-cur {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--laser-emerald);
+    }
+
+    .offline-pill {
+      position: absolute;
+      bottom: -44px;
+      right: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 28px;
+      border-radius: 999px;
+      background: #101A18;
+      border: 1.5px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 26px rgba(52, 211, 153, 0.18);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      will-change: transform, opacity;
+      white-space: nowrap;
+    }
+
+    .offline-pill-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1.5px solid var(--laser-emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--laser-emerald);
+      font-size: 14px;
+    }
+
+    .beat2-copy {
+      position: absolute;
+      top: 350px;
+      right: 120px;
+      width: 760px;
+      text-align: right;
+    }
+
+    .beat2-kicker {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--mint-highlight);
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .beat2-kicker::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--laser-emerald);
+    }
+
+    .beat2-headline {
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1.24;
+      color: var(--ink-primary);
+      margin-bottom: 24px;
+    }
+
+    .beat2-headline .accent {
+      color: var(--laser-emerald);
+    }
+
+    .beat2-sub {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Beat 3 Multi-Sector Labels & Micro-pills */
+    .beat3-copy {
+      position: absolute;
+      top: 632px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .beat3-step-tag {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--mint-highlight);
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+
+    .beat3-title-slot {
+      position: relative;
+      height: 102px;
+      width: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .beat3-sector-title {
+      position: absolute;
+      font-size: 68px;
+      font-weight: 900;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    .beat3-pills {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 34px;
+      border-radius: 999px;
+      background: rgba(21, 27, 26, 0.92);
+      border: 1px solid var(--border-hairline);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+    }
+
+    .pill-sep {
+      color: var(--laser-emerald);
+      font-weight: 900;
+    }
+
+    /* Beat 4 Financial Clarity & Z-Report */
+    .beat4-copy {
+      position: absolute;
+      top: 345px;
+      right: 120px;
+      width: 740px;
+      text-align: right;
+    }
+
+    .beat4-kicker {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--mint-highlight);
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .beat4-kicker::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--laser-emerald);
+    }
+
+    .beat4-headline {
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1.26;
+      color: var(--ink-primary);
+      margin-bottom: 28px;
+    }
+
+    .beat4-headline .en-accent {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--laser-emerald);
+      font-weight: 800;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .beat4-metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 28px;
+      border-radius: 16px;
+      background: rgba(21, 27, 26, 0.94);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .beat4-metric-pill .zero-diff {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      color: var(--laser-emerald);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Beat 5 Hero Bilingual Lockup */
+    .beat5-lockup {
+      position: absolute;
+      top: 618px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      will-change: transform, opacity;
+    }
+
+    .brand-wordmark-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      direction: rtl;
+    }
+
+    .brand-ar {
+      font-size: 108px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-divider {
+      width: 2.5px;
+      height: 76px;
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0) 0%, #34D399 50%, rgba(52, 211, 153, 0) 100%);
+    }
+
+    .brand-en {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 82px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      direction: ltr;
+    }
+
+    .brand-en .pos-accent {
+      color: var(--laser-emerald);
+      font-weight: 800;
+    }
+
+    .brand-tagline {
+      margin-top: 28px;
+      font-size: 31px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-tagline .win-tag {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--mint-highlight);
+      font-weight: 700;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Minimal Clean-Record Controls (bottom-left) */
+    .controls-pill {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(14, 19, 18, 0.82);
+      border: 1px solid rgba(42, 53, 50, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      direction: ltr;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      opacity: 1;
+    }
+
+    .controls-pill.faded {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink-primary);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(52, 211, 153, 0.22);
+      color: var(--laser-emerald);
+    }
+
+    .ctrl-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .ctrl-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 130px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(147, 161, 157, 0.28);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ctrl-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--laser-emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+      cursor: pointer;
+    }
+
+    .ctrl-scrubber::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      background: var(--laser-emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+      cursor: pointer;
+    }
+
+    .ctrl-clean-btn {
+      appearance: none;
+      border: 1px solid rgba(95, 191, 162, 0.28);
+      background: rgba(0, 77, 63, 0.35);
+      color: var(--mint-highlight);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-clean-btn:hover {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--ink-primary);
+      border-color: var(--laser-emerald);
+    }
+  </style>
+
+<style id='render-mode-css'>html.is-render #controlsPill, .controls-pill { display: none !important; opacity: 0 !important; }</style>
+</head>
+<body>
+  <div class="viewport-wrapper" id="viewportWrapper">
+    <div class="stage-frame" id="stageFrame">
+      <div class="stage-plane" id="stagePlane">
+
+        <!-- PURE VECTOR MASTER STAGE (1920x1080) -->
+        <svg id="vector-stage" viewBox="0 0 1920 1080" direction="ltr" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Ambient Radial Emerald Glow -->
+            <radialGradient id="ambientBloom" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#006D41" stop-opacity="0.34" />
+              <stop offset="48%" stop-color="#00372D" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#0E1312" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Laser Beam Gradient -->
+            <linearGradient id="laserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#34D399" stop-opacity="0" />
+              <stop offset="14%" stop-color="#34D399" stop-opacity="0.92" />
+              <stop offset="50%" stop-color="#A7F3D0" stop-opacity="1" />
+              <stop offset="86%" stop-color="#34D399" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+            </linearGradient>
+
+            <!-- Emerald Bar Vertical Gradient -->
+            <linearGradient id="barEmeraldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#34D399" />
+              <stop offset="55%" stop-color="#006D41" />
+              <stop offset="100%" stop-color="#00372D" />
+            </linearGradient>
+
+            <!-- Rafiq Logo Signature Emerald Swirl/Arrow Gradient -->
+            <linearGradient id="rafiqArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#006D41" />
+              <stop offset="52%" stop-color="#10B981" />
+              <stop offset="100%" stop-color="#34D399" />
+            </linearGradient>
+
+            <!-- Rafiq Logo Off-White Metallic Frame Gradient -->
+            <linearGradient id="rafiqFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="60%" stop-color="#E6ECEA" />
+              <stop offset="100%" stop-color="#C8D6D2" />
+            </linearGradient>
+
+            <!-- Specular Sheen for Beat 5 Hold -->
+            <linearGradient id="logoSheenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.42" />
+              <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            </linearGradient>
+
+            <!-- Soft Laser Glow Filter -->
+            <filter id="glowLaser" x="-30%" y="-200%" width="160%" height="500%">
+              <feGaussianBlur stdDeviation="7" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <!-- Subtle Emerald Halo Filter -->
+            <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="12" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <!-- Architectural Precision Grid Pattern -->
+            <pattern id="precisionGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+              <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#5FBFA2" stroke-opacity="0.048" stroke-width="1" />
+              <path d="M -4 0 L 4 0 M 0 -4 L 0 4" fill="none" stroke="#5FBFA2" stroke-opacity="0.12" stroke-width="1" />
+            </pattern>
+
+            <!-- Clip for Barcode Sweep Reveal -->
+            <clipPath id="zCardClip"><rect x="166" y="214" width="760" height="638" rx="26" /></clipPath>
+            <mask id="emblemSheenMask">
+              <rect x="-40" y="-10" width="180" height="120" fill="black" />
+              <path d="M 4 4 L 58 4 C 67 4 74 7 79 12 L 72.5 18.5 C 68.5 14.5 63.5 12 57 12 L 12 12 L 12 39.5 C 9 40.5 6.3 42.2 4 44.5 Z" fill="white" />
+              <path d="M 4 65.5 C 6.3 68 9 70 12 71.2 L 12 88 L 19 88 L 19 74.5 C 21.8 74.8 24.5 74.6 27 73.9 L 27 96 L 4 96 Z" fill="white" />
+              <path d="M 86.5 23 C 89.8 28.5 91.5 34.8 91.5 41.5 C 91.5 58.8 78.2 71.5 59.5 71.5 C 51.8 71.5 45.2 68.6 40.2 63.6 L 46.2 57.6 C 49.8 61.2 54.4 63.2 59.8 63.2 C 73.5 63.2 83 54 83 41.5 C 83 36.6 81.7 32.2 79.4 28.5 Z" fill="white" />
+              <path d="M 49 73.2 L 62.8 96 L 91 96 L 75 70 L 66.8 73.2 L 75.2 87.8 L 67.2 87.8 L 59.2 74.2 Z" fill="white" />
+              <path d="M 31.8 48.2 C 28.8 43.2 24.4 40.2 19.4 40.2 C 10.6 40.2 3.8 47.0 3.8 55.6 C 3.8 64.2 10.6 71.0 19.4 71.0 C 24.4 71.0 28.6 68.8 32.8 64.6 L 47.2 50.2 C 49.4 48.0 52.0 46.8 55.2 46.8 L 59.0 46.8 L 87.2 18.6 L 81.2 12.6 L 55.6 38.2 L 52.4 38.2 C 47.6 38.2 43.6 40.0 40.2 43.4 L 27.0 56.6 C 24.4 59.2 22.0 62.6 19.4 62.6 C 15.2 62.6 12.0 59.5 12.0 55.6 C 12.0 51.7 15.2 48.6 19.4 48.6 C 22.2 48.6 24.4 50.0 26.2 52.8 Z" fill="white" />
+              <polygon points="96.2,3.6 77.6,6.8 93.0,22.2" fill="white" />
+            </mask>
+            <clipPath id="barcodeRevealClip">
+              <rect id="barcodeClipRect" x="220" y="250" width="620" height="0" />
+            </clipPath>
+          </defs>
+
+          <!-- LAYER 0: Architectural Precision Grid & Ambient Bloom -->
+          <g id="bgLayer">
+            <rect x="-80" y="-80" width="2080" height="1240" fill="url(#precisionGrid)" id="gridRect" />
+            <ellipse id="ambientOrb" cx="960" cy="540" rx="680" ry="440" fill="url(#ambientBloom)" />
+          </g>
+
+          <!-- LAYER 1: BEAT 1 — Paper Receipts Chaos & Crisp Vertical Barcode -->
+          <g id="beat1VectorGroup" opacity="0">
+            <!-- Faint Floating Paper Receipt Outlines -->
+            <g id="receiptsGroup"></g>
+
+            <!-- Precision Barcode Container (Left-Center focal zone) -->
+            <g id="barcodeFrameGroup" opacity="0">
+              <!-- Outer framing corners -->
+              <path d="M 270 330 L 270 292 L 308 292 M 790 330 L 790 292 L 752 292 M 270 726 L 270 764 L 308 764 M 790 726 L 790 764 L 752 764"
+                    fill="none" stroke="#5FBFA2" stroke-width="2.5" stroke-opacity="0.55" stroke-linecap="round" />
+              <!-- Subtle dark backing plate -->
+              <rect x="286" y="308" width="488" height="440" rx="22" fill="#151B1A" fill-opacity="0.72" stroke="#2A3532" stroke-width="1.5" />
+              <!-- Crisp Vertical Barcode Stripes (clipped by laser sweep) -->
+              <g id="barcodeStripes" clip-path="url(#barcodeRevealClip)"></g>
+              <!-- Tabular Barcode Digits -->
+              <text id="barcodeDigits" x="530" y="716" text-anchor="middle"
+                    font-family="'Plus Jakarta Sans', monospace" font-size="22" font-weight="700"
+                    letter-spacing="10" fill="#93A19D" opacity="0">6 221048 903124</text>
+            </g>
+
+            <!-- Warm Gold Scan Sparks -->
+            <g id="scanSparksGroup"></g>
+          </g>
+
+          <!-- LAYER 2: BEAT 2->3 & BEAT 3 — Luminous Emerald Geometric Core + Morphing Sector Icons -->
+          <g id="beat3VectorGroup" opacity="0">
+            <!-- Concentric Architectural Rings -->
+            <circle cx="960" cy="390" r="218" fill="none" stroke="#2A3532" stroke-width="1.5" stroke-dasharray="6 10" id="sectorOuterRing" />
+            <circle cx="960" cy="390" r="176" fill="#151B1A" fill-opacity="0.92" stroke="#006D41" stroke-width="2" />
+            <circle cx="960" cy="390" r="176" fill="none" stroke="#34D399" stroke-width="2.5" stroke-opacity="0.75"
+                    stroke-dasharray="1106" stroke-dashoffset="0" id="sectorProgressArc" transform="rotate(-90 960 390)" />
+
+            <!-- Corner Reticle Brackets around Core -->
+            <path d="M 730 220 L 730 175 L 775 175 M 1190 220 L 1190 175 L 1145 175 M 730 560 L 730 605 L 775 605 M 1190 560 L 1190 605 L 1145 605"
+                  fill="none" stroke="#5FBFA2" stroke-width="2" stroke-opacity="0.45" stroke-linecap="round" />
+
+            <!-- Smoothly Morphed Domain Icon Paths (centered at 960, 390; local space -90..90) -->
+            <g id="sectorMorphIcon" transform="translate(960, 390)">
+              <path id="morphPrimaryPath" d="" fill="none" stroke="#34D399" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowSoft)" />
+              <path id="morphSecondaryPath" d="" fill="none" stroke="#F3F5F2" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="morphAccentPath" d="" fill="none" stroke="#FBBF24" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </g>
+
+          <!-- LAYER 3: BEAT 4 — Z-Report Analytical Frame + 5 Vertical Chart Bars + Ascending Diagonal Arrow -->
+          <g id="beat4VectorGroup" opacity="0">
+            <!-- Glass Analytical Stage -->
+            <g id="zReportFrame">
+              <rect x="166" y="214" width="760" height="638" rx="26" fill="#151B1A" fill-opacity="0.92" stroke="#2A3532" stroke-width="1.5" />
+              <rect x="166" y="214" width="760" height="6" fill="#006D41" clip-path="url(#zCardClip)" />
+              <!-- Header inside Z-Report chart -->
+              <text x="206" y="274" font-family="'Plus Jakarta Sans', sans-serif" font-size="19" font-weight="800" fill="#5FBFA2" letter-spacing="2">Z-REPORT // DAILY GROWTH</text>
+              <text x="886" y="274" text-anchor="end" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="700" fill="#93A19D">00:00 — 23:59</text>
+              <!-- Horizontal guide lines -->
+              <line x1="214" y1="360" x2="878" y2="360" stroke="#2A3532" stroke-width="1" stroke-dasharray="5 7" />
+              <line x1="214" y1="470" x2="878" y2="470" stroke="#2A3532" stroke-width="1" stroke-dasharray="5 7" />
+              <line x1="214" y1="580" x2="878" y2="580" stroke="#2A3532" stroke-width="1" stroke-dasharray="5 7" />
+              <line x1="214" y1="690" x2="878" y2="690" stroke="#2A3532" stroke-width="1" stroke-dasharray="5 7" />
+              <!-- Solid Baseline -->
+              <line x1="214" y1="772" x2="878" y2="772" stroke="#5FBFA2" stroke-opacity="0.45" stroke-width="2" />
+            </g>
+
+            <!-- 5 Vertical Emerald Chart Bars (also morph cleanly into Beat 5 emblem barcode!) -->
+            <g id="chartBarsGroup">
+              <rect id="chartBar0" x="266" y="772" width="74" height="0" rx="10" fill="url(#barEmeraldGrad)" />
+              <rect id="chartBar1" x="384" y="772" width="74" height="0" rx="10" fill="url(#barEmeraldGrad)" />
+              <rect id="chartBar2" x="502" y="772" width="74" height="0" rx="10" fill="url(#barEmeraldGrad)" />
+              <rect id="chartBar3" x="620" y="772" width="74" height="0" rx="10" fill="url(#barEmeraldGrad)" />
+              <rect id="chartBar4" x="738" y="772" width="74" height="0" rx="10" fill="url(#barEmeraldGrad)" />
+            </g>
+
+            <!-- Tabular Bar Value Readouts -->
+            <g id="chartLabelsGroup" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="800" fill="#E6ECEA" text-anchor="middle">
+              <text id="barLabel0" x="303" y="662" opacity="0">+18%</text>
+              <text id="barLabel1" x="421" y="594" opacity="0">+26%</text>
+              <text id="barLabel2" x="539" y="536" opacity="0">+34%</text>
+              <text id="barLabel3" x="657" y="466" opacity="0">+45%</text>
+              <text id="barLabel4" x="775" y="396" opacity="0">+58%</text>
+            </g>
+
+            <!-- Ascending Diagonal #34D399 Growth Arrow -->
+            <g id="chartArrowGroup">
+              <path id="chartArrowShaft" d="M 278 594 L 418 524 L 542 464 L 664 388 L 824 294"
+                    fill="none" stroke="#34D399" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-dasharray="700" stroke-dashoffset="700" filter="url(#glowLaser)" />
+              <path id="chartArrowHead" d="M 786 290 L 832 288 L 814 332"
+                    fill="none" stroke="#34D399" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
+                    opacity="0" />
+              <circle id="chartArrowSpark" cx="830" cy="290" r="6" fill="#FBBF24" opacity="0" filter="url(#glowSoft)" />
+            </g>
+          </g>
+
+          <!-- LAYER 4: BEAT 5 — OFFICIAL RAFIQ "R" EMBLEM (Reconstructed faithfully from attached brand logo) -->
+          <!-- Centered at (960, 396), scale 3.3x on 100x100 emblem coordinate space -->
+          <g id="rafiqHeroEmblem" transform="translate(795, 226) scale(3.3)" opacity="0">
+            <!-- Subtle dark emerald backdrop aura behind emblem -->
+            <circle cx="50" cy="50" r="56" fill="#006D41" fill-opacity="0.12" id="emblemAura" />
+
+            <!-- 1. Official R Frame: Top Bar + Upper-Left Stem (crisp off-white) -->
+            <path id="logoRTopLeft"
+                  d="M 4 4 L 58 4 C 67 4 74 7 79 12 L 72.5 18.5 C 68.5 14.5 63.5 12 57 12 L 12 12 L 12 39.5 C 9 40.5 6.3 42.2 4 44.5 Z"
+                  fill="url(#rafiqFrameGrad)" />
+
+            <!-- 2. Official R Frame: Bottom-Left Hollow U-Foot -->
+            <path id="logoRBottomLeft"
+                  d="M 4 65.5 C 6.3 68 9 70 12 71.2 L 12 88 L 19 88 L 19 74.5 C 21.8 74.8 24.5 74.6 27 73.9 L 27 96 L 4 96 Z"
+                  fill="url(#rafiqFrameGrad)" />
+
+            <!-- 3. Official R Frame: Right Curved Bowl (interrupted cleanly by diagonal arrow) -->
+            <path id="logoRRightBowl"
+                  d="M 86.5 23 C 89.8 28.5 91.5 34.8 91.5 41.5 C 91.5 58.8 78.2 71.5 59.5 71.5 C 51.8 71.5 45.2 68.6 40.2 63.6 L 46.2 57.6 C 49.8 61.2 54.4 63.2 59.8 63.2 C 73.5 63.2 83 54 83 41.5 C 83 36.6 81.7 32.2 79.4 28.5 Z"
+                  fill="url(#rafiqFrameGrad)" />
+
+            <!-- 4. Official R Frame: Inner Counter Curve Arc below arrow -->
+            <path id="logoRInnerArc"
+                  d="M 67.2 42.8 C 70.6 46 72.5 50 72.5 54.5 C 70 56.8 66.8 58.6 63.2 59.6 C 64.4 56.5 64.2 52.8 62.1 49.2 Z"
+                  fill="url(#rafiqFrameGrad)" opacity="0.94" />
+
+            <!-- 5. Official R Frame: Bottom-Right Emerald V-Frame Leg -->
+            <path id="logoREmeraldLeg"
+                  d="M 49 73.2 L 62.8 96 L 91 96 L 75 70 L 66.8 73.2 L 75.2 87.8 L 67.2 87.8 L 59.2 74.2 Z"
+                  fill="url(#rafiqArrowGrad)" />
+
+            <!-- 6. Official Vertical Barcode Stripes inside upper-left R counter -->
+            <g id="logoBarcodeGroup">
+              <rect x="16.4" y="17" width="1.6" height="19.5" rx="0.4" fill="#F3F5F2" />
+              <rect x="19.8" y="17" width="3.7" height="19.2" rx="0.4" fill="#F3F5F2" />
+              <rect x="25.5" y="17" width="1.5" height="20.4" rx="0.4" fill="#F3F5F2" />
+              <rect x="30.8" y="17" width="1.7" height="23.5" rx="0.4" fill="#F3F5F2" />
+              <rect x="34.4" y="17" width="3.7" height="28.2" rx="0.4" fill="#F3F5F2" />
+              <rect x="39.9" y="17" width="1.9" height="26.2" rx="0.4" fill="#34D399" />
+              <rect x="43.3" y="17" width="1.9" height="23.2" rx="0.4" fill="#34D399" />
+              <rect x="46.7" y="17" width="1.9" height="21.0" rx="0.4" fill="#34D399" />
+              <rect x="52.0" y="17" width="1.6" height="19.2" rx="0.4" fill="#F3F5F2" />
+              <rect x="55.4" y="17" width="4.4" height="17.8" rx="0.4" fill="#10B981" />
+              <rect x="61.2" y="17" width="1.6" height="12.2" rx="0.4" fill="#F3F5F2" />
+            </g>
+
+            <!-- 7. Official Signature Emerald Infinity-Swirl & Upward-Right Growth Arrow -->
+            <g id="logoInfinityArrow">
+              <!-- Infinity C-Loop + Diagonal Growth Ribbon -->
+              <path d="M 31.8 48.2
+                       C 28.8 43.2 24.4 40.2 19.4 40.2
+                       C 10.6 40.2 3.8 47.0 3.8 55.6
+                       C 3.8 64.2 10.6 71.0 19.4 71.0
+                       C 24.4 71.0 28.6 68.8 32.8 64.6
+                       L 47.2 50.2
+                       C 49.4 48.0 52.0 46.8 55.2 46.8
+                       L 59.0 46.8
+                       L 87.2 18.6
+                       L 81.2 12.6
+                       L 55.6 38.2
+                       L 52.4 38.2
+                       C 47.6 38.2 43.6 40.0 40.2 43.4
+                       L 27.0 56.6
+                       C 24.4 59.2 22.0 62.6 19.4 62.6
+                       C 15.2 62.6 12.0 59.5 12.0 55.6
+                       C 12.0 51.7 15.2 48.6 19.4 48.6
+                       C 22.2 48.6 24.4 50.0 26.2 52.8 Z"
+                    fill="url(#rafiqArrowGrad)" />
+              <!-- Bold Upward-Right Triangular Arrowhead -->
+              <polygon points="96.2,3.6 77.6,6.8 93.0,22.2" fill="#34D399" />
+            </g>
+
+            <!-- Subtle Specular Sweep Overlay -->
+            <g mask="url(#emblemSheenMask)"><rect id="logoSheen" x="-40" y="-10" width="180" height="120" fill="url(#logoSheenGrad)" opacity="0" style="mix-blend-mode: screen;" /></g>
+          </g>
+
+          <!-- LAYER 5: MASTER HORIZONTAL SCAN LINE (0.0s Hero Seed & 20.0s Exact Loop Anchor) -->
+          <g id="masterLaserGroup">
+            <rect id="masterLaserGlow" x="560" y="534" width="800" height="12" rx="6" fill="url(#laserGrad)" opacity="0.5" filter="url(#glowLaser)" />
+            <rect id="masterLaserCore" x="560" y="538" width="800" height="4" rx="2" fill="url(#laserGrad)" />
+          </g>
+        </svg>
+
+        <!-- LAYER 6: SYNCHRONIZED 1920x1080 KINETIC TYPOGRAPHY & POS UI -->
+        <div class="dom-layer">
+          <!-- Subtle Persistent Telemetry -->
+          <div class="telemetry-top" id="telemetryBar">
+            <div><span class="telemetry-dot"></span>RAFIQ POS // OFFLINE ENGINE</div>
+            <div id="telemetryBeatLabel">01 — LASER SCAN</div>
+          </div>
+
+          <!-- BEAT 1 KINETIC COPY -->
+          <div class="beat1-copy" id="beat1Copy" style="opacity: 0;">
+            <div class="reveal-mask">
+              <div class="reveal-line beat1-eyebrow" id="b1Eyebrow">نظام رفيق لنقاط البيع</div>
+            </div>
+            <div class="reveal-mask">
+              <div class="reveal-line beat1-line1" id="b1Line1">كفاية ورق وحسابات بتتوه</div>
+            </div>
+            <div class="reveal-mask">
+              <div class="reveal-line beat1-line2" id="b1Line2">بيع <span class="accent">بسرعة البرق</span></div>
+            </div>
+            <div class="beat1-badge" id="b1Badge" style="opacity: 0;">
+              <span class="spark-dot"></span>
+              <span>قراءة باركود لحظية • بدون أخطاء</span>
+            </div>
+          </div>
+
+          <!-- BEAT 2 FLOATING POS GLASS CARD -->
+          <div class="beat2-card-wrap" id="beat2CardWrap" style="opacity: 0;">
+            <div class="pos-card">
+              <div class="pos-card-accent"></div>
+              <div class="pos-header">
+                <div class="pos-header-title">
+                  <span class="pos-live-dot"></span>
+                  <span class="pos-title-text">شاشة الكاشير السريعة</span>
+                </div>
+                <div class="pos-invoice-num">INV #1048</div>
+              </div>
+
+              <div class="pos-items">
+                <div class="pos-item-row" id="posRow0">
+                  <div class="pos-item-info">
+                    <span class="pos-item-name">حليب كامل الدسم 1 لتر</span>
+                    <span class="pos-item-meta">الكمية: 4 × 45.00 ج.م</span>
+                  </div>
+                  <div class="pos-item-price">180.00 ج.م</div>
+                </div>
+                <div class="pos-item-row" id="posRow1">
+                  <div class="pos-item-info">
+                    <span class="pos-item-name">بن محوج فاخر 500 جم</span>
+                    <span class="pos-item-meta">الكمية: 2 × 320.00 ج.م</span>
+                  </div>
+                  <div class="pos-item-price">640.00 ج.م</div>
+                </div>
+                <div class="pos-item-row" id="posRow2">
+                  <div class="pos-item-info">
+                    <span class="pos-item-name">زيت ذرة نقي 2.2 لتر</span>
+                    <span class="pos-item-meta">الكمية: 5 × 133.00 ج.م</span>
+                  </div>
+                  <div class="pos-item-price">665.00 ج.م</div>
+                </div>
+              </div>
+
+              <div class="pos-total-bar">
+                <div>
+                  <div class="pos-total-label">الإجمالي النهائي</div>
+                  <div class="pos-total-sub">محفوظ محلياً • جاهز للطباعة</div>
+                </div>
+                <div class="pos-total-value">
+                  <span class="pos-total-num" id="posTotalNum">0.00</span>
+                  <span class="pos-total-cur">ج.م</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Snapping Offline Status Pill -->
+            <div class="offline-pill" id="offlinePill" style="opacity: 0;">
+              <span class="offline-pill-icon">✓</span>
+              <span>أوفلاين 100% • أمان ضد انقطاع الكهرباء</span>
+              <span class="spark-dot"></span>
+            </div>
+          </div>
+
+          <!-- BEAT 2 KINETIC COPY -->
+          <div class="beat2-copy" id="beat2Copy" style="opacity: 0;">
+            <div class="reveal-mask">
+              <div class="reveal-line beat2-kicker" id="b2Kicker">استقرار محلي كامل</div>
+            </div>
+            <div class="reveal-mask">
+              <div class="reveal-line beat2-headline" id="b2Headline">
+                شغّال بدون نت —<br /><span class="accent">وفاتورتك محمية</span>
+              </div>
+            </div>
+            <div class="reveal-mask">
+              <div class="reveal-line beat2-sub" id="b2Sub">
+                استمر في البيع حتى لو انقطع الإنترنت أو الكهرباء، مع حفظ تلقائي فوري لكل صنف.
+              </div>
+            </div>
+          </div>
+
+          <!-- BEAT 3 MULTI-SECTOR COPY & MICRO-PILLS -->
+          <div class="beat3-copy" id="beat3Copy" style="opacity: 0;">
+            <div class="beat3-step-tag" id="b3StepTag">SECTOR 01 / 03</div>
+            <div class="beat3-title-slot">
+              <div class="beat3-sector-title" id="b3Title0">سوبرماركت وتجزئة</div>
+              <div class="beat3-sector-title" id="b3Title1">صيدليات ورقابة دوائية</div>
+              <div class="beat3-sector-title" id="b3Title2">مطاعم وكافيهات</div>
+            </div>
+            <div class="beat3-pills" id="b3Pills">
+              <span>فودافون كاش</span>
+              <span class="pill-sep">•</span>
+              <span>إنستاباي</span>
+              <span class="pill-sep">•</span>
+              <span>موازين إلكترونية</span>
+            </div>
+          </div>
+
+          <!-- BEAT 4 Z-REPORT KINETIC COPY -->
+          <div class="beat4-copy" id="beat4Copy" style="opacity: 0;">
+            <div class="reveal-mask">
+              <div class="reveal-line beat4-kicker" id="b4Kicker">رقابة مالية دقيقة</div>
+            </div>
+            <div class="reveal-mask">
+              <div class="reveal-line beat4-headline" id="b4Headline">
+                تقفيل وردية ومطابقة بالمليم — <span class="en-accent">Z-Report</span>
+              </div>
+            </div>
+            <div class="beat4-metric-pill" id="b4MetricPill">
+              <span>مطابقة الدرج والوردية</span>
+              <span class="pill-sep">•</span>
+              <span class="zero-diff">عجز 0.00 ج.م ✓</span>
+            </div>
+          </div>
+
+          <!-- BEAT 5 HERO BILINGUAL LOCKUP -->
+          <div class="beat5-lockup" id="beat5Lockup" style="opacity: 0;">
+            <div class="reveal-mask">
+              <div class="reveal-line brand-wordmark-row" id="b5Wordmark">
+                <span class="brand-ar">رفيق</span>
+                <span class="brand-divider"></span>
+                <span class="brand-en">RAFIQ <span class="pos-accent">POS</span></span>
+              </div>
+            </div>
+            <div class="reveal-mask">
+              <div class="reveal-line brand-tagline" id="b5Tagline">
+                <span>رفيقك الأذكى لإدارة متجرك</span>
+                <span class="pill-sep">•</span>
+                <span class="win-tag">Windows 7–11</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINIMAL CLEAN-RECORD CONTROLS (Auto-fades after 1.5s mouse inactivity) -->
+  <div class="controls-pill" id="controlsPill" role="region" aria-label="Playback Controls">
+    <button class="ctrl-btn" id="playPauseBtn" title="Play / Pause (Space)" aria-label="Play or Pause">
+      <svg id="pauseIcon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+        <rect x="2" y="1.5" width="3" height="9" rx="0.8" />
+        <rect x="7" y="1.5" width="3" height="9" rx="0.8" />
+      </svg>
+      <svg id="playIcon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="display: none;">
+        <polygon points="2.5,1.5 10.5,6 2.5,10.5" />
+      </svg>
+    </button>
+    <span class="ctrl-time" id="timeDisplay">00.0s / 20.0s</span>
+    <input type="range" class="ctrl-scrubber" id="timeScrubber" min="0" max="20000" step="16" value="0" aria-label="Timeline scrubber" />
+    <button class="ctrl-clean-btn" id="cleanViewBtn" title="Hide controls for clean recording (C)">Clean View</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DURATION = 20000; // 20.0 seconds seamless loop
+
+      // --- Precision Easing & Math Utilities ---
+      const clamp = (v, min = 0, max = 1) => (v < min ? min : v > max ? max : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const seg = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+
+      // Exact cubic-bezier(0.22, 1, 0.36, 1) — Stripe/Linear calm-sharp fintech ease-out
+      function makeBezier(p1x, p1y, p2x, p2y) {
+        const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
+        const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
+        const sampleX = u => ((ax * u + bx) * u + cx) * u;
+        const sampleY = u => ((ay * u + by) * u + cy) * u;
+        const sampleDX = u => (3 * ax * u + 2 * bx) * u + cx;
+        return function (x) {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          let u = x;
+          for (let i = 0; i < 6; i++) {
+            const dx = sampleX(u) - x;
+            const d = sampleDX(u);
+            if (Math.abs(dx) < 1e-5 || Math.abs(d) < 1e-6) break;
+            u -= dx / d;
+          }
+          return sampleY(clamp(u, 0, 1));
+        };
+      }
+
+      const easeSharp = makeBezier(0.22, 1, 0.36, 1);
+      const easeInOut = makeBezier(0.65, 0, 0.35, 1);
+      const easeOutExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+      const easeInCubic = x => x * x * x;
+
+      // --- Responsive 1920x1080 Stage Scaling ---
+      const stageFrame = document.getElementById('stageFrame');
+      const stagePlane = document.getElementById('stagePlane');
+      function updateStageScale() {
+        const rect = stageFrame.getBoundingClientRect();
+        const scale = rect.width / 1920;
+        stagePlane.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener('resize', updateStageScale);
+      updateStageScale();
+
+      // --- Build Procedural SVG Elements for Beat 1 (Paper Receipts + Barcode + Sparks) ---
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      }
+
+      // 7 floating paper receipt silhouettes that snap into barcode order
+      const receiptsGroup = document.getElementById('receiptsGroup');
+      const receiptSpecs = [
+        { x: 320, y: 310, rot: -16, scale: 0.92 },
+        { x: 470, y: 270, rot: 11, scale: 1.04 },
+        { x: 635, y: 315, rot: -8, scale: 0.96 },
+        { x: 355, y: 500, rot: 14, scale: 1.0 },
+        { x: 520, y: 475, rot: -11, scale: 1.08 },
+        { x: 680, y: 515, rot: 9, scale: 0.94 },
+        { x: 430, y: 620, rot: -6, scale: 0.88 }
+      ];
+      const receiptNodes = receiptSpecs.map((spec) => {
+        const g = createSvgEl('g');
+        // Receipt paper outline with subtle jagged bottom
+        g.appendChild(createSvgEl('path', {
+          d: 'M -52 -66 L 52 -66 L 52 56 L 39 66 L 26 56 L 13 66 L 0 56 L -13 66 L -26 56 L -39 66 L -52 56 Z',
+          fill: '#151B1A',
+          'fill-opacity': '0.52',
+          stroke: '#5FBFA2',
+          'stroke-opacity': '0.32',
+          'stroke-width': '1.8'
+        }));
+        // Faint receipt lines
+        [-42, -24, -6, 12, 30].forEach((ly, idx) => {
+          g.appendChild(createSvgEl('line', {
+            x1: -34, y1: ly, x2: idx === 4 ? 12 : 34, y2: ly,
+            stroke: idx === 4 ? '#34D399' : '#93A19D',
+            'stroke-opacity': idx === 4 ? '0.45' : '0.28',
+            'stroke-width': '2.5',
+            'stroke-linecap': 'round'
+          }));
+        });
+        receiptsGroup.appendChild(g);
+        return { el: g, ...spec };
+      });
+
+      // 14 crisp vertical barcode stripes (matching Rafiq emerald + crisp white rhythm)
+      const barcodeStripesGroup = document.getElementById('barcodeStripes');
+      const stripeData = [
+        { x: 332, w: 12, c: '#F3F5F2' },
+        { x: 354, w: 6,  c: '#F3F5F2' },
+        { x: 372, w: 22, c: '#F3F5F2' },
+        { x: 406, w: 10, c: '#F3F5F2' },
+        { x: 428, w: 16, c: '#34D399' },
+        { x: 454, w: 8,  c: '#34D399' },
+        { x: 474, w: 24, c: '#F3F5F2' },
+        { x: 510, w: 10, c: '#34D399' },
+        { x: 530, w: 14, c: '#34D399' },
+        { x: 556, w: 26, c: '#F3F5F2' },
+        { x: 594, w: 8,  c: '#F3F5F2' },
+        { x: 614, w: 18, c: '#34D399' },
+        { x: 644, w: 12, c: '#10B981' },
+        { x: 668, w: 20, c: '#F3F5F2' },
+        { x: 700, w: 8,  c: '#F3F5F2' },
+        { x: 718, w: 12, c: '#34D399' }
+      ];
+      const stripeNodes = stripeData.map((s) => {
+        const rect = createSvgEl('rect', {
+          x: s.x, y: 352, width: s.w, height: 318, rx: 3, fill: s.c
+        });
+        barcodeStripesGroup.appendChild(rect);
+        return { el: rect, ...s };
+      });
+
+      // Warm gold scan sparks along laser line
+      const scanSparksGroup = document.getElementById('scanSparksGroup');
+      const sparkXs = [360, 442, 530, 620, 705];
+      const sparkNodes = sparkXs.map((sx) => {
+        const c = createSvgEl('circle', { cx: sx, cy: 540, r: 4.5, fill: '#FBBF24', opacity: 0 });
+        scanSparksGroup.appendChild(c);
+        return { el: c, x: sx };
+      });
+
+      // --- Beat 3 Smooth SVG Morphing Engine (Equal-length 16-point normalized closed/open contours) ---
+      // Each icon has Primary (12 points), Secondary (6 points), Accent (4 points) so interpolation is silky smooth!
+      function polyToPath(pts, close = false) {
+        let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+        for (let i = 1; i < pts.length; i++) {
+          d += ` L ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)}`;
+        }
+        return close ? d + ' Z' : d;
+      }
+
+      function morphPoints(a, b, t) {
+        return a.map((pt, i) => [lerp(pt[0], b[i][0], t), lerp(pt[1], b[i][1], t)]);
+      }
+
+      // Sector 0: Shopping Cart + Barcode accent
+      const iconCart = {
+        primary: [
+          [-78, -56], [-54, -56], [-38, 22], [46, 22],
+          [66, -34], [-42, -34], [-38, 22], [46, 22],
+          [56, 38], [-32, 38], [-44, -20], [-54, -56]
+        ],
+        secondary: [
+          [-26, 62], [-14, 62], [-14, 74], [-26, 74], [-26, 62], [-26, 62]
+        ],
+        accent: [
+          [32, 62], [44, 62], [44, 74], [32, 74]
+        ]
+      };
+
+      // Sector 1: Pharmacy Cross + Capsule accent
+      const iconPharmacy = {
+        primary: [
+          [-22, -70], [22, -70], [22, -22], [70, -22],
+          [70, 22], [22, 22], [22, 70], [-22, 70],
+          [-22, 22], [-70, 22], [-70, -22], [-22, -22]
+        ],
+        secondary: [
+          [-18, 0], [18, 0], [0, 0], [0, -18], [0, 18], [0, 0]
+        ],
+        accent: [
+          [42, -62], [62, -62], [62, -42], [42, -42]
+        ]
+      };
+
+      // Sector 2: Coffee Cup + Steam / Digital Card accent
+      const iconCafe = {
+        primary: [
+          [-56, -34], [40, -34], [40, -18], [66, -18],
+          [66, 22], [40, 22], [32, 54], [-48, 54],
+          [-56, 22], [-56, -34], [-56, -34], [-56, -34]
+        ],
+        secondary: [
+          [-68, 70], [56, 70], [32, 70], [-44, 70], [-68, 70], [56, 70]
+        ],
+        accent: [
+          [-26, -54], [-26, -74], [10, -54], [10, -74]
+        ]
+      };
+
+      // --- Cached DOM & SVG References ---
+      const dom = {
+        gridRect: document.getElementById('gridRect'),
+        ambientOrb: document.getElementById('ambientOrb'),
+        telemetryBeatLabel: document.getElementById('telemetryBeatLabel'),
+        masterLaserGroup: document.getElementById('masterLaserGroup'),
+        masterLaserGlow: document.getElementById('masterLaserGlow'),
+        masterLaserCore: document.getElementById('masterLaserCore'),
+
+        // Beat 1
+        beat1VectorGroup: document.getElementById('beat1VectorGroup'),
+        barcodeFrameGroup: document.getElementById('barcodeFrameGroup'),
+        barcodeClipRect: document.getElementById('barcodeClipRect'),
+        barcodeDigits: document.getElementById('barcodeDigits'),
+        beat1Copy: document.getElementById('beat1Copy'),
+        b1Eyebrow: document.getElementById('b1Eyebrow'),
+        b1Line1: document.getElementById('b1Line1'),
+        b1Line2: document.getElementById('b1Line2'),
+        b1Badge: document.getElementById('b1Badge'),
+
+        // Beat 2
+        beat2CardWrap: document.getElementById('beat2CardWrap'),
+        posRows: [
+          document.getElementById('posRow0'),
+          document.getElementById('posRow1'),
+          document.getElementById('posRow2')
+        ],
+        posTotalNum: document.getElementById('posTotalNum'),
+        offlinePill: document.getElementById('offlinePill'),
+        beat2Copy: document.getElementById('beat2Copy'),
+        b2Kicker: document.getElementById('b2Kicker'),
+        b2Headline: document.getElementById('b2Headline'),
+        b2Sub: document.getElementById('b2Sub'),
+
+        // Beat 3
+        beat3VectorGroup: document.getElementById('beat3VectorGroup'),
+        sectorOuterRing: document.getElementById('sectorOuterRing'),
+        sectorProgressArc: document.getElementById('sectorProgressArc'),
+        morphPrimaryPath: document.getElementById('morphPrimaryPath'),
+        morphSecondaryPath: document.getElementById('morphSecondaryPath'),
+        morphAccentPath: document.getElementById('morphAccentPath'),
+        beat3Copy: document.getElementById('beat3Copy'),
+        b3StepTag: document.getElementById('b3StepTag'),
+        b3Titles: [
+          document.getElementById('b3Title0'),
+          document.getElementById('b3Title1'),
+          document.getElementById('b3Title2')
+        ],
+        b3Pills: document.getElementById('b3Pills'),
+
+        // Beat 4
+        beat4VectorGroup: document.getElementById('beat4VectorGroup'),
+        zReportFrame: document.getElementById('zReportFrame'),
+        chartBarsGroup: document.getElementById('chartBarsGroup'),
+        chartBars: [0, 1, 2, 3, 4].map(i => document.getElementById(`chartBar${i}`)),
+        barLabels: [0, 1, 2, 3, 4].map(i => document.getElementById(`barLabel${i}`)),
+        chartArrowGroup: document.getElementById('chartArrowGroup'),
+        chartArrowShaft: document.getElementById('chartArrowShaft'),
+        chartArrowHead: document.getElementById('chartArrowHead'),
+        chartArrowSpark: document.getElementById('chartArrowSpark'),
+        beat4Copy: document.getElementById('beat4Copy'),
+        b4Kicker: document.getElementById('b4Kicker'),
+        b4Headline: document.getElementById('b4Headline'),
+        b4MetricPill: document.getElementById('b4MetricPill'),
+
+        // Beat 5
+        rafiqHeroEmblem: document.getElementById('rafiqHeroEmblem'),
+        logoRTopLeft: document.getElementById('logoRTopLeft'),
+        logoRBottomLeft: document.getElementById('logoRBottomLeft'),
+        logoRRightBowl: document.getElementById('logoRRightBowl'),
+        logoRInnerArc: document.getElementById('logoRInnerArc'),
+        logoREmeraldLeg: document.getElementById('logoREmeraldLeg'),
+        logoBarcodeGroup: document.getElementById('logoBarcodeGroup'),
+        logoInfinityArrow: document.getElementById('logoInfinityArrow'),
+        logoSheen: document.getElementById('logoSheen'),
+        beat5Lockup: document.getElementById('beat5Lockup'),
+        b5Wordmark: document.getElementById('b5Wordmark'),
+        b5Tagline: document.getElementById('b5Tagline')
+      };
+
+      const barHeights = [142, 210, 268, 338, 408];
+      const barBaseY = 772;
+
+      // --- MASTER DETERMINISTIC RENDERER (t in [0, 20000) ms) ---
+      const __isRenderMode = new URLSearchParams(location.search).has('render');
+if (__isRenderMode) document.documentElement.classList.add('is-render');
+function render(t) {
+  window.__renderAt = render;
+        // Gentle architectural grid drift (seamless periodic loop: sin/cos of 2*PI*t/DURATION)
+        const loopAngle = (t / DURATION) * Math.PI * 2;
+        const gridDX = Math.sin(loopAngle) * 18;
+        const gridDY = (Math.cos(loopAngle) - 1) * 12;
+        dom.gridRect.setAttribute('transform', `translate(${gridDX.toFixed(2)}, ${gridDY.toFixed(2)})`);
+
+        // Ambient emerald orb follows focal energy across beats
+        let orbX = 960, orbY = 540, orbRX = 680, orbRY = 440;
+        if (t < 3500) {
+          const p = easeInOut(seg(t, 300, 1800));
+          orbX = lerp(960, 560, p);
+          orbY = 530;
+        } else if (t < 8000) {
+          const p = easeInOut(seg(t, 7200, 8000));
+          orbX = lerp(540, 960, p);
+          orbY = lerp(530, 420, p);
+        } else if (t < 12500) {
+          const p = easeInOut(seg(t, 11800, 12500));
+          orbX = lerp(960, 560, p);
+          orbY = lerp(420, 520, p);
+        } else if (t < 16000) {
+          const p = easeInOut(seg(t, 15200, 16000));
+          orbX = lerp(560, 960, p);
+          orbY = lerp(520, 420, p);
+        } else {
+          const p = easeInOut(seg(t, 19200, 20000));
+          orbX = 960;
+          orbY = lerp(420, 540, p);
+          orbRX = lerp(740, 680, p);
+        }
+        dom.ambientOrb.setAttribute('cx', orbX.toFixed(1));
+        dom.ambientOrb.setAttribute('cy', orbY.toFixed(1));
+        dom.ambientOrb.setAttribute('rx', orbRX.toFixed(1));
+        dom.ambientOrb.setAttribute('ry', orbRY.toFixed(1));
+
+        // Update telemetry label
+        if (t < 3500) dom.telemetryBeatLabel.textContent = '01 — LASER SPEED';
+        else if (t < 8000) dom.telemetryBeatLabel.textContent = '02 — OFFLINE ENGINE';
+        else if (t < 12500) dom.telemetryBeatLabel.textContent = '03 — MULTI-SECTOR';
+        else if (t < 16000) dom.telemetryBeatLabel.textContent = '04 — Z-REPORT CLARITY';
+        else dom.telemetryBeatLabel.textContent = '05 — RAFIQ POS';
+
+        // ============================================================
+        // MASTER HORIZONTAL SCAN LINE (Seamless Anchor at 0.0s & 20.0s)
+        // ============================================================
+        let laserVis = 0;
+        let lx = 560, ly = 538, lw = 800;
+
+        if (t < 2400) {
+          // Starts at exact center (x=560, y=538, w=800) -> glides left to barcode zone -> sweeps down across receipts!
+          laserVis = 1;
+          if (t < 950) {
+            const p = easeInOut(seg(t, 120, 950));
+            lx = lerp(560, 260, p);
+            lw = lerp(800, 540, p);
+            ly = lerp(538, 330, p);
+          } else if (t < 2050) {
+            const p = easeInOut(seg(t, 950, 2050));
+            lx = 260;
+            lw = 540;
+            ly = lerp(330, 740, p);
+          } else {
+            const p = easeSharp(seg(t, 2050, 2400));
+            lx = 260;
+            lw = 540;
+            ly = 740;
+            laserVis = 1 - p;
+          }
+        } else if (t >= 19200) {
+          // Seamless Loop Reset (19.2s -> 20.0s): focuses back into exact (x=560, y=538, w=800)
+          const p = easeInOut(seg(t, 19200, 20000));
+          laserVis = easeSharp(seg(t, 19250, 19750));
+          lw = lerp(340, 800, p);
+          lx = 960 - lw / 2;
+          ly = lerp(420, 538, p);
+        }
+
+        dom.masterLaserGroup.setAttribute('opacity', laserVis.toFixed(3));
+        dom.masterLaserCore.setAttribute('x', lx.toFixed(1));
+        dom.masterLaserCore.setAttribute('y', ly.toFixed(1));
+        dom.masterLaserCore.setAttribute('width', lw.toFixed(1));
+        dom.masterLaserGlow.setAttribute('x', lx.toFixed(1));
+        dom.masterLaserGlow.setAttribute('y', (ly - 4).toFixed(1));
+        dom.masterLaserGlow.setAttribute('width', lw.toFixed(1));
+
+        // ============================================================
+        // BEAT 1 (0.0s – 3.5s) | From Paper Chaos to Laser Speed
+        // ============================================================
+        const b1Active = t < 3850;
+        if (b1Active) {
+          const b1Exit = easeInOut(seg(t, 3150, 3650));
+          dom.beat1VectorGroup.setAttribute('opacity', (1 - b1Exit).toFixed(3));
+
+          // Paper receipts drift in (0.1s..0.9s), then vanish cleanly as laser sweeps past them
+          const rIn = easeSharp(seg(t, 120, 850));
+          receiptNodes.forEach((r, i) => {
+            const sweepPass = seg(t, 950 + (r.y - 260) * 1.9, 1220 + (r.y - 260) * 1.9);
+            const driftX = (1 - rIn) * (i % 2 === 0 ? -45 : 45);
+            const driftY = (1 - rIn) * 30;
+            const curRot = r.rot * (1 - sweepPass * 0.9);
+            const curScale = r.scale * lerp(0.86, 1, rIn) * lerp(1, 0.72, sweepPass);
+            const op = rIn * (1 - sweepPass);
+            r.el.setAttribute('opacity', op.toFixed(3));
+            r.el.setAttribute('transform', `translate(${(r.x + driftX).toFixed(1)}, ${(r.y + driftY).toFixed(1)}) rotate(${curRot.toFixed(1)}) scale(${curScale.toFixed(3)})`);
+          });
+
+          // Barcode frame reveals as laser sweeps down (950ms..2050ms)
+          const scanP = easeInOut(seg(t, 950, 2050));
+          const frameIn = easeSharp(seg(t, 880, 1300));
+          // Morph handoff: barcode frame expands slightly toward Beat 2 POS card geometry
+          const handoffScaleX = lerp(1, 1.38, b1Exit);
+          const handoffScaleY = lerp(1, 1.32, b1Exit);
+          dom.barcodeFrameGroup.setAttribute('opacity', (frameIn * (1 - b1Exit)).toFixed(3));
+          dom.barcodeFrameGroup.setAttribute('transform', `translate(530, 528) scale(${handoffScaleX.toFixed(3)}, ${handoffScaleY.toFixed(3)}) translate(-530, -528)`);
+
+          dom.barcodeClipRect.setAttribute('y', '330');
+          dom.barcodeClipRect.setAttribute('height', (scanP * 400).toFixed(1));
+          dom.barcodeDigits.setAttribute('opacity', easeSharp(seg(t, 1850, 2300)).toFixed(3));
+
+          // Gold scan sparks fire while laser crosses stripes
+          const sparkActive = t >= 1000 && t <= 2050;
+          sparkNodes.forEach((sp, i) => {
+            if (!sparkActive) {
+              sp.el.setAttribute('opacity', '0');
+            } else {
+              const pulse = Math.sin((t * 0.025) + i * 1.4);
+              sp.el.setAttribute('cy', (ly + (pulse * 4)).toFixed(1));
+              sp.el.setAttribute('opacity', clamp(pulse * 0.85 + 0.15, 0, 1).toFixed(2));
+            }
+          });
+
+          // Beat 1 Kinetic Typography (RTL staggered reveal)
+          dom.beat1Copy.style.opacity = (1 - b1Exit).toFixed(3);
+          const ebP = easeSharp(seg(t, 200, 750));
+          const l1P = easeSharp(seg(t, 240, 780));
+          const l2P = easeSharp(seg(t, 1550, 2200));
+          const bgP = easeSharp(seg(t, 2100, 2650));
+
+          dom.b1Eyebrow.style.transform = `translateY(${lerp(40, 0, ebP).toFixed(1)}px)`;
+          dom.b1Eyebrow.style.opacity = ebP.toFixed(3);
+
+          // Line 1 shifts subtly calmer when Line 2 ("بيع بسرعة البرق") locks in
+          const l1Dim = lerp(1, 0.56, easeSharp(seg(t, 1600, 2150)));
+          dom.b1Line1.style.transform = `translateY(${lerp(80, 0, l1P).toFixed(1)}px)`;
+          dom.b1Line1.style.opacity = (l1P * l1Dim).toFixed(3);
+
+          dom.b1Line2.style.transform = `translateY(${lerp(90, 0, l2P).toFixed(1)}px)`;
+          dom.b1Line2.style.opacity = l2P.toFixed(3);
+
+          dom.b1Badge.style.transform = `translateY(${lerp(24, 0, bgP).toFixed(1)}px)`;
+          dom.b1Badge.style.opacity = bgP.toFixed(3);
+        } else {
+          dom.beat1VectorGroup.setAttribute('opacity', '0');
+          dom.beat1Copy.style.opacity = '0';
+        }
+
+        // ============================================================
+        // BEAT 2 (3.5s – 8.0s) | Offline Power & Cashier Precision
+        // ============================================================
+        const b2Active = t >= 3250 && t < 8250;
+        if (b2Active) {
+          const b2In = easeSharp(seg(t, 3300, 4150));
+          const b2Out = easeInOut(seg(t, 7450, 8050));
+
+          // Card expands cleanly from Beat 1 barcode zone, then condenses toward Beat 3 center core (960, 390)
+          const cardX = lerp(0, 430, b2Out);
+          const cardY = lerp(26, 0, b2In) + lerp(0, -145, b2Out);
+          const cardScale = lerp(0.84, 1, b2In) * lerp(1, 0.36, b2Out);
+          const cardOp = easeSharp(seg(t, 3300, 3750)) * (1 - easeSharp(seg(t, 7650, 8050)));
+
+          dom.beat2CardWrap.style.opacity = cardOp.toFixed(3);
+          dom.beat2CardWrap.style.transform = `translate(${cardX.toFixed(1)}px, ${cardY.toFixed(1)}px) scale(${cardScale.toFixed(3)})`;
+
+          // 3 POS line items stagger in cleanly
+          dom.posRows.forEach((row, i) => {
+            const rp = easeSharp(seg(t, 3850 + i * 110, 4350 + i * 110));
+            row.style.opacity = rp.toFixed(3);
+            row.style.transform = `translateX(${lerp(36, 0, rp).toFixed(1)}px)`;
+          });
+
+          // Live tabular numeric total ticks rapidly and locks sharply at 1,485.00
+          const countP = easeOutExpo(seg(t, 4150, 5450));
+          const curVal = countP >= 0.998 ? 1485.00 : 1485.00 * countP;
+          dom.posTotalNum.textContent = curVal.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+
+          // Status pill snaps in crisply right as total locks
+          const pillP = easeSharp(seg(t, 5450, 5950));
+          dom.offlinePill.style.opacity = (pillP * (1 - b2Out)).toFixed(3);
+          dom.offlinePill.style.transform = `translateY(${lerp(24, 0, pillP).toFixed(1)}px) scale(${lerp(0.94, 1, pillP).toFixed(3)})`;
+
+          // Beat 2 Kinetic Copy
+          const cOut = easeSharp(seg(t, 7350, 7800));
+          dom.beat2Copy.style.opacity = (1 - cOut).toFixed(3);
+          const kP = easeSharp(seg(t, 3700, 4250));
+          const hP = easeSharp(seg(t, 3880, 4550));
+          const sP = easeSharp(seg(t, 4250, 4850));
+
+          dom.b2Kicker.style.transform = `translateY(${lerp(36, 0, kP).toFixed(1)}px)`;
+          dom.b2Kicker.style.opacity = kP.toFixed(3);
+          dom.b2Headline.style.transform = `translateY(${lerp(95, 0, hP).toFixed(1)}px)`;
+          dom.b2Headline.style.opacity = hP.toFixed(3);
+          dom.b2Sub.style.transform = `translateY(${lerp(50, 0, sP).toFixed(1)}px)`;
+          dom.b2Sub.style.opacity = sP.toFixed(3);
+        } else {
+          dom.beat2CardWrap.style.opacity = '0';
+          dom.beat2Copy.style.opacity = '0';
+        }
+
+        // ============================================================
+        // BEAT 3 (8.0s – 12.5s) | One System, Multi-Sector Morph
+        // ============================================================
+        const b3Active = t >= 7750 && t < 12750;
+        if (b3Active) {
+          const b3In = easeSharp(seg(t, 7800, 8450));
+          const b3Out = easeInOut(seg(t, 12050, 12600));
+
+          const coreScale = lerp(0.55, 1, b3In) * lerp(1, 0.72, b3Out);
+          const coreTx = lerp(0, -400, b3Out);
+          const coreTy = lerp(0, 140, b3Out);
+          const coreOp = b3In * (1 - b3Out);
+
+          dom.beat3VectorGroup.setAttribute('opacity', coreOp.toFixed(3));
+          dom.beat3VectorGroup.setAttribute(
+            'transform',
+            `translate(${(960 + coreTx).toFixed(1)}, ${(390 + coreTy).toFixed(1)}) scale(${coreScale.toFixed(3)}) translate(-960, -390)`
+          );
+
+          // Subtle rotating outer precision dashed ring
+          const ringRot = ((t - 8000) * 0.012);
+          dom.sectorOuterRing.setAttribute('transform', `rotate(${ringRot.toFixed(2)} 960 390)`);
+
+          // Progress arc around core fills cleanly across Beat 3 (8.0s -> 12.2s)
+          const b3Progress = clamp((t - 8000) / 4200, 0, 1);
+          dom.sectorProgressArc.setAttribute('stroke-dashoffset', (1106 * (1 - b3Progress)).toFixed(1));
+
+          // Morph through 3 domain icons:
+          // 0 (8.0s–9.5s): Cart | morph 9.25s–9.75s -> 1 (9.5s–11.0s): Pharmacy | morph 10.75s–11.25s -> 2 (11.0s–12.5s): Cafe
+          let pPts, sPts, aPts;
+          if (t < 9250) {
+            pPts = iconCart.primary; sPts = iconCart.secondary; aPts = iconCart.accent;
+          } else if (t < 9750) {
+            const m = easeInOut(seg(t, 9250, 9750));
+            pPts = morphPoints(iconCart.primary, iconPharmacy.primary, m);
+            sPts = morphPoints(iconCart.secondary, iconPharmacy.secondary, m);
+            aPts = morphPoints(iconCart.accent, iconPharmacy.accent, m);
+          } else if (t < 10750) {
+            pPts = iconPharmacy.primary; sPts = iconPharmacy.secondary; aPts = iconPharmacy.accent;
+          } else if (t < 11250) {
+            const m = easeInOut(seg(t, 10750, 11250));
+            pPts = morphPoints(iconPharmacy.primary, iconCafe.primary, m);
+            sPts = morphPoints(iconPharmacy.secondary, iconCafe.secondary, m);
+            aPts = morphPoints(iconPharmacy.accent, iconCafe.accent, m);
+          } else {
+            pPts = iconCafe.primary; sPts = iconCafe.secondary; aPts = iconCafe.accent;
+          }
+
+          dom.morphPrimaryPath.setAttribute('d', polyToPath(pPts, true));
+          dom.morphSecondaryPath.setAttribute('d', polyToPath(sPts, false));
+          dom.morphAccentPath.setAttribute('d', polyToPath(aPts, false));
+
+          // Beat 3 Labels & Micro-pills
+          dom.beat3Copy.style.opacity = coreOp.toFixed(3);
+
+          const activeSector = t < 9500 ? 0 : t < 11000 ? 1 : 2;
+          dom.b3StepTag.textContent = `SECTOR 0${activeSector + 1} / 03`;
+
+          const sectorWindows = [
+            [7950, 9280, 9620],
+            [9380, 10780, 11120],
+            [10880, 12100, 12550]
+          ];
+          dom.b3Titles.forEach((el, idx) => {
+            const [tStart, tHoldEnd, tEnd] = sectorWindows[idx];
+            const inP = easeSharp(seg(t, tStart, tStart + 380));
+            const outP = easeSharp(seg(t, tHoldEnd, tEnd));
+            const op = inP * (1 - outP);
+            const ty = lerp(46, 0, inP) + lerp(0, -46, outP);
+            el.style.opacity = op.toFixed(3);
+            el.style.transform = `translateY(${ty.toFixed(1)}px)`;
+          });
+
+          const pillsP = easeSharp(seg(t, 8250, 8850));
+          dom.b3Pills.style.opacity = (pillsP * (1 - b3Out)).toFixed(3);
+          dom.b3Pills.style.transform = `translateY(${lerp(24, 0, pillsP).toFixed(1)}px)`;
+        } else {
+          dom.beat3VectorGroup.setAttribute('opacity', '0');
+          dom.beat3Copy.style.opacity = '0';
+        }
+
+        // ============================================================
+        // BEAT 4 (12.5s – 16.0s) | Financial Clarity & Z-Report Growth
+        // ============================================================
+        // Note: Bars & Arrow remain visible into early Beat 5 (up to 16.75s) to morph directly into the Rafiq Emblem!
+        const b4Active = t >= 12250 && t < 16850;
+        if (b4Active) {
+          const frameIn = easeSharp(seg(t, 12300, 12950));
+          const frameOut = easeInOut(seg(t, 15400, 15920));
+          const morphToEmblem = easeInOut(seg(t, 16180, 16750)); // After 0.18s dramatic stillness (16.00s..16.18s)!
+
+          // Whole group visible until emblem morph finishes
+          dom.beat4VectorGroup.setAttribute('opacity', (frameIn * (1 - morphToEmblem)).toFixed(3));
+
+          // Analytical glass frame fades away cleanly by 15.92s, leaving ONLY the 5 emerald bars & diagonal arrow poised at center!
+          dom.zReportFrame.setAttribute('opacity', (1 - frameOut).toFixed(3));
+
+          // Between 15.4s and 16.0s, the 5 bars + diagonal arrow glide smoothly from left Z-Report stage to center hero position!
+          const glideToCenter = easeInOut(seg(t, 15380, 15980));
+          const centerDX = lerp(0, 412, glideToCenter);
+          const centerDY = lerp(0, -148, glideToCenter);
+          const centerScale = lerp(1, 0.56, glideToCenter) * lerp(1, 0.78, morphToEmblem);
+
+          const barsTransform = `translate(${(546 + centerDX).toFixed(1)}, ${(540 + centerDY).toFixed(1)}) scale(${centerScale.toFixed(3)}) translate(-546, -540)`;
+          dom.chartBarsGroup.setAttribute('transform', barsTransform);
+          dom.chartArrowGroup.setAttribute('transform', barsTransform);
+
+          // 5 vertical emerald chart bars rise in exact 60ms stagger
+          dom.chartBars.forEach((bar, i) => {
+            const p = easeSharp(seg(t, 12650 + i * 60, 13450 + i * 60));
+            const h = barHeights[i] * p;
+            bar.setAttribute('height', h.toFixed(1));
+            bar.setAttribute('y', (barBaseY - h).toFixed(1));
+
+            const lblOp = easeSharp(seg(t, 13000 + i * 60, 13450 + i * 60)) * (1 - frameOut);
+            dom.barLabels[i].setAttribute('opacity', lblOp.toFixed(3));
+          });
+
+          // Ascending diagonal #34D399 growth arrow draws via stroke-dashoffset
+          const arrowP = easeSharp(seg(t, 13180, 14080));
+          dom.chartArrowShaft.setAttribute('stroke-dashoffset', (700 * (1 - arrowP)).toFixed(1));
+          const headP = easeSharp(seg(t, 13920, 14220));
+          dom.chartArrowHead.setAttribute('opacity', headP.toFixed(3));
+
+          const sparkPop = Math.sin(seg(t, 13950, 14650) * Math.PI);
+          dom.chartArrowSpark.setAttribute('opacity', (sparkPop * (1 - frameOut)).toFixed(3));
+
+          // Beat 4 Kinetic Copy
+          const c4Out = easeSharp(seg(t, 15350, 15820));
+          dom.beat4Copy.style.opacity = (1 - c4Out).toFixed(3);
+          const k4P = easeSharp(seg(t, 12650, 13200));
+          const h4P = easeSharp(seg(t, 12850, 13520));
+          const m4P = easeSharp(seg(t, 13350, 13950));
+
+          dom.b4Kicker.style.transform = `translateY(${lerp(36, 0, k4P).toFixed(1)}px)`;
+          dom.b4Kicker.style.opacity = k4P.toFixed(3);
+          dom.b4Headline.style.transform = `translateY(${lerp(95, 0, h4P).toFixed(1)}px)`;
+          dom.b4Headline.style.opacity = h4P.toFixed(3);
+          dom.b4MetricPill.style.transform = `translateY(${lerp(28, 0, m4P).toFixed(1)}px)`;
+          dom.b4MetricPill.style.opacity = m4P.toFixed(3);
+        } else {
+          dom.beat4VectorGroup.setAttribute('opacity', '0');
+          dom.beat4Copy.style.opacity = '0';
+        }
+
+        // ============================================================
+        // BEAT 5 (16.0s – 20.0s) | Hero Logo Reveal & Seamless Loop Reset
+        // ============================================================
+        const b5Active = t >= 16150;
+        if (b5Active) {
+          // 16.00s - 16.18s: 0.18s dramatic stillness (handled above as poised bars + arrow)
+          // 16.18s - 17.25s: Official Rafiq Emblem morphs & locks into crisp hero geometry!
+          const emblemIn = easeSharp(seg(t, 16180, 17150));
+          const loopReset = easeInOut(seg(t, 19200, 19880));
+
+          // Collapse vertically toward the horizontal scan line at y = 540 during 19.2s -> 20.0s
+          const sx = lerp(0.84, 1, emblemIn) * lerp(1, 1.32, loopReset);
+          const sy = lerp(0.84, 1, emblemIn) * lerp(1, 0.02, loopReset);
+          const cy = lerp(391, 540, loopReset);
+          const emblemOp = easeSharp(seg(t, 16180, 16620)) * (1 - easeInCubic(seg(t, 19450, 19880)));
+
+          dom.rafiqHeroEmblem.setAttribute('opacity', emblemOp.toFixed(3));
+          dom.rafiqHeroEmblem.setAttribute(
+            'transform',
+            `translate(960, ${cy.toFixed(1)}) scale(${(3.3 * sx).toFixed(3)}, ${(3.3 * sy).toFixed(3)}) translate(-50, -50)`
+          );
+
+          // Staggered precision sub-element reveals inside the emblem
+          const frameP = easeSharp(seg(t, 16240, 17000));
+          const barcodeP = easeSharp(seg(t, 16180, 16820));
+          const arrowP = easeSharp(seg(t, 16260, 17100));
+          const legP = easeSharp(seg(t, 16480, 17150));
+
+          dom.logoRTopLeft.setAttribute('opacity', frameP.toFixed(3));
+          dom.logoRBottomLeft.setAttribute('opacity', frameP.toFixed(3));
+          dom.logoRRightBowl.setAttribute('opacity', frameP.toFixed(3));
+          dom.logoRInnerArc.setAttribute('opacity', (frameP * 0.94).toFixed(3));
+          dom.logoBarcodeGroup.setAttribute('opacity', barcodeP.toFixed(3));
+          dom.logoInfinityArrow.setAttribute('opacity', arrowP.toFixed(3));
+          dom.logoREmeraldLeg.setAttribute('opacity', legP.toFixed(3));
+
+          // Refined specular light sweep across emblem during calm hold (17.8s -> 18.8s)
+          const sheenP = seg(t, 17750, 18750);
+          if (sheenP > 0 && sheenP < 1) {
+            dom.logoSheen.setAttribute('opacity', (Math.sin(sheenP * Math.PI) * 0.85).toFixed(3));
+            dom.logoSheen.setAttribute('x', lerp(-110, 110, sheenP).toFixed(1));
+          } else {
+            dom.logoSheen.setAttribute('opacity', '0');
+          }
+
+          // Bilingual Hero Lockup ("رفيق" + "RAFIQ POS" & Tagline)
+          const wP = easeSharp(seg(t, 16850, 17550));
+          const tagP = easeSharp(seg(t, 17150, 17820));
+          const textOut = easeSharp(seg(t, 19150, 19620));
+
+          dom.beat5Lockup.style.opacity = (1 - textOut).toFixed(3);
+          dom.b5Wordmark.style.transform = `translateY(${lerp(82, 0, wP).toFixed(1)}px)`;
+          dom.b5Wordmark.style.opacity = wP.toFixed(3);
+
+          dom.b5Tagline.style.transform = `translateY(${lerp(44, 0, tagP).toFixed(1)}px)`;
+          dom.b5Tagline.style.opacity = tagP.toFixed(3);
+        } else {
+          dom.rafiqHeroEmblem.setAttribute('opacity', '0');
+          dom.beat5Lockup.style.opacity = '0';
+        }
+      }
+
+      // --- Playback Engine & Minimal Clean-Record Controls ---
+      const controlsPill = document.getElementById('controlsPill');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const timeDisplay = document.getElementById('timeDisplay');
+      const timeScrubber = document.getElementById('timeScrubber');
+      const cleanViewBtn = document.getElementById('cleanViewBtn');
+
+      let isPlaying = true;
+      let currentMs = 0;
+      let lastFrameTs = null;
+      let isScrubbing = false;
+      let cleanViewLocked = false;
+      let inactivityTimer = null;
+
+      function updateControlsUI() {
+        const sec = (currentMs / 1000).toFixed(1).padStart(4, '0');
+        timeDisplay.textContent = `${sec}s / 20.0s`;
+        if (!isScrubbing) {
+          timeScrubber.value = Math.round(currentMs);
+        }
+        playIcon.style.display = isPlaying ? 'none' : 'block';
+        pauseIcon.style.display = isPlaying ? 'block' : 'none';
+      }
+
+      function scheduleControlsFade() {
+        if (inactivityTimer) clearTimeout(inactivityTimer);
+        if (cleanViewLocked) {
+          controlsPill.classList.add('faded');
+          return;
+        }
+        controlsPill.classList.remove('faded');
+        inactivityTimer = setTimeout(() => {
+          if (!isScrubbing) {
+            controlsPill.classList.add('faded');
+          }
+        }, 1500);
+      }
+
+      function togglePlayPause() {
+        isPlaying = !isPlaying;
+        lastFrameTs = null;
+        updateControlsUI();
+        scheduleControlsFade();
+      }
+
+      playPauseBtn.addEventListener('click', togglePlayPause);
+
+      timeScrubber.addEventListener('input', (e) => {
+        isScrubbing = true;
+        currentMs = Number(e.target.value) % DURATION;
+        render(currentMs);
+        updateControlsUI();
+        scheduleControlsFade();
+      });
+
+      timeScrubber.addEventListener('change', () => {
+        isScrubbing = false;
+        lastFrameTs = null;
+        scheduleControlsFade();
+      });
+
+      cleanViewBtn.addEventListener('click', () => {
+        cleanViewLocked = true;
+        controlsPill.classList.add('faded');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        // If clean view is locked, only reveal controls if user moves near bottom-left corner
+        if (cleanViewLocked) {
+          if (e.clientX < 280 && e.clientY > window.innerHeight - 90) {
+            cleanViewLocked = false;
+            scheduleControlsFade();
+          }
+          return;
+        }
+        scheduleControlsFade();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key === 'c' || e.key === 'C' || e.code === 'Escape') {
+          cleanViewLocked = !cleanViewLocked;
+          if (cleanViewLocked) {
+            controlsPill.classList.add('faded');
+          } else {
+            scheduleControlsFade();
+          }
+        }
+      });
+
+      function tick(ts) {
+  if (__isRenderMode) return;
+        if (isPlaying && !isScrubbing) {
+          if (lastFrameTs !== null) {
+            const dt = Math.min(ts - lastFrameTs, 100);
+            currentMs = (currentMs + dt) % DURATION;
+          }
+          lastFrameTs = ts;
+          render(currentMs);
+          updateControlsUI();
+        } else {
+          lastFrameTs = ts;
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Initialize frame 0 and start deterministic master loop
+      render(0);
+      updateControlsUI();
+      scheduleControlsFade();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

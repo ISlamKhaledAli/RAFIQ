@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rafiq POS — نظام رفيق لنقاط البيع | 14s Speed Launch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --outer: #060908;
+    --bg: #0A0F0E;
+    --card: #151B1A;
+    --border: #2A3532;
+    --emerald: #006D41;
+    --mint: #34D399;
+    --amber: #FBBF24;
+    --white: #F3F5F2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--outer);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    user-select: none;
+  }
+  .frame {
+    position: relative;
+    width: min(100vw, 177.7778vh);
+    height: min(100vh, 56.25vw);
+    background: var(--bg);
+    overflow: hidden;
+    box-shadow: 0 32px 100px rgba(0, 0, 0, .85), 0 0 0 1px #17211E;
+  }
+  #stage { width: 100%; height: 100%; display: block; direction: ltr; }
+  .ar { font-family: 'Cairo', sans-serif; }
+  .en { font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  .hud-controls {
+    position: absolute; left: 50%; bottom: 16px;
+    transform: translateX(-50%) translateY(8px);
+    display: flex; align-items: center; gap: 12px; direction: ltr;
+    padding: 7px 15px; border-radius: 999px;
+    background: rgba(15, 22, 20, .86);
+    border: 1px solid rgba(52, 211, 153, .24);
+    backdrop-filter: blur(12px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .26s ease, transform .26s ease;
+    z-index: 10;
+  }
+  .frame.show-ui .hud-controls,
+  .hud-controls:hover { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .ctrl-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--border); background: #151B1A; color: var(--white);
+    display: grid; place-items: center; cursor: pointer;
+    transition: border-color .18s, color .18s, background .18s;
+  }
+  .ctrl-btn:hover { border-color: var(--mint); color: var(--mint); background: #0E221A; }
+  .scrub {
+    width: clamp(140px, 22vw, 320px); height: 6px; border-radius: 99px;
+    background: #1E2926; position: relative; cursor: pointer; overflow: hidden;
+  }
+  .scrub-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--emerald), var(--mint));
+  }
+  .tc {
+    font: 700 12px/1 'Plus Jakarta Sans', monospace;
+    color: #9FB5AD; min-width: 92px; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<style id='render-mode-css'>html.is-render #controls, .hud-controls { display: none !important; opacity: 0 !important; }</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <svg id="stage" viewBox="0 0 1920 1080" direction="ltr" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="gEmerald" cx="50%" cy="48%" r="55%">
+        <stop offset="0%" stop-color="#006D41" stop-opacity=".42" />
+        <stop offset="55%" stop-color="#006D41" stop-opacity=".10" />
+        <stop offset="100%" stop-color="#0A0F0E" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="gAmber" cx="50%" cy="45%" r="58%">
+        <stop offset="0%" stop-color="#FBBF24" stop-opacity=".42" />
+        <stop offset="52%" stop-color="#D97706" stop-opacity=".14" />
+        <stop offset="100%" stop-color="#0A0F0E" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="gRafiq" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#006D41" />
+        <stop offset="58%" stop-color="#0D9660" />
+        <stop offset="100%" stop-color="#34D399" />
+      </linearGradient>
+      <linearGradient id="gLaser" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#34D399" stop-opacity="0" />
+        <stop offset="20%" stop-color="#34D399" stop-opacity=".95" />
+        <stop offset="50%" stop-color="#F3F5F2" stop-opacity="1" />
+        <stop offset="80%" stop-color="#34D399" stop-opacity=".95" />
+        <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="gShieldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#34D399" stop-opacity=".16" />
+        <stop offset="55%" stop-color="#006D41" stop-opacity=".08" />
+        <stop offset="100%" stop-color="#34D399" stop-opacity=".20" />
+      </linearGradient>
+      <linearGradient id="gShimmer" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+        <stop offset="48%" stop-color="#FFFFFF" stop-opacity=".45" />
+        <stop offset="52%" stop-color="#34D399" stop-opacity=".30" />
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+      </linearGradient>
+      <pattern id="gridPat" width="64" height="64" patternUnits="userSpaceOnUse">
+        <path d="M64 0H0V64" fill="none" stroke="#18221F" stroke-width="1" />
+      </pattern>
+      <filter id="glowMint" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="8" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <filter id="glowAmber" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="10" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <clipPath id="clipHook1"><rect x="120" y="370" width="1680" height="155" /></clipPath>
+      <clipPath id="clipHook2"><rect x="120" y="528" width="1680" height="158" /></clipPath>
+      <clipPath id="clipBarcode"><path d="M29 30H134V74L84 108L48 88L29 94Z" /></clipPath>
+      <clipPath id="clipWord"><rect x="420" y="560" width="1080" height="130" /></clipPath>
+      <clipPath id="clipBadge"><rect x="440" y="758" width="1040" height="110" /></clipPath>
+      <mask id="maskLogoShimmer">
+        <rect x="-20" y="-20" width="240" height="240" fill="black" />
+        <path d="M16.5 94V16.5H110A60.5 60.5 0 1 1 78 128.5M16.5 130V183.5H45.5V148" fill="none" stroke="white" stroke-width="17" />
+        <path d="M129 86A24 24 0 0 1 121 120" fill="none" stroke="white" stroke-width="14" />
+        <path d="M97 147L126 192H182L150 141L134 147L152 175H136L119 149Z" fill="white" />
+        <path d="M63 97A25 25 0 1 0 59 126L91 94Q101 84 114 84L173 25" fill="none" stroke="white" stroke-width="17" stroke-linejoin="round" />
+        <path d="M193 7L156 13L187 44Z" fill="white" />
+      </mask>
+      <!-- Official Rafiq "R" + Barcode + Growth Arrow Symbol (200x200) -->
+      <g id="rafiqMini">
+        <path d="M16.5 94V16.5H110A60.5 60.5 0 1 1 78 128.5M16.5 130V183.5H45.5V148" fill="none" stroke="#F3F5F2" stroke-width="17" stroke-linejoin="miter" />
+        <path d="M129 86A24 24 0 0 1 121 120" fill="none" stroke="#F3F5F2" stroke-width="14" />
+        <g clip-path="url(#clipBarcode)">
+          <rect x="34" y="33" width="3.5" height="66" fill="#F3F5F2" />
+          <rect x="41" y="33" width="8" height="66" fill="#F3F5F2" />
+          <rect x="53" y="33" width="3.5" height="66" fill="#F3F5F2" />
+          <rect x="63" y="33" width="3.5" height="66" fill="#F3F5F2" />
+          <rect x="70" y="33" width="8" height="66" fill="#F3F5F2" />
+          <rect x="81" y="33" width="3.8" height="66" fill="url(#gRafiq)" />
+          <rect x="88" y="33" width="3.8" height="66" fill="url(#gRafiq)" />
+          <rect x="95" y="33" width="3.8" height="66" fill="url(#gRafiq)" />
+          <rect x="104" y="33" width="3.5" height="66" fill="#F3F5F2" />
+          <rect x="111" y="33" width="8.5" height="66" fill="url(#gRafiq)" />
+          <rect x="123" y="33" width="3.5" height="66" fill="#F3F5F2" />
+        </g>
+        <path d="M97 147L126 192H182L150 141L134 147L152 175H136L119 149Z" fill="url(#gRafiq)" />
+        <path d="M63 97A25 25 0 1 0 59 126L91 94Q101 84 114 84L173 25" fill="none" stroke="#101715" stroke-width="29" stroke-linejoin="round" />
+        <path d="M193 7L156 13L187 44Z" fill="#101715" stroke="#101715" stroke-width="10" />
+        <path d="M63 97A25 25 0 1 0 59 126L91 94Q101 84 114 84L173 25" fill="none" stroke="url(#gRafiq)" stroke-width="17" stroke-linejoin="round" />
+        <path d="M193 7L156 13L187 44Z" fill="url(#gRafiq)" />
+      </g>
+    </defs>
+
+    <!-- LAYER 1: OBSIDIAN BACKDROP & TELEMETRY HUD -->
+    <rect width="1920" height="1080" fill="#0A0F0E" />
+    <rect width="1920" height="1080" fill="url(#gridPat)" opacity=".7" />
+    <rect width="1920" height="1080" fill="url(#gEmerald)" id="glowBgEmerald" />
+    <rect width="1920" height="1080" fill="url(#gAmber)" id="glowBgAmber" opacity="0" />
+    <rect width="1920" height="1080" fill="#FBBF24" id="amberFlash" opacity="0" />
+
+    <!-- Telemetry Corner Brackets & Pulse Ring -->
+    <g stroke="#24312D" stroke-width="2" fill="none" opacity=".75">
+      <path d="M40 84V40H84M1836 40H1880V84M40 996V1040H84M1836 1040H1880V996" />
+    </g>
+    <circle id="centerRipple" cx="960" cy="540" r="80" fill="none" stroke="#34D399" stroke-width="2" opacity="0" />
+
+    <!-- Top-Right Live Telemetry Status Chip -->
+    <g id="statusChip" transform="translate(1514, 66)">
+      <rect width="332" height="58" rx="29" fill="#151B1A" stroke="#2A3532" stroke-width="1.5" id="statusBorder" />
+      <circle cx="302" cy="29" r="6" fill="#34D399" id="statusDot" />
+      <text x="152" y="35" text-anchor="middle" class="en" font-size="15.5" font-weight="800" letter-spacing="1.2" fill="#9FB5AD" id="statusTxt">POS TELEMETRY • READY</text>
+    </g>
+
+    <!-- LAYER 2: ACT 1 — THE HOOK (0.0s–3.0s) -->
+    <g id="act1">
+      <g id="hookEyebrow" opacity="0">
+        <rect x="730" y="286" width="460" height="50" rx="25" fill="#111A17" stroke="#006D41" stroke-width="1.5" />
+        <text x="960" y="319" text-anchor="middle" direction="rtl" class="ar" font-size="22" font-weight="800" fill="#34D399">تحدّي سرعة الكاشير • &#x2066;RAFIQ POS&#x2069;</text>
+      </g>
+      <g clip-path="url(#clipHook1)">
+        <text id="hookL1" x="960" y="486" text-anchor="middle" direction="rtl" class="ar" font-size="112" font-weight="900" fill="#F3F5F2">أسرع فاتورة كاشير…</text>
+      </g>
+      <g clip-path="url(#clipHook2)">
+        <g id="hookL2">
+          <text x="980" y="640" text-anchor="middle" direction="rtl" class="ar" font-size="114" font-weight="900" fill="#34D399">حتى لو النور قطع؟</text>
+          <path id="hookBolt" d="M510 562L482 606H504L490 652L530 598H506Z" fill="#FBBF24" filter="url(#glowAmber)" />
+        </g>
+      </g>
+      <rect id="hookHorizon" x="960" y="728" width="0" height="4" rx="2" fill="url(#gLaser)" />
+    </g>
+
+    <!-- LAYER 3: ACT 2 & ACT 3 — RAPID POS SCAN + OFFLINE SHIELD VAULT (3.0s–10.0s) -->
+    <g id="act23" opacity="0">
+      <!-- Amber Blackout Warning Banner (6.5s–10.0s) -->
+      <g id="alertBanner" opacity="0">
+        <rect x="610" y="72" width="700" height="66" rx="33" fill="#231A08" stroke="#FBBF24" stroke-width="2" filter="url(#glowAmber)" />
+        <path d="M1264 88L1249 108H1261L1254 124L1275 102H1263Z" fill="#FBBF24" />
+        <g transform="translate(646, 92)" stroke="#FBBF24" stroke-width="2.6" fill="none" stroke-linecap="round">
+          <path d="M2 10A22 22 0 0 1 30 10M7 16A14 14 0 0 1 25 16M13 22A6 6 0 0 1 19 22" opacity=".65" />
+          <line x1="3" y1="25" x2="29" y2="3" stroke="#FBBF24" stroke-width="3" />
+        </g>
+        <text x="960" y="114" text-anchor="middle" direction="rtl" class="ar" font-size="31" font-weight="900" fill="#FBBF24">انقطاع كهربا + بدون إنترنت!</text>
+      </g>
+
+      <!-- Transformable POS Stage -->
+      <g id="posStage" transform="translate(960, 540)">
+        <g id="posCardWrap" transform="translate(-570, -295)">
+          <rect width="1140" height="590" rx="24" fill="#151B1A" stroke="#2A3532" stroke-width="2" id="posBorder" />
+          <!-- Top Accent Bar -->
+          <path d="M24 0H1116A24 24 0 0 1 1140 24V86H0V24A24 24 0 0 1 24 0Z" fill="#101715" />
+          <line x1="0" y1="86" x2="1140" y2="86" stroke="#22302C" stroke-width="1.5" />
+          <!-- Mini Rafiq Brand Header (Right Aligned Inside Card) -->
+          <use href="#rafiqMini" transform="translate(1070, 20) scale(.23)" />
+          <text x="1052" y="44" text-anchor="end" class="ar" font-size="24" font-weight="900" fill="#F3F5F2">متجر رفيق للهواتف والإلكترونيات</text>
+          <text x="1052" y="70" text-anchor="end" class="ar" font-size="16" font-weight="700" fill="#7D968D">&#x2067;كاشير فوري • فاتورة رقم &#x2066;#1048&#x2069;&#x2069;</text>
+          <!-- Scanner Active Pill (Left) -->
+          <rect x="28" y="22" width="256" height="42" rx="21" fill="#0B231A" stroke="#006D41" stroke-width="1.5" id="scanPillBg" />
+          <circle cx="260" cy="43" r="5" fill="#34D399" id="scanPillDot" />
+          <text x="142" y="49" text-anchor="middle" direction="rtl" class="ar" font-size="18" font-weight="800" fill="#34D399" id="scanPillTxt">قارئ الباركود نشط</text>
+
+          <!-- Column Headers -->
+          <rect x="24" y="100" width="1092" height="38" rx="10" fill="#0E1413" />
+          <text x="1090" y="125" text-anchor="end" class="ar" font-size="17" font-weight="800" fill="#7D968D">اسم الصنف / الباركود</text>
+          <text x="415" y="125" text-anchor="middle" class="ar" font-size="17" font-weight="800" fill="#7D968D">الكمية</text>
+          <text x="155" y="125" text-anchor="middle" class="ar" font-size="17" font-weight="800" fill="#7D968D">الإجمالي</text>
+
+          <!-- 3 Rapid-Fire Line Items (Total = 895.00 ج.م) -->
+          <g id="row0" opacity="0">
+            <rect x="24" y="150" width="1092" height="94" rx="16" fill="#101615" stroke="#22302C" stroke-width="1.5" />
+            <rect id="flash0" x="24" y="150" width="1092" height="94" rx="16" fill="#34D399" opacity="0" />
+            <text x="1090" y="191" text-anchor="end" class="ar" font-size="27" font-weight="800" fill="#F3F5F2">&#x2067;باور بانك &#x2066;Joyroom 20,000mAh&#x2069;&#x2069;</text>
+            <text x="1090" y="224" text-anchor="end" class="en num" font-size="17" font-weight="700" letter-spacing="1.5" fill="#6F8980">6971100110026</text>
+            <rect x="372" y="176" width="86" height="42" rx="12" fill="#182421" stroke="#2A3532" />
+            <text x="415" y="204" text-anchor="middle" class="en num" font-size="22" font-weight="800" fill="#F3F5F2">× 1</text>
+            <text x="155" y="206" text-anchor="middle" direction="rtl" class="ar num" font-size="29" font-weight="900" fill="#34D399"><tspan class="en">680.00</tspan> <tspan font-size="20" fill="#9FB5AD">ج.م</tspan></text>
+          </g>
+
+          <g id="row1" opacity="0">
+            <rect x="24" y="256" width="1092" height="94" rx="16" fill="#101615" stroke="#22302C" stroke-width="1.5" />
+            <rect id="flash1" x="24" y="256" width="1092" height="94" rx="16" fill="#34D399" opacity="0" />
+            <text x="1090" y="297" text-anchor="end" class="ar" font-size="27" font-weight="800" fill="#F3F5F2">جراب سيليكون شفاف ماج سيف</text>
+            <text x="1090" y="330" text-anchor="end" class="en num" font-size="17" font-weight="700" letter-spacing="1.5" fill="#6F8980">6957303864219</text>
+            <rect x="372" y="282" width="86" height="42" rx="12" fill="#182421" stroke="#2A3532" />
+            <text x="415" y="310" text-anchor="middle" class="en num" font-size="22" font-weight="800" fill="#F3F5F2">× 2</text>
+            <text x="155" y="312" text-anchor="middle" direction="rtl" class="ar num" font-size="29" font-weight="900" fill="#34D399"><tspan class="en">130.00</tspan> <tspan font-size="20" fill="#9FB5AD">ج.م</tspan></text>
+          </g>
+
+          <g id="row2" opacity="0">
+            <rect x="24" y="362" width="1092" height="94" rx="16" fill="#101615" stroke="#22302C" stroke-width="1.5" />
+            <rect id="flash2" x="24" y="362" width="1092" height="94" rx="16" fill="#34D399" opacity="0" />
+            <text x="1090" y="403" text-anchor="end" class="ar" font-size="27" font-weight="800" fill="#F3F5F2">إسكرينة زجاجية مقواة ضد الكسر</text>
+            <text x="1090" y="436" text-anchor="end" class="en num" font-size="17" font-weight="700" letter-spacing="1.5" fill="#6F8980">6941059648821</text>
+            <rect x="372" y="388" width="86" height="42" rx="12" fill="#182421" stroke="#2A3532" />
+            <text x="415" y="416" text-anchor="middle" class="en num" font-size="22" font-weight="800" fill="#F3F5F2">× 1</text>
+            <text x="155" y="418" text-anchor="middle" direction="rtl" class="ar num" font-size="29" font-weight="900" fill="#34D399"><tspan class="en">85.00</tspan> <tspan font-size="20" fill="#9FB5AD">ج.م</tspan></text>
+          </g>
+
+          <!-- Laser Barcode Scan Beams -->
+          <rect id="laser0" x="10" y="193" width="1120" height="8" rx="4" fill="url(#gLaser)" filter="url(#glowMint)" opacity="0" />
+          <rect id="laser1" x="10" y="299" width="1120" height="8" rx="4" fill="url(#gLaser)" filter="url(#glowMint)" opacity="0" />
+          <rect id="laser2" x="10" y="405" width="1120" height="8" rx="4" fill="url(#gLaser)" filter="url(#glowMint)" opacity="0" />
+
+          <!-- Footer Total Bar -->
+          <rect x="24" y="474" width="1092" height="94" rx="18" fill="#0D1513" stroke="#22302C" stroke-width="1.5" />
+          <g id="totalBox">
+            <rect x="38" y="486" width="446" height="70" rx="14" fill="#006D41" />
+            <rect x="38" y="486" width="446" height="70" rx="14" fill="none" stroke="#34D399" stroke-width="1.5" opacity=".7" />
+            <text x="464" y="514" text-anchor="end" class="ar" font-size="18" font-weight="800" fill="#A7F3D0">المطلوب دفعه</text>
+            <text x="464" y="541" text-anchor="end" class="ar" font-size="15" font-weight="700" fill="#D1FAE5" opacity=".82">كاش / حفظ فوري</text>
+            <text id="totalVal" x="184" y="537" text-anchor="middle" direction="rtl" class="ar num" font-size="43" font-weight="900" fill="#F3F5F2"><tspan class="en" id="totalNum">0.00</tspan> <tspan font-size="23" fill="#A7F3D0">ج.م</tspan></text>
+          </g>
+          <text id="itemSummary" x="1090" y="515" text-anchor="end" class="ar" font-size="22" font-weight="800" fill="#F3F5F2">&#x2067;0 أصناف • جاهز للمسح&#x2069;</text>
+          <text x="1090" y="546" text-anchor="end" class="en" font-size="16" font-weight="700" letter-spacing="1" fill="#6F8980">ZERO-LATENCY ENGINE • LOCAL DB</text>
+        </g>
+      </g>
+
+      <!-- Shield-Vault Morph Overlay (7.2s–10.3s) -->
+      <g id="shieldVault" transform="translate(960, 508)" opacity="0">
+        <path id="shieldFill" d="M0 -334L526 -272V132C526 232 232 292 0 326C-232 292 -526 232 -526 132V-272Z" fill="url(#gShieldFill)" opacity="0" />
+        <path id="shieldStroke" d="M0 -334L526 -272V132C526 232 232 292 0 326C-232 292 -526 232 -526 132V-272Z" fill="none" stroke="#34D399" stroke-width="5" stroke-linejoin="round" filter="url(#glowMint)" stroke-dasharray="2800" stroke-dashoffset="2800" />
+        <path id="shieldInner" d="M0 -318L510 -259V126C510 218 225 276 0 309C-225 276 -510 218 -510 126V-259Z" fill="none" stroke="#006D41" stroke-width="2" opacity=".9" />
+        <!-- SQLite WAL Atomic Vault Badge -->
+        <g id="walBadge" transform="translate(0, 240)" opacity="0">
+          <rect x="-256" y="-28" width="512" height="56" rx="28" fill="#0B2219" stroke="#34D399" stroke-width="2" />
+          <g transform="translate(-228, -13)" fill="none" stroke="#34D399" stroke-width="2.4">
+            <rect x="2" y="11" width="18" height="14" rx="3" fill="#006D41" />
+            <path d="M6 11V7A5 5 0 0 1 16 7V11" />
+          </g>
+          <text x="-18" y="9" text-anchor="end" class="en" font-size="22" font-weight="800" letter-spacing=".8" fill="#34D399">SQLite WAL</text>
+          <circle cx="0" cy="1" r="4.5" fill="#F3F5F2" />
+          <text x="18" y="9" text-anchor="start" class="ar" font-size="24" font-weight="800" fill="#F3F5F2">حفظ ذري فوري</text>
+        </g>
+      </g>
+
+      <!-- Triumphant Stopwatch Lock Banner (7.8s–10.0s) -->
+      <g id="triumphBanner" opacity="0">
+        <rect x="455" y="868" width="1010" height="88" rx="44" fill="#0A2319" stroke="#34D399" stroke-width="2.5" filter="url(#glowMint)" />
+        <circle cx="1408" cy="912" r="24" fill="#006D41" stroke="#34D399" stroke-width="2" />
+        <path d="M1397 912L1405 920L1420 903" fill="none" stroke="#F3F5F2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="935" y="925" text-anchor="middle" direction="rtl" class="ar num" font-size="40" font-weight="900" fill="#F3F5F2"><tspan class="en" fill="#34D399">2.10</tspan> ثانية — الفاتورة اتحفظت <tspan class="en" fill="#34D399">100%</tspan>!</text>
+      </g>
+    </g>
+
+    <!-- LAYER 4: ACT 4 — OFFICIAL RAFIQ LOGO FINALE & LOOP RESET (10.0s–14.0s) -->
+    <g id="act4" opacity="0">
+      <circle id="logoHalo" cx="960" cy="355" r="230" fill="url(#gEmerald)" opacity="0" />
+      <circle id="logoRing" cx="960" cy="355" r="196" fill="none" stroke="#34D399" stroke-width="2" stroke-dasharray="10 14" opacity="0" />
+
+      <!-- Reconstructed Official Rafiq Emblem (Pure Inline SVG Vector Paths) -->
+      <g id="rafiqHero" transform="translate(960, 355)">
+        <g id="rafiqMark" transform="scale(1.65) translate(-100, -100)">
+          <path id="emRFrame" d="M16.5 94V16.5H110A60.5 60.5 0 1 1 78 128.5" fill="none" stroke="#F3F5F2" stroke-width="17" stroke-linejoin="miter" stroke-dasharray="520" stroke-dashoffset="520" />
+          <path id="emRLegL" d="M16.5 130V183.5H45.5V148" fill="none" stroke="#F3F5F2" stroke-width="17" stroke-linejoin="miter" stroke-dasharray="160" stroke-dashoffset="160" />
+          <path id="emRInner" d="M129 86A24 24 0 0 1 121 120" fill="none" stroke="#F3F5F2" stroke-width="14" stroke-dasharray="60" stroke-dashoffset="60" />
+          <g id="emBars" clip-path="url(#clipBarcode)">
+            <rect x="34" y="33" width="3.5" height="66" fill="#F3F5F2" />
+            <rect x="41" y="33" width="8" height="66" fill="#F3F5F2" />
+            <rect x="53" y="33" width="3.5" height="66" fill="#F3F5F2" />
+            <rect x="63" y="33" width="3.5" height="66" fill="#F3F5F2" />
+            <rect x="70" y="33" width="8" height="66" fill="#F3F5F2" />
+            <rect x="81" y="33" width="3.8" height="66" fill="url(#gRafiq)" />
+            <rect x="88" y="33" width="3.8" height="66" fill="url(#gRafiq)" />
+            <rect x="95" y="33" width="3.8" height="66" fill="url(#gRafiq)" />
+            <rect x="104" y="33" width="3.5" height="66" fill="#F3F5F2" />
+            <rect x="111" y="33" width="8.5" height="66" fill="url(#gRafiq)" />
+            <rect x="123" y="33" width="3.5" height="66" fill="#F3F5F2" />
+          </g>
+          <path id="emLegR" d="M97 147L126 192H182L150 141L134 147L152 175H136L119 149Z" fill="url(#gRafiq)" opacity="0" />
+          <path id="emCutPath" d="M63 97A25 25 0 1 0 59 126L91 94Q101 84 114 84L173 25" fill="none" stroke="#0A0F0E" stroke-width="29" stroke-linejoin="round" stroke-dasharray="310" stroke-dashoffset="310" />
+          <path id="emCutHead" d="M193 7L156 13L187 44Z" fill="#0A0F0E" stroke="#0A0F0E" stroke-width="11" opacity="0" />
+          <path id="emArrowPath" d="M63 97A25 25 0 1 0 59 126L91 94Q101 84 114 84L173 25" fill="none" stroke="url(#gRafiq)" stroke-width="17" stroke-linejoin="round" stroke-dasharray="310" stroke-dashoffset="310" />
+          <path id="emArrowHead" d="M193 7L156 13L187 44Z" fill="url(#gRafiq)" opacity="0" />
+          <g mask="url(#maskLogoShimmer)">
+            <rect id="logoShimmer" x="-160" y="-20" width="90" height="240" fill="url(#gShimmer)" transform="skewX(-24)" opacity="0" />
+          </g>
+        </g>
+      </g>
+
+      <!-- Masked Wordmark: رفيق — RAFIQ POS (anchored cleanly to center dash) -->
+      <g clip-path="url(#clipWord)">
+        <g id="finaleWord" transform="translate(0, 120)">
+          <text x="1034" y="654" text-anchor="end" class="en" font-size="74" font-weight="800" letter-spacing="3" fill="#F3F5F2">RAFIQ <tspan fill="#34D399">POS</tspan></text>
+          <rect x="1060" y="624" width="44" height="7" rx="3.5" fill="#34D399" />
+          <text x="1130" y="656" text-anchor="start" class="ar" font-size="84" font-weight="900" fill="#F3F5F2">رفيق</text>
+        </g>
+      </g>
+      <text id="finaleSub" x="960" y="720" text-anchor="middle" direction="rtl" class="ar" font-size="26" font-weight="700" fill="#8BA49B" opacity="0">نظام إدارة نقاط البيع والتجزئة</text>
+
+      <!-- Windows 7 to Windows 11 Offline Compatibility Badge -->
+      <g clip-path="url(#clipBadge)">
+        <g id="finaleBadge" transform="translate(0, 110)">
+          <rect x="515" y="772" width="890" height="76" rx="38" fill="#101B18" stroke="#006D41" stroke-width="2" />
+          <rect x="517" y="774" width="886" height="72" rx="36" fill="none" stroke="#34D399" stroke-width="1" opacity=".45" />
+          <g transform="translate(1338, 796)" fill="#34D399">
+            <rect x="0" y="0" width="12" height="12" rx="2" />
+            <rect x="15" y="0" width="12" height="12" rx="2" />
+            <rect x="0" y="15" width="12" height="12" rx="2" />
+            <rect x="15" y="15" width="12" height="12" rx="2" />
+          </g>
+          <text x="936" y="821" text-anchor="middle" direction="rtl" class="ar" font-size="30" font-weight="800" fill="#F3F5F2">يعمل أوفلاين من <tspan class="en" fill="#34D399" direction="ltr" unicode-bidi="embed">Windows 7</tspan> إلى <tspan class="en" fill="#34D399" direction="ltr" unicode-bidi="embed">Windows 11</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <!-- LAYER 5: PERSISTENT TOP-LEFT STOPWATCH HUD & SEAMLESS LOOP PULSE -->
+    <g id="stopwatch" transform="translate(74, 62)">
+      <g id="swBody">
+        <rect width="346" height="74" rx="37" fill="#151B1A" stroke="#2A3532" stroke-width="2" id="swBorder" />
+        <rect x="4" y="4" width="338" height="66" rx="33" fill="none" stroke="#34D399" stroke-width="1" opacity=".25" />
+        <g transform="translate(66, 20)" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round">
+          <circle cx="16" cy="19" r="13" />
+          <path d="M12 2H20M16 2V6M25 9L28 6" />
+          <line id="swHand" x1="16" y1="19" x2="16" y2="10" stroke="#F3F5F2" stroke-width="2.6" />
+        </g>
+        <text id="swTime" x="114" y="49" text-anchor="start" class="en num" font-size="33" font-weight="800" fill="#F3F5F2">00.00s</text>
+        <rect id="swTagBg" x="252" y="21" width="76" height="32" rx="16" fill="#0B241A" />
+        <text id="swTag" x="290" y="42" text-anchor="middle" class="en" font-size="13" font-weight="800" letter-spacing=".8" fill="#34D399">READY</text>
+      </g>
+    </g>
+    <g id="loopPulse" transform="translate(114, 99)">
+      <circle id="pulseRing" r="8" fill="none" stroke="#34D399" stroke-width="3" opacity="0" />
+      <circle id="pulseCore" r="7.5" fill="#34D399" filter="url(#glowMint)" />
+    </g>
+  </svg>
+
+  <!-- Auto-Hiding Hover Playback Controls -->
+  <div class="hud-controls" id="controls">
+    <button class="ctrl-btn" id="btnPlay" title="Play / Pause (Space)" aria-label="Play or Pause">
+      <svg id="icoPlay" width="12" height="12" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
+    </button>
+    <button class="ctrl-btn" id="btnRestart" title="Restart (R)" aria-label="Restart">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 8A5 5 0 1 1 11.4 4.3" /><polyline points="12 1.5 12 5 8.5 5" /></svg>
+    </button>
+    <div class="scrub" id="scrub"><div class="scrub-fill" id="scrubFill"></div></div>
+    <div class="tc" id="tc">00.00s / 14.00s</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DUR = 14000;
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const easeOutExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const easeInExpo = x => x <= 0 ? 0 : Math.pow(2, 10 * (x - 1));
+  const easeInOutCubic = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOutBack = x => { const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+  const el = {
+    frame: $('frame'), scrub: $('scrub'), scrubFill: $('scrubFill'), tc: $('tc'),
+    btnPlay: $('btnPlay'), btnRestart: $('btnRestart'), icoPlay: $('icoPlay'),
+    glowBgEmerald: $('glowBgEmerald'), glowBgAmber: $('glowBgAmber'), amberFlash: $('amberFlash'),
+    centerRipple: $('centerRipple'), statusBorder: $('statusBorder'), statusDot: $('statusDot'), statusTxt: $('statusTxt'),
+    act1: $('act1'), hookEyebrow: $('hookEyebrow'), hookL1: $('hookL1'), hookL2: $('hookL2'), hookBolt: $('hookBolt'), hookHorizon: $('hookHorizon'),
+    act23: $('act23'), alertBanner: $('alertBanner'), posStage: $('posStage'), posBorder: $('posBorder'),
+    scanPillBg: $('scanPillBg'), scanPillDot: $('scanPillDot'), scanPillTxt: $('scanPillTxt'),
+    rows: [$('row0'), $('row1'), $('row2')], flashes: [$('flash0'), $('flash1'), $('flash2')], lasers: [$('laser0'), $('laser1'), $('laser2')],
+    totalBox: $('totalBox'), totalNum: $('totalNum'), itemSummary: $('itemSummary'),
+    shieldVault: $('shieldVault'), shieldFill: $('shieldFill'), shieldStroke: $('shieldStroke'), shieldInner: $('shieldInner'),
+    walBadge: $('walBadge'), triumphBanner: $('triumphBanner'),
+    act4: $('act4'), logoHalo: $('logoHalo'), logoRing: $('logoRing'), rafiqHero: $('rafiqHero'),
+    emRFrame: $('emRFrame'), emRLegL: $('emRLegL'), emRInner: $('emRInner'), emBars: $('emBars'),
+    emLegR: $('emLegR'), emCutPath: $('emCutPath'), emCutHead: $('emCutHead'),
+    emArrowPath: $('emArrowPath'), emArrowHead: $('emArrowHead'), logoShimmer: $('logoShimmer'),
+    finaleWord: $('finaleWord'), finaleSub: $('finaleSub'), finaleBadge: $('finaleBadge'),
+    swBody: $('swBody'), swBorder: $('swBorder'), swHand: $('swHand'), swTime: $('swTime'),
+    swTagBg: $('swTagBg'), swTag: $('swTag'), pulseRing: $('pulseRing'), pulseCore: $('pulseCore')
+  };
+
+  const __isRenderMode = new URLSearchParams(location.search).has('render');
+if (__isRenderMode) document.documentElement.classList.add('is-render');
+function render(t) {
+  window.__renderAt = render;
+    // --- 1. STOPWATCH VALUE & STATE (Continuous across 0s -> 14s) ---
+    let swVal = 0;
+    if (t < 3000) swVal = 0;
+    else if (t < 3250) swVal = lerp(0, 0.12, seg(t, 3000, 3250));
+    else if (t < 5200) swVal = lerp(0.12, 1.40, seg(t, 3250, 5200));
+    else if (t < 6500) swVal = lerp(1.40, 1.82, seg(t, 5200, 6500));
+    else if (t < 7800) swVal = lerp(1.82, 2.10, seg(t, 6500, 7800));
+    else swVal = 2.10;
+    el.swTime.textContent = swVal.toFixed(2).padStart(5, '0') + 's';
+
+    const swOpen = easeOutExpo(seg(t, 0, 420));
+    const swClose = easeInExpo(seg(t, 13280, 13680));
+    const swScaleX = clamp(swOpen - swClose);
+    el.swBody.setAttribute('transform', `translate(40, 37) scale(${swScaleX}, ${0.55 + 0.45 * swScaleX}) translate(-40, -37)`);
+    el.swBody.setAttribute('opacity', clamp(swScaleX * 1.4));
+    el.swHand.setAttribute('transform', `rotate(${(swVal * 180) % 360} 16 19)`);
+
+    const isBlackout = t >= 6500 && t < 7800;
+    const isLocked = t >= 7800 && t < 13400;
+    if (isBlackout) {
+      el.swBorder.setAttribute('stroke', '#FBBF24');
+      el.swTagBg.setAttribute('fill', '#2B1F06');
+      el.swTag.setAttribute('fill', '#FBBF24');
+      el.swTag.textContent = 'OFFLINE';
+      el.statusBorder.setAttribute('stroke', '#FBBF24');
+      el.statusDot.setAttribute('fill', '#FBBF24');
+      el.statusTxt.setAttribute('fill', '#FBBF24');
+      el.statusTxt.textContent = 'POWER LOSS • OFFLINE';
+    } else if (isLocked) {
+      el.swBorder.setAttribute('stroke', '#34D399');
+      el.swTagBg.setAttribute('fill', '#006D41');
+      el.swTag.setAttribute('fill', '#F3F5F2');
+      el.swTag.textContent = 'LOCKED';
+      el.statusBorder.setAttribute('stroke', '#006D41');
+      el.statusDot.setAttribute('fill', '#34D399');
+      el.statusTxt.setAttribute('fill', '#34D399');
+      el.statusTxt.textContent = 'SQLITE WAL • 100% SAVED';
+    } else {
+      el.swBorder.setAttribute('stroke', t >= 3000 ? '#006D41' : '#2A3532');
+      el.swTagBg.setAttribute('fill', '#0B241A');
+      el.swTag.setAttribute('fill', '#34D399');
+      el.swTag.textContent = t >= 3000 ? 'SCAN' : 'READY';
+      el.statusBorder.setAttribute('stroke', '#2A3532');
+      el.statusDot.setAttribute('fill', '#34D399');
+      el.statusTxt.setAttribute('fill', '#9FB5AD');
+      el.statusTxt.textContent = t >= 3000 ? 'BARCODE LASER • ACTIVE' : 'POS TELEMETRY • READY';
+    }
+
+    // Seamless Loop Pulse Core & Ring (13.85s–14.00s connects into 0.00s–0.36s)
+    const loopRingP = t >= 13850 ? seg(t, 13850, 14000) * 0.32 : (t < 360 ? 0.32 + seg(t, 0, 360) * 0.68 : 1);
+    el.pulseRing.setAttribute('r', lerp(8, 76, easeOutExpo(loopRingP)));
+    el.pulseRing.setAttribute('opacity', loopRingP < 1 ? (1 - loopRingP) * 0.9 : 0);
+    const ledBlink = isBlackout ? (Math.sin(t * 0.04) > 0 ? 1 : 0.25) : (0.65 + 0.35 * Math.sin(t * 0.008));
+    el.pulseCore.setAttribute('fill', isBlackout ? '#FBBF24' : '#34D399');
+    el.pulseCore.setAttribute('r', t >= 13820 ? lerp(11, 7.5, seg(t, 13820, 14000)) : 7.5);
+    el.pulseCore.setAttribute('opacity', t >= 13500 && t < 13820 ? 0 : ledBlink);
+
+    // Ambient Glow, Blackout Flash & Beat Ripple
+    const amberSurge = t >= 6500 && t < 6920 ? Math.pow(1 - seg(t, 6500, 6920), 2) * 0.45 : 0;
+    const amberGlow = t >= 6500 && t < 8200 ? Math.sin(seg(t, 6500, 8200) * Math.PI) * 0.95 : 0;
+    const dipPower = t >= 6500 && t < 6720 ? 0.25 : 1;
+    el.amberFlash.setAttribute('opacity', amberSurge);
+    el.glowBgAmber.setAttribute('opacity', amberGlow);
+    el.glowBgEmerald.setAttribute('opacity', (1 - amberGlow * 0.85) * dipPower);
+
+    let rip = 1;
+    if (t >= 2950 && t < 3650) rip = seg(t, 2950, 3650);
+    else if (t >= 7780 && t < 8550) rip = seg(t, 7780, 8550);
+    else if (t >= 10020 && t < 10900) rip = seg(t, 10020, 10900);
+    el.centerRipple.setAttribute('r', lerp(120, 820, easeOutExpo(rip)));
+    el.centerRipple.setAttribute('opacity', rip < 1 ? (1 - rip) * 0.35 : 0);
+
+    // --- 2. ACT 1: THE HOOK (0.0s – 3.0s) ---
+    if (t < 3050) {
+      el.act1.setAttribute('opacity', 1);
+      const out = easeInExpo(seg(t, 2520, 2960));
+      const eIn = easeOutExpo(seg(t, 140, 680));
+      el.hookEyebrow.setAttribute('opacity', clamp(eIn - out));
+      el.hookEyebrow.setAttribute('transform', `translate(0, ${lerp(24, 0, eIn) - out * 45})`);
+
+      const l1In = easeOutExpo(seg(t, 180, 860));
+      const l2In = easeOutExpo(seg(t, 620, 1300));
+      el.hookL1.setAttribute('transform', `translate(0, ${lerp(145, 0, l1In) - out * 155})`);
+      el.hookL2.setAttribute('transform', `translate(0, ${lerp(150, 0, l2In) - out * 160})`);
+
+      const flick = t > 1920 && t < 2140 ? (Math.sin(t * 0.09) > 0 ? 0.35 : 1) : 1;
+      el.hookL2.setAttribute('opacity', flick);
+      el.hookBolt.setAttribute('opacity', clamp(easeOutExpo(seg(t, 950, 1350)) - out) * (t > 1900 && t < 2200 ? 1 : 0.85));
+
+      const horIn = easeOutExpo(seg(t, 450, 1150));
+      const horW = lerp(0, 920, horIn) * (1 - out * 0.4);
+      el.hookHorizon.setAttribute('x', 960 - horW / 2);
+      el.hookHorizon.setAttribute('width', horW);
+      el.hookHorizon.setAttribute('opacity', clamp(horIn - out));
+    } else {
+      el.act1.setAttribute('opacity', 0);
+    }
+
+    // --- 3. ACT 2 & 3: RAPID POS SCAN + OFFLINE SHIELD VAULT (3.0s – 10.35s) ---
+    if (t >= 2880 && t < 10420) {
+      const cardIn = easeOutExpo(seg(t, 2900, 3420));
+      const cardFade = easeInExpo(seg(t, 9550, 9950));
+      el.act23.setAttribute('opacity', 1);
+
+      const shP = seg(t, 6500, 6860);
+      const shAmp = shP > 0 && shP < 1 ? (1 - shP) * 14 : 0;
+      const sx = Math.sin(t * 0.14) * shAmp, sy = Math.cos(t * 0.19) * shAmp * 0.7;
+
+      const vaultFit = easeOutExpo(seg(t, 7150, 7850));
+      const cardScale = lerp(0.92, 1, cardIn) * lerp(1, 0.78, vaultFit) * lerp(1, 0.86, cardFade);
+      const cardY = lerp(600, 552, cardIn) - vaultFit * 62;
+      el.posStage.setAttribute('transform', `translate(${960 + sx}, ${cardY + sy}) scale(${cardScale})`);
+      el.posStage.setAttribute('opacity', clamp(cardIn - cardFade));
+
+      el.posBorder.setAttribute('stroke', t >= 7550 ? '#34D399' : (t >= 6500 ? '#FBBF24' : '#2A3532'));
+      el.scanPillBg.setAttribute('fill', t >= 6500 && t < 7700 ? '#2B1F06' : '#0B231A');
+      el.scanPillBg.setAttribute('stroke', t >= 6500 && t < 7700 ? '#FBBF24' : '#006D41');
+      el.scanPillDot.setAttribute('fill', t >= 6500 && t < 7700 ? '#FBBF24' : '#34D399');
+      el.scanPillTxt.setAttribute('fill', t >= 6500 && t < 7700 ? '#FBBF24' : '#34D399');
+      el.scanPillTxt.textContent = t >= 7700 ? 'محفوظ محلياً • آمن 100%' : (t >= 6500 ? 'وضع أوفلاين التلقائي' : 'قارئ الباركود نشط');
+
+      const scans = [3250, 4220, 5200];
+      const prices = [680, 130, 85], qtys = [1, 2, 1];
+      let liveTotal = 0, itemCount = 0, pieceCount = 0;
+      for (let i = 0; i < 3; i++) {
+        const s = scans[i];
+        const rIn = easeOutExpo(seg(t, s, s + 340));
+        el.rows[i].setAttribute('opacity', rIn);
+        el.rows[i].setAttribute('transform', `translate(${lerp(56, 0, rIn)}, 0)`);
+
+        const lP = seg(t, s - 60, s + 260);
+        const lOp = lP > 0 && lP < 1 ? Math.sin(lP * Math.PI) : 0;
+        el.lasers[i].setAttribute('opacity', lOp);
+        el.lasers[i].setAttribute('transform', `translate(0, ${lerp(-30, 30, lP)})`);
+        el.flashes[i].setAttribute('opacity', lOp * 0.24);
+
+        const cP = easeOutExpo(seg(t, s + 30, s + 360));
+        liveTotal += prices[i] * cP;
+        if (t >= s) { itemCount++; pieceCount += qtys[i]; }
+      }
+      el.totalNum.textContent = liveTotal.toFixed(2);
+      el.itemSummary.textContent = itemCount === 0
+        ? '\u20670 أصناف • جاهز للمسح\u2069'
+        : `\u2067${itemCount} ${itemCount === 1 ? 'صنف' : 'أصناف'} (${pieceCount} ${pieceCount === 1 ? 'قطعة' : 'قطع'}) • مسح لحظي\u2069`;
+
+      let pop = 0;
+      for (const s of scans) {
+        const p = seg(t, s, s + 280);
+        if (p > 0 && p < 1) pop = Math.max(pop, Math.sin(p * Math.PI) * 0.05);
+      }
+      el.totalBox.setAttribute('transform', `translate(261, 521) scale(${1 + pop}) translate(-261, -521)`);
+
+      const alIn = easeOutBack(seg(t, 6500, 6920));
+      const alOut = easeInExpo(seg(t, 9550, 9900));
+      el.alertBanner.setAttribute('opacity', clamp(seg(t, 6500, 6680) - alOut));
+      el.alertBanner.setAttribute('transform', `translate(0, ${lerp(-50, 0, alIn) - alOut * 45})`);
+
+      const shTrace = easeOutExpo(seg(t, 7150, 7950));
+      const shMorph = easeInOutCubic(seg(t, 9650, 10250));
+      const shVanish = easeOutExpo(seg(t, 10050, 10380));
+      const shScale = lerp(1.06, 1, shTrace) * lerp(1, 0.34, shMorph);
+      const shY = lerp(508, 355, shMorph);
+      el.shieldVault.setAttribute('opacity', t >= 7150 ? clamp(1 - shVanish) : 0);
+      el.shieldVault.setAttribute('transform', `translate(960, ${shY}) scale(${shScale})`);
+      el.shieldStroke.setAttribute('stroke-dashoffset', lerp(2800, 0, shTrace));
+      el.shieldFill.setAttribute('opacity', clamp(easeOutExpo(seg(t, 7450, 8050)) * (1 - shMorph)));
+      el.shieldInner.setAttribute('opacity', clamp(shTrace * 0.85 * (1 - shMorph)));
+
+      const walIn = easeOutBack(seg(t, 7500, 8050));
+      const walOut = easeInExpo(seg(t, 9520, 9820));
+      el.walBadge.setAttribute('opacity', clamp(seg(t, 7500, 7720) - walOut));
+      el.walBadge.setAttribute('transform', `translate(0, ${lerp(275, 240, walIn)}) scale(${lerp(0.85, 1, clamp(walIn))})`);
+
+      const trIn = easeOutExpo(seg(t, 7800, 8320));
+      const trOut = easeInExpo(seg(t, 9520, 9880));
+      el.triumphBanner.setAttribute('opacity', clamp(trIn - trOut));
+      el.triumphBanner.setAttribute('transform', `translate(0, ${lerp(65, 0, trIn) + trOut * 55})`);
+    } else {
+      el.act23.setAttribute('opacity', 0);
+    }
+
+    // --- 4. ACT 4: OFFICIAL RAFIQ LOGO FINALE & LOOP COLLAPSE (10.0s – 14.0s) ---
+    if (t >= 9950) {
+      el.act4.setAttribute('opacity', 1);
+
+      const rDraw = easeOutExpo(seg(t, 10000, 10520));
+      el.emRFrame.setAttribute('stroke-dashoffset', lerp(520, 0, rDraw));
+      el.emRLegL.setAttribute('stroke-dashoffset', lerp(160, 0, easeOutExpo(seg(t, 10120, 10540))));
+      el.emRInner.setAttribute('stroke-dashoffset', lerp(60, 0, easeOutExpo(seg(t, 10220, 10580))));
+
+      const barIn = easeOutExpo(seg(t, 10180, 10640));
+      el.emBars.setAttribute('opacity', barIn);
+      el.emBars.setAttribute('transform', `translate(0, ${lerp(-22, 0, barIn)})`);
+
+      const legRIn = easeOutExpo(seg(t, 10280, 10660));
+      el.emLegR.setAttribute('opacity', legRIn);
+      el.emLegR.setAttribute('transform', `translate(${lerp(-12, 0, legRIn)}, ${lerp(-16, 0, legRIn)})`);
+
+      const arrDraw = easeOutExpo(seg(t, 10300, 10860));
+      el.emCutPath.setAttribute('stroke-dashoffset', lerp(310, 0, arrDraw));
+      el.emArrowPath.setAttribute('stroke-dashoffset', lerp(310, 0, arrDraw));
+      const headIn = easeOutBack(seg(t, 10640, 10940));
+      el.emCutHead.setAttribute('opacity', clamp(seg(t, 10620, 10720)));
+      el.emArrowHead.setAttribute('opacity', clamp(seg(t, 10620, 10720)));
+      el.emArrowHead.setAttribute('transform', `translate(174, 25) scale(${clamp(headIn, 0.01, 1.15)}) translate(-174, -25)`);
+
+      const shimP = seg(t, 11850, 12650);
+      el.logoShimmer.setAttribute('x', lerp(-160, 260, shimP));
+      el.logoShimmer.setAttribute('opacity', shimP > 0 && shimP < 1 ? Math.sin(shimP * Math.PI) * 0.9 : 0);
+
+      const wIn = easeOutExpo(seg(t, 10520, 11120));
+      const wOut = easeInExpo(seg(t, 13260, 13580));
+      el.finaleWord.setAttribute('transform', `translate(0, ${lerp(120, 0, wIn) + wOut * 125})`);
+      el.finaleSub.setAttribute('opacity', clamp(easeOutExpo(seg(t, 10780, 11260)) - wOut));
+
+      const bIn = easeOutExpo(seg(t, 10900, 11480));
+      const bOut = easeInExpo(seg(t, 13220, 13540));
+      el.finaleBadge.setAttribute('transform', `translate(0, ${lerp(110, 0, bIn) + bOut * 115})`);
+
+      const haloIn = easeOutExpo(seg(t, 10150, 10900));
+      const collapse = easeInOutCubic(seg(t, 13360, 13880));
+      el.logoHalo.setAttribute('opacity', clamp(haloIn * 0.9 * (1 - collapse)));
+      el.logoRing.setAttribute('opacity', clamp(haloIn * 0.35 * (1 - collapse)));
+      el.logoRing.setAttribute('transform', `rotate(${(t - 10000) * 0.014} 960 355)`);
+
+      const bx = lerp(960, 114, collapse);
+      const by = lerp(355, 99, collapse) - Math.sin(collapse * Math.PI) * 120;
+      const bScale = lerp(1, 0.055, collapse);
+      const heroOp = t >= 13840 ? 1 - seg(t, 13840, 13920) : 1;
+      el.rafiqHero.setAttribute('transform', `translate(${bx}, ${by}) scale(${bScale})`);
+      el.rafiqHero.setAttribute('opacity', heroOp);
+    } else {
+      el.act4.setAttribute('opacity', 0);
+    }
+
+    el.scrubFill.style.width = ((t / DUR) * 100).toFixed(3) + '%';
+    el.tc.textContent = `${(t / 1000).toFixed(2).padStart(5, '0')}s / 14.00s`;
+  }
+
+  // --- SINGLE REQUESTANIMATIONFRAME CLOCK & AUTO-HIDING CONTROLS ---
+  let playing = true, elapsed = 0, lastTs = null, hideTimer = null, dragging = false;
+
+  const setPlayIcon = () => {
+    el.icoPlay.innerHTML = playing
+      ? '<rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/>'
+      : '<polygon points="3,1 13,7 3,13"/>';
+  };
+  const showUI = () => {
+    el.frame.classList.add('show-ui');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { if (!dragging) el.frame.classList.remove('show-ui'); }, 2200);
+  };
+  const seekFromEvent = e => {
+    const r = el.scrub.getBoundingClientRect();
+    elapsed = clamp((e.clientX - r.left) / r.width) * DUR;
+    render(elapsed % DUR);
+  };
+
+  el.frame.addEventListener('mousemove', showUI);
+  el.frame.addEventListener('mouseleave', () => { if (!dragging) el.frame.classList.remove('show-ui'); });
+  el.btnPlay.addEventListener('click', () => { playing = !playing; setPlayIcon(); showUI(); });
+  el.btnRestart.addEventListener('click', () => { elapsed = 0; render(0); showUI(); });
+  el.scrub.addEventListener('pointerdown', e => { dragging = true; el.scrub.setPointerCapture(e.pointerId); seekFromEvent(e); showUI(); });
+  el.scrub.addEventListener('pointermove', e => { if (dragging) seekFromEvent(e); });
+  el.scrub.addEventListener('pointerup', () => { dragging = false; showUI(); });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); playing = !playing; setPlayIcon(); showUI(); }
+    if (e.key === 'r' || e.key === 'R') { elapsed = 0; render(0); showUI(); }
+  });
+
+  function tick(ts) {
+  if (__isRenderMode) return;
+    if (lastTs !== null && playing && !dragging) elapsed = (elapsed + (ts - lastTs)) % DUR;
+    lastTs = ts;
+    render(elapsed % DUR);
+    requestAnimationFrame(tick);
+  }
+  render(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
